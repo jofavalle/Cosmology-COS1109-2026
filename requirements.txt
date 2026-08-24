@@ -1,0 +1,10 @@
+# Dependencias directas de la asignatura. Se instalan en el .venv del proyecto, que no
+# viaja por git: en una maquina nueva, python3 -m venv .venv && .venv/bin/pip install -r
+# requirements.txt.
+#
+# numpy, scipy y matplotlib son lo que piden los ejercicios de las tareas; jupyterlab es
+# lo que las ejecuta, porque los enunciados llegan como cuadernos.
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.1
+jupyterlab==4.6.3
