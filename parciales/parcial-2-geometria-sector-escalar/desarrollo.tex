@@ -1,0 +1,793 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks
+\setlength{\parskip}{0.4em}
+
+\newcommand{\seccion}[1]{\needspace{8\baselineskip}\section{#1}}
+\newcommand{\subseccion}[1]{\needspace{6\baselineskip}\subsection{#1}}
+\newcommand{\paso}[1]{\needspace{4\baselineskip}\paragraph{#1}}
+\newcommand{\G}[2]{\Gamma^{#1}{}_{#2}}
+\newcommand{\Odos}{\mathcal{O}(2)}
+\newcommand{\lap}{\nabla^2}
+
+\title{Examen parcial 2: geometría del sector escalar\\[0.3em]
+\large Cosmología (COS1109), ciclo II de 2026, hoja a}
+\author{José Francisco Argueta Valle}
+\date{20 de octubre de 2026}
+
+\begin{document}
+\maketitle
+
+\seccion{Planteamiento común a los dos problemas}
+
+\subseccion{La métrica, la notación y el convenio de sumas}
+
+La métrica con perturbaciones escalares en el gauge newtoniano conforme es
+\begin{equation}
+  ds^2 = -\bigl(1 + 2\Psi(\vec x, t)\bigr)\, dt^2 + a^2(t)\bigl(1 + 2\Phi(\vec x, t)\bigr)\,
+  \delta_{ij}\, dx^i dx^j ,
+  \label{eq:metrica}
+\end{equation}
+con signatura $(-,+,+,+)$ y $c = 1$. Leyendo los coeficientes de $dx^\mu dx^\nu$, sus
+componentes son
+\begin{equation}
+  g_{00} = -(1 + 2\Psi), \qquad g_{0i} = g_{i0} = 0, \qquad
+  g_{ij} = a^2 (1 + 2\Phi)\, \delta_{ij},
+  \label{eq:componentes}
+\end{equation}
+es decir, en forma matricial,
+\begin{equation*}
+  g_{\mu\nu} =
+  \begin{pmatrix}
+    -(1+2\Psi) & 0 & 0 & 0\\
+    0 & a^2(1+2\Phi) & 0 & 0\\
+    0 & 0 & a^2(1+2\Phi) & 0\\
+    0 & 0 & 0 & a^2(1+2\Phi)
+  \end{pmatrix}.
+\end{equation*}
+
+Notación: $x^0 = t$ es el tiempo cósmico y $x^i$, con $i = 1, 2, 3$, son las coordenadas
+espaciales comóviles. Los índices griegos van de 0 a 3 y los latinos de 1 a 3. Un índice
+repetido se suma (convenio de Einstein). Se escribe $\partial_0 = \partial/\partial t$, con
+un punto para la derivada temporal ($\dot\Phi = \partial_0 \Phi$), $\partial_i =
+\partial/\partial x^i$ y $\lap = \partial_k \partial_k$. Una coma denota derivada parcial:
+$g_{\alpha\beta,\nu} = \partial_\nu g_{\alpha\beta}$. El parámetro de Hubble es $H = \dot
+a/a$, de modo que
+\begin{equation}
+  \dot a = a H, \qquad a\dot a = a^2 H, \qquad \dot a^2 = a^2 H^2 .
+  \label{eq:H}
+\end{equation}
+La delta de Kronecker vale 1 si sus dos índices son iguales y 0 si no; es un número, así
+que $\delta_{ij}$, $\delta^{ij}$ y $\delta^i{}_j$ valen lo mismo, y su traza es
+$\delta_{kk} = \delta_{11} + \delta_{22} + \delta_{33} = 3$. Contraer con ella sustituye un
+índice por otro: $\delta_{ki} A_k = A_i$.
+
+\subseccion{Las reglas del primer orden}
+
+$\Psi$ y $\Phi$ son perturbaciones pequeñas, $|\Psi|, |\Phi| \ll 1$, y se tratan como
+cantidades de primer orden; también lo son sus derivadas ($\dot\Phi$, $\partial_i\Psi$,
+$\partial_i\partial_j\Phi$, \ldots), porque son lineales en ellas: si $\Phi$ es
+proporcional a una amplitud pequeña, $\dot\Phi$ y $\partial_i\Phi$ lo son a la misma
+amplitud. En cambio $a$, $\dot a$, $\ddot a$ y $H$ son de orden cero: describen el
+fondo homogéneo. Todo el cálculo se hace a primer orden, lo que se traduce en tres reglas:
+
+\begin{enumerate}
+  \item Un producto de dos cantidades de primer orden ($\Psi^2$, $\Phi\Psi$,
+    $\Phi\,\partial_i\Psi$, $\dot\Phi\dot\Psi$, $\partial_i\Phi\,\partial_j\Psi$, \ldots)
+    es de segundo orden y se descarta. Se indica con $\Odos$.
+  \item Para $u$ de primer orden, la serie geométrica
+    $\dfrac{1}{1+u} = 1 - u + u^2 - u^3 + \cdots$ se corta en
+    \begin{equation}
+      \frac{1}{1 + u} = 1 - u + \Odos .
+      \label{eq:geometrica}
+    \end{equation}
+  \item Al multiplicar dos factores de la forma $(1 + u)(1 + w)$, con $u$ y $w$ de primer
+    orden, queda $1 + u + w + uw = 1 + u + w + \Odos$.
+\end{enumerate}
+
+\subseccion{Las derivadas de la métrica}
+
+Los símbolos de Christoffel solo necesitan las derivadas primeras de
+\eqref{eq:componentes}. Se calculan aquí una vez y se usan en los dos problemas. Ninguna
+de ellas es aproximada.
+
+\paso{Derivadas de $g_{00}$.} Como $g_{00} = -1 - 2\Psi$ y la constante $-1$ tiene
+derivada nula,
+\begin{equation}
+  g_{00,0} = \partial_0(-1 - 2\Psi) = -2\dot\Psi, \qquad
+  g_{00,k} = \partial_k(-1 - 2\Psi) = -2\,\partial_k\Psi .
+  \label{eq:dg00}
+\end{equation}
+
+\paso{Derivadas de $g_{0i}$.} Como $g_{0i} = 0$ en todo el espacio-tiempo, todas sus
+derivadas son nulas: $g_{0i,\nu} = g_{i0,\nu} = 0$.
+
+\paso{Derivada temporal de $g_{ij}$.} Se escribe $g_{ij} = (a^2 + 2a^2\Phi)\,\delta_{ij}$ y
+se deriva cada sumando ($\delta_{ij}$ es constante):
+\begin{align*}
+  \partial_0 (a^2) &= 2a\dot a, \\
+  \partial_0 (2a^2\Phi) &= 2\,\partial_0(a^2)\,\Phi + 2a^2\,\partial_0\Phi
+    = 4a\dot a\,\Phi + 2a^2\dot\Phi \qquad \text{(regla del producto)}.
+\end{align*}
+Sumando, sacando factor común $2a\dot a$ de los dos primeros términos y usando $a\dot a =
+a^2 H$ de \eqref{eq:H}:
+\begin{equation}
+  g_{ij,0} = \bigl[2a\dot a + 4a\dot a\,\Phi + 2a^2\dot\Phi\bigr]\delta_{ij}
+  = \bigl[2a\dot a(1 + 2\Phi) + 2a^2\dot\Phi\bigr]\delta_{ij}
+  = 2a^2\bigl[H(1 + 2\Phi) + \dot\Phi\bigr]\delta_{ij} .
+  \label{eq:dgij0}
+\end{equation}
+
+\paso{Derivada espacial de $g_{ij}$.} $a^2$ no depende de $x^k$, así que solo se deriva
+$\Phi$:
+\begin{equation}
+  g_{ij,k} = \partial_k\bigl(a^2 + 2a^2\Phi\bigr)\delta_{ij} = 2a^2\,\partial_k\Phi\;\delta_{ij} .
+  \label{eq:dgijk}
+\end{equation}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Derivada & Valor \\
+    \midrule
+    $g_{00,0}$ & $-2\dot\Psi$ \\
+    $g_{00,k}$ & $-2\,\partial_k\Psi$ \\
+    $g_{0i,\nu}$, $g_{i0,\nu}$ & $0$ \\
+    $g_{ij,0}$ & $2a^2\bigl[H(1+2\Phi) + \dot\Phi\bigr]\delta_{ij}$ \\
+    $g_{ij,k}$ & $2a^2\,\partial_k\Phi\,\delta_{ij}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Derivadas primeras de la métrica \eqref{eq:metrica}, exactas.}
+  \label{tab:derivadas}
+\end{table}
+
+\seccion{Problema 1 (ejercicio 6.4)}
+
+\subseccion{(a) La inversa de la métrica}
+
+\paso{Planteamiento.} La métrica inversa $g^{\mu\nu}$ es la única matriz que cumple
+\begin{equation}
+  g^{\mu\alpha} g_{\alpha\nu} = \delta^\mu{}_\nu ,
+  \label{eq:definversa}
+\end{equation}
+que son 16 ecuaciones, una por cada par $(\mu, \nu)$. Se resuelven por bloques, separando
+en la suma sobre $\alpha$ el término $\alpha = 0$ de los espaciales $\alpha = j$:
+$g^{\mu\alpha}g_{\alpha\nu} = g^{\mu 0}g_{0\nu} + g^{\mu j}g_{j\nu}$.
+
+\paso{Paso 1: las componentes mixtas $g^{0k}$.} Con $\mu = 0$ y $\nu = k$ el lado derecho de
+\eqref{eq:definversa} es $\delta^0{}_k = 0$, porque los índices son distintos:
+\begin{equation*}
+  g^{00} g_{0k} + g^{0j} g_{jk} = 0 .
+\end{equation*}
+El primer término es nulo porque $g_{0k} = 0$. En el segundo se sustituye $g_{jk} =
+a^2(1+2\Phi)\delta_{jk}$, y la delta cambia $j$ por $k$:
+\begin{equation*}
+  g^{0j}\, a^2(1 + 2\Phi)\,\delta_{jk} = a^2(1 + 2\Phi)\, g^{0k} = 0 .
+\end{equation*}
+Como $a > 0$ y $|\Phi| \ll 1$, el factor $a^2(1+2\Phi)$ no se anula, y por tanto
+\begin{equation}
+  g^{0k} = 0 , \qquad\text{y por la simetría de la inversa,}\qquad g^{k0} = 0 .
+  \label{eq:g0k}
+\end{equation}
+Este resultado es exacto: la inversa de una matriz diagonal por bloques es diagonal por
+bloques.
+
+\paso{Paso 2: la componente $g^{00}$.} Con $\mu = \nu = 0$ el lado derecho es
+$\delta^0{}_0 = 1$:
+\begin{equation*}
+  g^{00} g_{00} + g^{0j} g_{j0} = 1 .
+\end{equation*}
+El segundo término es nulo por \eqref{eq:g0k}. Sustituyendo $g_{00} = -(1+2\Psi)$ y
+despejando,
+\begin{equation*}
+  g^{00} = \frac{1}{g_{00}} = -\frac{1}{1 + 2\Psi} \qquad\text{(exacto)}.
+\end{equation*}
+A primer orden se aplica \eqref{eq:geometrica} con $u = 2\Psi$:
+\begin{equation}
+  g^{00} = -(1 - 2\Psi) + \Odos = -1 + 2\Psi + \Odos .
+  \label{eq:g00}
+\end{equation}
+
+\paso{Paso 3: las componentes espaciales $g^{ik}$.} Con $\mu = i$ y $\nu = k$ el lado
+derecho es $\delta^i{}_k$:
+\begin{equation*}
+  g^{i0} g_{0k} + g^{ij} g_{jk} = \delta^i{}_k .
+\end{equation*}
+El primer término es nulo porque $g_{0k} = 0$. En el segundo, como en el paso 1, la delta
+de $g_{jk}$ cambia $j$ por $k$:
+\begin{equation*}
+  g^{ij}\, a^2(1+2\Phi)\,\delta_{jk} = a^2(1+2\Phi)\, g^{ik} = \delta^i{}_k
+  \quad\Longrightarrow\quad
+  g^{ik} = \frac{\delta^{ik}}{a^2(1 + 2\Phi)} \qquad\text{(exacto)}.
+\end{equation*}
+A primer orden, con \eqref{eq:geometrica} y $u = 2\Phi$, y renombrando $k \to j$:
+\begin{equation}
+  g^{ij} = \frac{\delta^{ij}}{a^2}\,(1 - 2\Phi) + \Odos ,
+  \label{eq:gij}
+\end{equation}
+que es el resultado pedido. Como $g_{0i} = 0$, el bloque espacial de la inversa es la
+inversa del bloque espacial: $g^{ij}$ es la matriz inversa de la matriz $3 \times 3$ de las
+$g_{ij}$, que es lo que el enunciado llama la inversa de la parte espacial de la métrica.
+
+\paso{Resultado.}
+\begin{equation}
+  \boxed{\;
+  g^{00} = -(1 - 2\Psi), \qquad g^{0i} = g^{i0} = 0, \qquad
+  g^{ij} = \frac{\delta^{ij}}{a^2}(1 - 2\Phi)
+  \;}
+  \label{eq:inversa}
+\end{equation}
+
+\paso{Verificación.} Se multiplica la inversa a primer orden por la métrica y se
+comprueba que da la identidad salvo términos de segundo orden:
+\begin{align*}
+  g^{00}g_{00} &= \bigl[-(1-2\Psi)\bigr]\bigl[-(1+2\Psi)\bigr]
+    = (1 - 2\Psi)(1 + 2\Psi) = 1 - 4\Psi^2 = 1 + \Odos, \\
+  g^{ij}g_{jk} &= \frac{\delta^{ij}}{a^2}(1-2\Phi)\; a^2(1+2\Phi)\,\delta_{jk}
+    = (1 - 4\Phi^2)\,\delta^i{}_k = \delta^i{}_k + \Odos .
+\end{align*}
+Además, con $\Psi = \Phi = 0$ se recupera la inversa de la métrica de
+Friedmann-Robertson-Walker plana, $g^{\mu\nu} = \mathrm{diag}(-1, a^{-2}, a^{-2}, a^{-2})$.
+
+\subseccion{(b) Los símbolos de Christoffel $\G{i}{\mu\nu}$}
+
+\paso{Planteamiento.} Se parte de la definición del enunciado,
+\begin{equation}
+  \G{\mu}{\alpha\beta} = \frac{g^{\mu\nu}}{2}\bigl(g_{\alpha\nu,\beta} + g_{\beta\nu,\alpha}
+  - g_{\alpha\beta,\nu}\bigr),
+  \label{eq:christoffel}
+\end{equation}
+con $\mu = i$, y se simplifica antes de calcular componente alguna.
+
+\paso{Reducción de la fórmula.} En la suma sobre $\nu$ se separa $\nu = 0$ de $\nu = l$:
+\begin{equation*}
+  \G{i}{\alpha\beta} = \frac{g^{i0}}{2}\bigl(g_{\alpha 0,\beta} + g_{\beta 0,\alpha}
+  - g_{\alpha\beta,0}\bigr) + \frac{g^{il}}{2}\bigl(g_{\alpha l,\beta} + g_{\beta l,\alpha}
+  - g_{\alpha\beta,l}\bigr).
+\end{equation*}
+El primer término es nulo porque $g^{i0} = 0$ \eqref{eq:g0k}. En el segundo se sustituye
+$g^{il} = \delta^{il}(1 - 2\Phi)/a^2$ de \eqref{eq:gij}; la delta $\delta^{il}$ deja en la
+suma sobre $l$ solo el término $l = i$:
+\begin{equation}
+  \G{i}{\alpha\beta} = \frac{1 - 2\Phi}{2a^2}\bigl(g_{\alpha i,\beta} + g_{\beta i,\alpha}
+  - g_{\alpha\beta,i}\bigr).
+  \label{eq:Gi}
+\end{equation}
+El paréntesis no cambia al intercambiar $\alpha$ y $\beta$ (los dos primeros términos se
+permutan y $g_{\alpha\beta} = g_{\beta\alpha}$), así que $\G{i}{\alpha\beta} =
+\G{i}{\beta\alpha}$. Para cada $i$ hay 10 pares $(\alpha\beta)$ independientes: el $(00)$,
+los tres $(0j)$ y los seis $(jk)$ con $j \le k$. En total son $3 \times 10 = 30$
+componentes, que se calculan en tres familias.
+
+\paso{Familia 1: $\G{i}{00}$.} Con $\alpha = \beta = 0$ en \eqref{eq:Gi}, y con el
+cuadro~\ref{tab:derivadas}:
+\begin{equation*}
+  g_{0i,0} + g_{0i,0} - g_{00,i} = 0 + 0 - (-2\,\partial_i\Psi) = 2\,\partial_i\Psi .
+\end{equation*}
+Por tanto
+\begin{equation*}
+  \G{i}{00} = \frac{1 - 2\Phi}{2a^2}\cdot 2\,\partial_i\Psi
+  = \frac{\partial_i\Psi}{a^2} - \frac{2\Phi\,\partial_i\Psi}{a^2} .
+\end{equation*}
+El segundo término es el producto de dos cantidades de primer orden y se descarta:
+\begin{equation}
+  \G{i}{00} = \frac{\partial_i\Psi}{a^2} .
+  \label{eq:Gi00}
+\end{equation}
+Componente a componente: $\G{1}{00} = a^{-2}\,\partial_1\Psi$, $\G{2}{00} =
+a^{-2}\,\partial_2\Psi$ y $\G{3}{00} = a^{-2}\,\partial_3\Psi$.
+
+\paso{Familia 2: $\G{i}{0j} = \G{i}{j0}$.} Con $\alpha = 0$ y $\beta = j$ en \eqref{eq:Gi}:
+\begin{equation*}
+  g_{0i,j} + g_{ji,0} - g_{0j,i} = 0 + g_{ij,0} - 0
+  = 2a^2\bigl[H(1+2\Phi) + \dot\Phi\bigr]\delta_{ij},
+\end{equation*}
+donde se usó $g_{ji} = g_{ij}$ y la derivada \eqref{eq:dgij0}. Entonces
+\begin{equation*}
+  \G{i}{0j} = \frac{1 - 2\Phi}{2a^2}\cdot 2a^2\bigl[H(1+2\Phi) + \dot\Phi\bigr]\delta_{ij}
+  = (1 - 2\Phi)\bigl[H + 2H\Phi + \dot\Phi\bigr]\delta_{ij} .
+\end{equation*}
+Se reparte el producto término a término:
+\begin{equation*}
+  (1 - 2\Phi)\bigl[H + 2H\Phi + \dot\Phi\bigr]
+  = H + 2H\Phi + \dot\Phi - 2H\Phi - 4H\Phi^2 - 2\Phi\dot\Phi .
+\end{equation*}
+Los términos $+2H\Phi$ y $-2H\Phi$ se cancelan, y $4H\Phi^2$ y $2\Phi\dot\Phi$ son de
+segundo orden. Queda
+\begin{equation}
+  \G{i}{0j} = \G{i}{j0} = \delta_{ij}\bigl(H + \dot\Phi\bigr).
+  \label{eq:Gi0j}
+\end{equation}
+Componente a componente: $\G{1}{01} = \G{2}{02} = \G{3}{03} = H + \dot\Phi$, y las seis con
+$i \ne j$ (por ejemplo $\G{1}{02}$ o $\G{3}{01}$) son nulas porque $\delta_{ij} = 0$.
+
+\paso{Familia 3: $\G{i}{jk}$.} Con $\alpha = j$ y $\beta = k$ en \eqref{eq:Gi}, y con
+\eqref{eq:dgijk} aplicada a cada término (el índice que se deriva es el que va tras la
+coma):
+\begin{equation*}
+  g_{ji,k} + g_{ki,j} - g_{jk,i}
+  = 2a^2\,\partial_k\Phi\,\delta_{ji} + 2a^2\,\partial_j\Phi\,\delta_{ki}
+  - 2a^2\,\partial_i\Phi\,\delta_{jk} .
+\end{equation*}
+Entonces
+\begin{equation*}
+  \G{i}{jk} = \frac{1 - 2\Phi}{2a^2}\cdot 2a^2\bigl(\delta_{ij}\,\partial_k\Phi
+  + \delta_{ik}\,\partial_j\Phi - \delta_{jk}\,\partial_i\Phi\bigr)
+  = (1 - 2\Phi)\bigl(\delta_{ij}\,\partial_k\Phi + \delta_{ik}\,\partial_j\Phi
+  - \delta_{jk}\,\partial_i\Phi\bigr).
+\end{equation*}
+Cada término del paréntesis ya es de primer orden, así que el $-2\Phi$ del prefactor solo
+produce términos de segundo orden ($\Phi\,\partial_k\Phi$, \ldots):
+\begin{equation}
+  \G{i}{jk} = \delta_{ij}\,\partial_k\Phi + \delta_{ik}\,\partial_j\Phi
+  - \delta_{jk}\,\partial_i\Phi .
+  \label{eq:Gijk}
+\end{equation}
+El índice $i$ va arriba en $\Gamma$ y abajo en $\delta_{ij}$: es una licencia de notación
+habitual, válida porque la delta es un número (procede de $\delta^{il}\delta_{lj} =
+\delta^i{}_j$ en la reducción de la fórmula).
+
+Componente a componente se evalúan las tres deltas en cada caso. Por ejemplo:
+\begin{align*}
+  \G{1}{11} &= \delta_{11}\partial_1\Phi + \delta_{11}\partial_1\Phi
+    - \delta_{11}\partial_1\Phi = \partial_1\Phi, &
+  \G{1}{12} &= \delta_{11}\partial_2\Phi + \delta_{12}\partial_1\Phi
+    - \delta_{12}\partial_1\Phi = \partial_2\Phi, \\
+  \G{1}{22} &= \delta_{12}\partial_2\Phi + \delta_{12}\partial_2\Phi
+    - \delta_{22}\partial_1\Phi = -\partial_1\Phi, &
+  \G{1}{23} &= \delta_{12}\partial_3\Phi + \delta_{13}\partial_2\Phi
+    - \delta_{23}\partial_1\Phi = 0 .
+\end{align*}
+Todas siguen uno de cuatro patrones (sin suma sobre índices repetidos en esta lista):
+$\G{i}{ii} = \partial_i\Phi$; $\G{i}{ij} = \G{i}{ji} = \partial_j\Phi$ si $j \ne i$;
+$\G{i}{jj} = -\partial_i\Phi$ si $j \ne i$; y $\G{i}{jk} = 0$ si $i$, $j$ y $k$ son
+distintos. El cuadro~\ref{tab:Gijk} da las 18 componentes independientes.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    & $(jk) = (11)$ & $(12)$ & $(13)$ & $(22)$ & $(23)$ & $(33)$ \\
+    \midrule
+    $i = 1$ & $\partial_1\Phi$ & $\partial_2\Phi$ & $\partial_3\Phi$ & $-\partial_1\Phi$
+      & $0$ & $-\partial_1\Phi$ \\
+    $i = 2$ & $-\partial_2\Phi$ & $\partial_1\Phi$ & $0$ & $\partial_2\Phi$
+      & $\partial_3\Phi$ & $-\partial_2\Phi$ \\
+    $i = 3$ & $-\partial_3\Phi$ & $0$ & $\partial_1\Phi$ & $-\partial_3\Phi$
+      & $\partial_2\Phi$ & $\partial_3\Phi$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Las 18 componentes independientes de $\G{i}{jk}$ a primer orden; las de
+  $(kj)$ son iguales a las de $(jk)$.}
+  \label{tab:Gijk}
+\end{table}
+
+\paso{Resultado y comparación con la ec. (3.56).} Las 30 componentes son $3 + 9 + 18$:
+\begin{equation}
+  \boxed{\;
+  \G{i}{00} = \frac{\partial_i\Psi}{a^2}, \qquad
+  \G{i}{0j} = \G{i}{j0} = \delta_{ij}\bigl(H + \dot\Phi\bigr), \qquad
+  \G{i}{jk} = \delta_{ij}\,\partial_k\Phi + \delta_{ik}\,\partial_j\Phi
+  - \delta_{jk}\,\partial_i\Phi
+  \;}
+  \label{eq:Gi_todos}
+\end{equation}
+que coinciden término a término con la ec. (3.56) de Dodelson y Schmidt, escrita también en
+el espacio de posiciones. El libro pone $\Psi_{,i}$ por $\partial_i\Psi$, y $\G{i}{jk} =
+[\delta_{ij}\partial_k + \delta_{ik}\partial_j - \delta_{jk}\partial_i]\Phi$, que es
+\eqref{eq:Gijk} con la derivada escrita como operador que actúa sobre $\Phi$.
+
+\paso{Verificación.} Con $\Psi = \Phi = 0$, \eqref{eq:Gi_todos} da $\G{i}{00} = 0$,
+$\G{i}{0j} = H\delta_{ij}$ y $\G{i}{jk} = 0$, que son los símbolos de la métrica de
+Friedmann-Robertson-Walker plana (de \eqref{eq:Gi} con $g_{ij} = a^2\delta_{ij}$:
+$\G{i}{0j} = \frac{1}{2a^2}\,\partial_0(a^2)\,\delta_{ij} = \frac{\dot a}{a}\delta_{ij}$).
+Y el límite newtoniano: en un espacio sin expansión ($a = 1$) y para una partícula lenta,
+con $dx^0/d\tau \simeq 1$ y despreciando los términos que llevan su velocidad, la ecuación
+geodésica se reduce a $\ddot x^i = -\G{i}{00} = -\partial_i\Psi$. Es la segunda ley de
+Newton con $\Psi$ como potencial gravitatorio, que es lo que se espera de la perturbación de
+$g_{00}$.
+
+\seccion{Problema 2 (ejercicio 6.5)}
+
+\subseccion{(a) Los símbolos de Christoffel $\G{0}{\mu\nu}$}
+
+\paso{Cuáles hacen falta.} Con $\mu = i$ y $\nu = j$, el tensor de Ricci del enunciado es
+\begin{equation}
+  R_{ij} = \underbrace{\G{\alpha}{ij,\alpha}}_{T_1}
+  \;\underbrace{-\,\G{\alpha}{i\alpha,j}}_{T_2}
+  \;+\underbrace{\G{\alpha}{\beta\alpha}\G{\beta}{ij}}_{T_3}
+  \;\underbrace{-\,\G{\alpha}{\beta j}\G{\beta}{i\alpha}}_{T_4} .
+  \label{eq:ricci}
+\end{equation}
+Separando en cada suma el índice 0 de los espaciales, aparecen tres tipos de símbolo con
+índice superior 0: $\G{0}{ij}$, en $T_1$ (término $\alpha = 0$), en $T_3$ ($\beta = 0$) y en
+$T_4$; $\G{0}{i0}$, en la traza $\G{\alpha}{i\alpha}$ de $T_2$ y en $T_4$; y $\G{0}{00}$, en la
+traza $\G{\alpha}{0\alpha}$ de $T_3$. Hacen falta, por tanto, los tres: $\G{0}{00}$,
+$\G{0}{0i}$ y $\G{0}{ij}$.
+
+\paso{Reducción de la fórmula.} En \eqref{eq:christoffel} con $\mu = 0$, el término
+$\nu = l$ lleva $g^{0l} = 0$ \eqref{eq:g0k} y solo queda $\nu = 0$. Con $g^{00} = -(1 -
+2\Psi)$ de \eqref{eq:g00}:
+\begin{equation}
+  \G{0}{\alpha\beta} = \frac{g^{00}}{2}\bigl(g_{\alpha 0,\beta} + g_{\beta 0,\alpha}
+  - g_{\alpha\beta,0}\bigr)
+  = -\frac{1 - 2\Psi}{2}\bigl(g_{\alpha 0,\beta} + g_{\beta 0,\alpha}
+  - g_{\alpha\beta,0}\bigr).
+  \label{eq:G0}
+\end{equation}
+
+\paso{$\G{0}{00}$.} Con $\alpha = \beta = 0$, los tres términos del paréntesis son el mismo y
+el tercero cancela uno de los dos primeros: $g_{00,0} + g_{00,0} - g_{00,0} = g_{00,0} =
+-2\dot\Psi$.
+Entonces
+\begin{equation}
+  \G{0}{00} = -\frac{1 - 2\Psi}{2}\,(-2\dot\Psi) = (1 - 2\Psi)\,\dot\Psi
+  = \dot\Psi - 2\Psi\dot\Psi = \dot\Psi + \Odos .
+  \label{eq:G000}
+\end{equation}
+
+\paso{$\G{0}{0i} = \G{0}{i0}$.} Con $\alpha = 0$ y $\beta = i$:
+$g_{00,i} + g_{i0,0} - g_{0i,0} = -2\,\partial_i\Psi + 0 - 0$. Entonces
+\begin{equation}
+  \G{0}{0i} = -\frac{1 - 2\Psi}{2}\,(-2\,\partial_i\Psi) = (1 - 2\Psi)\,\partial_i\Psi
+  = \partial_i\Psi + \Odos .
+  \label{eq:G00i}
+\end{equation}
+
+\paso{$\G{0}{ij}$.} Con $\alpha = i$ y $\beta = j$: $g_{i0,j} + g_{j0,i} - g_{ij,0} = 0 + 0 -
+g_{ij,0}$, y con \eqref{eq:dgij0},
+\begin{equation*}
+  \G{0}{ij} = -\frac{1 - 2\Psi}{2}\Bigl(-2a^2\bigl[H(1+2\Phi) + \dot\Phi\bigr]\delta_{ij}\Bigr)
+  = a^2(1 - 2\Psi)\bigl[H + 2H\Phi + \dot\Phi\bigr]\delta_{ij} .
+\end{equation*}
+Se reparte el producto:
+\begin{equation*}
+  (1 - 2\Psi)\bigl[H + 2H\Phi + \dot\Phi\bigr]
+  = H + 2H\Phi + \dot\Phi - 2H\Psi - 4H\Psi\Phi - 2\Psi\dot\Phi
+  = H(1 + 2\Phi - 2\Psi) + \dot\Phi + \Odos .
+\end{equation*}
+A diferencia de lo que ocurría en $\G{i}{0j}$, el término $2H\Phi$ no se cancela: allí el
+prefactor era $(1 - 2\Phi)$, procedente de $g^{ij}$, y aquí es $(1 - 2\Psi)$, procedente de
+$g^{00}$. El resultado es
+\begin{equation}
+  \G{0}{ij} = \delta_{ij}\, a^2\bigl[H(1 + 2\Phi - 2\Psi) + \dot\Phi\bigr].
+  \label{eq:G0ij}
+\end{equation}
+
+\paso{Resultado.}
+\begin{equation}
+  \boxed{\;
+  \G{0}{00} = \dot\Psi, \qquad \G{0}{0i} = \G{0}{i0} = \partial_i\Psi, \qquad
+  \G{0}{ij} = \delta_{ij}\, a^2\bigl[H(1 + 2\Phi - 2\Psi) + \dot\Phi\bigr]
+  \;}
+  \label{eq:G0_todos}
+\end{equation}
+
+\paso{Verificación.} Con $\Psi = \Phi = 0$ quedan $\G{0}{00} = \G{0}{0i} = 0$ y $\G{0}{ij} =
+a^2 H\delta_{ij} = a\dot a\,\delta_{ij}$, los símbolos de Friedmann-Robertson-Walker plana.
+
+\paso{Clasificación por órdenes.} El cuadro~\ref{tab:ordenes} separa cada símbolo en su
+parte de orden cero y su parte de primer orden. Es la herramienta que organiza el cálculo de
+$R_{ij}$: \emph{un producto de dos símbolos sobrevive a primer orden solo si al menos uno de
+los dos tiene parte de orden cero}, porque el producto de dos partes de primer orden es de
+segundo. Los únicos que la tienen son $\G{0}{ij}$ y $\G{i}{0j}$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Símbolo & Orden cero & Primer orden \\
+    \midrule
+    $\G{0}{00}$ & $0$ & $\dot\Psi$ \\
+    $\G{0}{0i}$ & $0$ & $\partial_i\Psi$ \\
+    $\G{0}{ij}$ & $\delta_{ij}\,a^2 H$ & $\delta_{ij}\,a^2\bigl[2H(\Phi - \Psi) + \dot\Phi\bigr]$ \\
+    $\G{i}{00}$ & $0$ & $a^{-2}\,\partial_i\Psi$ \\
+    $\G{i}{0j}$ & $\delta_{ij}\,H$ & $\delta_{ij}\,\dot\Phi$ \\
+    $\G{i}{jk}$ & $0$ & $\delta_{ij}\,\partial_k\Phi + \delta_{ik}\,\partial_j\Phi
+      - \delta_{jk}\,\partial_i\Phi$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Los símbolos de Christoffel de la métrica \eqref{eq:metrica}, separados por
+  órdenes.}
+  \label{tab:ordenes}
+\end{table}
+
+\subseccion{(b) Las componentes espaciales del tensor de Ricci}
+
+\paso{Planteamiento.} Se calculan por separado los cuatro términos de \eqref{eq:ricci} con
+los símbolos \eqref{eq:Gi_todos} y \eqref{eq:G0_todos}, y al final se suman.
+
+\paso{Dos trazas auxiliares.} $T_2$ y $T_3$ contienen la contracción $\G{\alpha}{\beta\alpha}$
+con $\beta = 0$ o $\beta = i$. Separando $\alpha = 0$ de $\alpha = k$:
+\begin{itemize}
+  \item Con $\beta = 0$: $\G{\alpha}{0\alpha} = \G{0}{00} + \G{k}{0k}$. Por
+    \eqref{eq:Gi0j}, $\G{k}{0k} = \delta_{kk}(H + \dot\Phi) = 3(H + \dot\Phi)$, así que
+    \begin{equation}
+      \G{\alpha}{0\alpha} = \dot\Psi + 3H + 3\dot\Phi .
+      \label{eq:traza0}
+    \end{equation}
+  \item Con $\beta = i$: $\G{\alpha}{i\alpha} = \G{0}{i0} + \G{k}{ik}$. Por \eqref{eq:Gijk}
+    con los índices $(k, i, k)$:
+    \begin{equation*}
+      \G{k}{ik} = \delta_{ki}\,\partial_k\Phi + \delta_{kk}\,\partial_i\Phi
+      - \delta_{ik}\,\partial_k\Phi = \partial_i\Phi + 3\,\partial_i\Phi - \partial_i\Phi
+      = 3\,\partial_i\Phi ,
+    \end{equation*}
+    donde el primer y el tercer término se contraen con la delta ($\delta_{ki}\partial_k\Phi
+    = \partial_i\Phi$) y el segundo lleva la traza $\delta_{kk} = 3$. Con \eqref{eq:G00i},
+    \begin{equation}
+      \G{\alpha}{i\alpha} = \partial_i\Psi + 3\,\partial_i\Phi .
+      \label{eq:trazai}
+    \end{equation}
+    No tiene parte de orden cero.
+\end{itemize}
+
+\paso{Término $T_1 = \G{\alpha}{ij,\alpha}$.} Separando $\alpha = 0$ de $\alpha = k$:
+$T_1 = \partial_0\G{0}{ij} + \partial_k\G{k}{ij}$.
+
+Para la derivada temporal se escribe \eqref{eq:G0ij} como $\G{0}{ij} = \delta_{ij}\bigl[a\dot
+a\,(1 + 2\Phi - 2\Psi) + a^2\dot\Phi\bigr]$, usando $a^2H = a\dot a$, y se deriva cada
+sumando con la regla del producto:
+\begin{align*}
+  \partial_0(a\dot a) &= \dot a\,\dot a + a\,\ddot a = \dot a^2 + a\ddot a, \\
+  \partial_0\bigl[a\dot a\,(1 + 2\Phi - 2\Psi)\bigr]
+    &= (\dot a^2 + a\ddot a)(1 + 2\Phi - 2\Psi) + a\dot a\,(2\dot\Phi - 2\dot\Psi), \\
+  \partial_0\bigl(a^2\dot\Phi\bigr) &= 2a\dot a\,\dot\Phi + a^2\ddot\Phi .
+\end{align*}
+Sumando las dos últimas líneas y agrupando los términos en $a\dot a$
+($2\dot\Phi - 2\dot\Psi + 2\dot\Phi = 4\dot\Phi - 2\dot\Psi$):
+\begin{equation*}
+  \partial_0\G{0}{ij} = \delta_{ij}\Bigl[(\dot a^2 + a\ddot a)(1 + 2\Phi - 2\Psi)
+  + a\dot a\,(4\dot\Phi - 2\dot\Psi) + a^2\ddot\Phi\Bigr].
+\end{equation*}
+
+Para la divergencia espacial se escribe \eqref{eq:Gijk} con los índices $(k, i, j)$,
+$\G{k}{ij} = \delta_{ki}\,\partial_j\Phi + \delta_{kj}\,\partial_i\Phi -
+\delta_{ij}\,\partial_k\Phi$, y se aplica $\partial_k$ sumando sobre $k$:
+\begin{equation*}
+  \partial_k\G{k}{ij} = \partial_i\partial_j\Phi + \partial_j\partial_i\Phi
+  - \delta_{ij}\,\partial_k\partial_k\Phi = 2\,\partial_i\partial_j\Phi - \delta_{ij}\lap\Phi ,
+\end{equation*}
+porque las derivadas parciales conmutan. Por tanto
+\begin{equation}
+  T_1 = \delta_{ij}\Bigl[(\dot a^2 + a\ddot a)(1 + 2\Phi - 2\Psi)
+  + a\dot a\,(4\dot\Phi - 2\dot\Psi) + a^2\ddot\Phi - \lap\Phi\Bigr]
+  + 2\,\partial_i\partial_j\Phi .
+  \label{eq:T1}
+\end{equation}
+
+\paso{Término $T_2 = -\G{\alpha}{i\alpha,j}$.} Es la derivada de la traza \eqref{eq:trazai}:
+\begin{equation}
+  T_2 = -\partial_j\bigl(\partial_i\Psi + 3\,\partial_i\Phi\bigr)
+  = -\partial_i\partial_j\Psi - 3\,\partial_i\partial_j\Phi .
+  \label{eq:T2}
+\end{equation}
+
+\paso{Término $T_3 = \G{\alpha}{\beta\alpha}\G{\beta}{ij}$.} Separando $\beta = 0$ de
+$\beta = l$:
+\begin{equation*}
+  T_3 = \G{\alpha}{0\alpha}\,\G{0}{ij} + \G{\alpha}{l\alpha}\,\G{l}{ij} .
+\end{equation*}
+En el segundo sumando, $\G{\alpha}{l\alpha} = \partial_l\Psi + 3\,\partial_l\Phi$
+\eqref{eq:trazai} y $\G{l}{ij}$ \eqref{eq:Gijk} son los dos de primer orden: su producto es
+$\Odos$ y se descarta. En el primero se sustituyen \eqref{eq:traza0} y \eqref{eq:G0ij}:
+\begin{equation*}
+  T_3 = \bigl(3H + \dot\Psi + 3\dot\Phi\bigr)\;\delta_{ij}\,a^2\bigl[H(1 + 2\Phi - 2\Psi)
+  + \dot\Phi\bigr].
+\end{equation*}
+Se reparte el producto en sus cuatro piezas:
+\begin{align*}
+  3H \cdot H(1 + 2\Phi - 2\Psi) &= 3H^2(1 + 2\Phi - 2\Psi), \\
+  3H \cdot \dot\Phi &= 3H\dot\Phi, \\
+  (\dot\Psi + 3\dot\Phi)\cdot H(1 + 2\Phi - 2\Psi)
+    &= H\dot\Psi + 3H\dot\Phi + \Odos, \\
+  (\dot\Psi + 3\dot\Phi)\cdot \dot\Phi &= \Odos .
+\end{align*}
+Sumando ($3H\dot\Phi + 3H\dot\Phi = 6H\dot\Phi$):
+\begin{equation}
+  T_3 = \delta_{ij}\,a^2\Bigl[3H^2(1 + 2\Phi - 2\Psi) + 6H\dot\Phi + H\dot\Psi\Bigr].
+  \label{eq:T3}
+\end{equation}
+
+\paso{Término $T_4 = -\G{\alpha}{\beta j}\G{\beta}{i\alpha}$.} La doble suma sobre $\alpha$ y
+$\beta$ se separa en cuatro bloques:
+\begin{itemize}
+  \item $\alpha = 0$, $\beta = 0$: $-\G{0}{0j}\,\G{0}{i0} = -\partial_j\Psi\,\partial_i\Psi =
+    \Odos$.
+  \item $\alpha = 0$, $\beta = l$: $-\G{0}{lj}\,\G{l}{i0}$. Con \eqref{eq:G0ij} y
+    \eqref{eq:Gi0j},
+    \begin{equation*}
+      -\G{0}{lj}\,\G{l}{i0} = -\delta_{lj}\,a^2\bigl[H(1 + 2\Phi - 2\Psi) + \dot\Phi\bigr]\;
+      \delta_{il}\bigl(H + \dot\Phi\bigr).
+    \end{equation*}
+    La suma sobre $l$ da $\delta_{lj}\delta_{il} = \delta_{ij}$. El producto de los
+    corchetes se reparte en sus cuatro piezas, y en la segunda línea se descartan
+    $H(2\Phi - 2\Psi)\dot\Phi$ y $\dot\Phi^2$, que son de segundo orden:
+    \begin{align*}
+      \bigl[H(1 + 2\Phi - 2\Psi) + \dot\Phi\bigr]\bigl(H + \dot\Phi\bigr)
+      &= H^2(1 + 2\Phi - 2\Psi) + H(1 + 2\Phi - 2\Psi)\,\dot\Phi + \dot\Phi\,H
+        + \dot\Phi^2 \\
+      &= H^2(1 + 2\Phi - 2\Psi) + H\dot\Phi + H\dot\Phi + \Odos \\
+      &= H^2(1 + 2\Phi - 2\Psi) + 2H\dot\Phi + \Odos .
+    \end{align*}
+    El bloque vale $-\delta_{ij}\,a^2\bigl[H^2(1 + 2\Phi - 2\Psi) + 2H\dot\Phi\bigr]$.
+  \item $\alpha = k$, $\beta = 0$: $-\G{k}{0j}\,\G{0}{ik} = -\delta_{kj}(H + \dot\Phi)\;
+    \delta_{ik}\,a^2\bigl[H(1 + 2\Phi - 2\Psi) + \dot\Phi\bigr]$. Es el mismo producto con
+    los factores en otro orden, y la suma sobre $k$ da otra vez $\delta_{ij}$: vale
+    $-\delta_{ij}\,a^2\bigl[H^2(1 + 2\Phi - 2\Psi) + 2H\dot\Phi\bigr]$.
+  \item $\alpha = k$, $\beta = l$: $-\G{k}{lj}\,\G{l}{ik}$, producto de dos símbolos de primer
+    orden: $\Odos$.
+\end{itemize}
+Sumando los dos bloques que sobreviven:
+\begin{equation}
+  T_4 = -\delta_{ij}\,a^2\Bigl[2H^2(1 + 2\Phi - 2\Psi) + 4H\dot\Phi\Bigr].
+  \label{eq:T4}
+\end{equation}
+
+\paso{Suma de los cuatro términos.} Para sumar se escriben todos en la misma base con
+\eqref{eq:H}: en $T_1$, $\dot a^2 = a^2H^2$ y $a\dot a = a^2H$. El
+cuadro~\ref{tab:suma} recoge el coeficiente de cada estructura en cada término.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Estructura & $T_1$ & $T_2$ & $T_3$ & $T_4$ & Suma \\
+    \midrule
+    $\delta_{ij}\,a^2H^2(1 + 2\Phi - 2\Psi)$ & $1$ & $0$ & $3$ & $-2$ & $2$ \\
+    $\delta_{ij}\,a\ddot a\,(1 + 2\Phi - 2\Psi)$ & $1$ & $0$ & $0$ & $0$ & $1$ \\
+    $\delta_{ij}\,a^2H\dot\Phi$ & $4$ & $0$ & $6$ & $-4$ & $6$ \\
+    $\delta_{ij}\,a^2H\dot\Psi$ & $-2$ & $0$ & $1$ & $0$ & $-1$ \\
+    $\delta_{ij}\,a^2\ddot\Phi$ & $1$ & $0$ & $0$ & $0$ & $1$ \\
+    $\delta_{ij}\,\lap\Phi$ & $-1$ & $0$ & $0$ & $0$ & $-1$ \\
+    $\partial_i\partial_j\Phi$ & $2$ & $-3$ & $0$ & $0$ & $-1$ \\
+    $\partial_i\partial_j\Psi$ & $0$ & $-1$ & $0$ & $0$ & $-1$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Coeficiente de cada estructura en los cuatro términos de \eqref{eq:ricci}.}
+  \label{tab:suma}
+\end{table}
+
+Leyendo la columna de la suma:
+\begin{equation}
+  \boxed{\;
+  R_{ij} = \delta_{ij}\Bigl[\bigl(2a^2H^2 + a\ddot a\bigr)(1 + 2\Phi - 2\Psi)
+  + a^2H\bigl(6\dot\Phi - \dot\Psi\bigr) + a^2\ddot\Phi - \lap\Phi\Bigr]
+  - \partial_i\partial_j(\Phi + \Psi)
+  \;}
+  \label{eq:Rij}
+\end{equation}
+
+\paso{Componente a componente.} $R_{ij} = R_{ji}$, así que de las nueve componentes hay
+seis independientes. Con la abreviatura
+\begin{equation*}
+  \mathcal{B} \equiv \bigl(2a^2H^2 + a\ddot a\bigr)(1 + 2\Phi - 2\Psi)
+  + a^2H\bigl(6\dot\Phi - \dot\Psi\bigr) + a^2\ddot\Phi - \lap\Phi ,
+\end{equation*}
+las tres diagonales ($\delta_{ii} = 1$) y las tres de fuera de la diagonal ($\delta_{ij} =
+0$) son
+\begin{align*}
+  R_{11} &= \mathcal{B} - \partial_1^2(\Phi + \Psi), &
+  R_{12} &= R_{21} = -\partial_1\partial_2(\Phi + \Psi), \\
+  R_{22} &= \mathcal{B} - \partial_2^2(\Phi + \Psi), &
+  R_{13} &= R_{31} = -\partial_1\partial_3(\Phi + \Psi), \\
+  R_{33} &= \mathcal{B} - \partial_3^2(\Phi + \Psi), &
+  R_{23} &= R_{32} = -\partial_2\partial_3(\Phi + \Psi).
+\end{align*}
+
+\paso{Orden cero y primer orden.} Con $\Psi = \Phi = 0$ solo sobrevive el primer
+sumando del corchete:
+\begin{equation}
+  R_{ij}^{(0)} = \delta_{ij}\bigl(2a^2H^2 + a\ddot a\bigr) = \delta_{ij}\bigl(2\dot a^2 +
+  a\ddot a\bigr),
+  \label{eq:Rij0}
+\end{equation}
+que es el tensor de Ricci espacial de Friedmann-Robertson-Walker plana. Todo lo demás es la
+contribución de primer orden:
+\begin{equation}
+  \delta R_{ij} = \delta_{ij}\Bigl[2\bigl(2a^2H^2 + a\ddot a\bigr)(\Phi - \Psi)
+  + a^2H\bigl(6\dot\Phi - \dot\Psi\bigr) + a^2\ddot\Phi - \lap\Phi\Bigr]
+  - \partial_i\partial_j(\Phi + \Psi).
+  \label{eq:dRij}
+\end{equation}
+
+\paso{Comparación con la ec. (6.27).} El libro escribe $R_{ij}$ en el espacio de Fourier, así
+que hay que traducir \eqref{eq:Rij}. Con
+\begin{equation*}
+  \Phi(\vec x, t) = \int \frac{d^3k}{(2\pi)^3}\, e^{i\vec k\cdot\vec x}\,\tilde\Phi(\vec k, t)
+\end{equation*}
+y lo mismo para $\Psi$, cada derivada espacial actúa solo sobre la exponencial y baja un
+factor $ik_j$:
+\begin{equation*}
+  \partial_j\, e^{i\vec k\cdot\vec x} = ik_j\, e^{i\vec k\cdot\vec x}
+  \quad\Longrightarrow\quad
+  \partial_i\partial_j \to (ik_i)(ik_j) = -k_ik_j, \qquad
+  \lap = \partial_k\partial_k \to (ik_k)(ik_k) = -k^2 .
+\end{equation*}
+Entonces $-\lap\Phi \to +k^2\Phi$ y $-\partial_i\partial_j(\Phi + \Psi) \to +k_ik_j(\Phi +
+\Psi)$, y \eqref{eq:Rij} queda
+\begin{equation*}
+  R_{ij} = \delta_{ij}\Bigl[\bigl(2a^2H^2 + a\ddot a\bigr)(1 + 2\Phi - 2\Psi)
+  + a^2H\bigl(6\dot\Phi - \dot\Psi\bigr) + a^2\ddot\Phi + k^2\Phi\Bigr]
+  + k_ik_j(\Phi + \Psi),
+\end{equation*}
+que es la ec. (6.27) de Dodelson y Schmidt término a término (el libro escribe
+$\Phi_{,0}$ y $\Phi_{,00}$ por $\dot\Phi$ y $\ddot\Phi$). Como en el libro, esta expresión
+junta en una sola línea el fondo con las amplitudes de Fourier de la perturbación, $\Phi
+\equiv \tilde\Phi(\vec k, t)$ y $\Psi \equiv \tilde\Psi(\vec k, t)$; la separación sin
+ambigüedad entre los dos órdenes es la de \eqref{eq:Rij0} y \eqref{eq:dRij}.
+
+\paso{Verificación.} Dos comprobaciones independientes del cálculo:
+\begin{enumerate}
+  \item \emph{De Sitter.} Con $a = e^{H_0 t}$ es $H = H_0$ y $\ddot a = H_0^2 a$, y
+    \eqref{eq:Rij0} da $R_{ij}^{(0)} = (2a^2H_0^2 + a^2H_0^2)\delta_{ij} = 3H_0^2\,
+    a^2\delta_{ij} = 3H_0^2\,g_{ij}$. Es lo esperado: de Sitter es un espacio de curvatura
+    constante con $R_{\mu\nu} = \Lambda g_{\mu\nu}$, y la ecuación de Friedmann con solo
+    $\Lambda$ da $H_0^2 = \Lambda/3$.
+  \item \emph{Campo débil estático en el vacío.} Sin expansión ($a = 1$, $H = \ddot a = 0$),
+    con potenciales que no dependen del tiempo y fuera de una masa $M$, el campo débil de
+    Schwarzschild en coordenadas isótropas tiene $g_{00} = -(1 - 2GM/r)$ y $g_{ij} = (1 +
+    2GM/r)\delta_{ij}$, es decir, $\Psi = -GM/r$ y $\Phi = +GM/r$. Entonces $\Phi + \Psi = 0$
+    y $\lap\Phi = 0$ para $r > 0$, y \eqref{eq:Rij} da $R_{ij} = 0$, como exigen las
+    ecuaciones de Einstein en el vacío.
+\end{enumerate}
+
+\section*{Bibliografía}
+
+\begin{enumerate}
+  \item[{[1]}] S. Dodelson y F. Schmidt, \emph{Modern Cosmology}, 2.\textsuperscript{a}
+    ed., Academic Press (2020). Convenciones de la métrica; ec. (3.56), p. 73; ec. (6.27),
+    p. 142; ejercicios 6.4 y 6.5, p. 155.
+\end{enumerate}
+
+\section*{Notas de preparación (no forman parte de la solución)}
+
+Lo que sigue sirve para estudiar y para la defensa oral, y no se transcribe.
+
+\paso{Comprobación simbólica.} Todos los resultados intermedios de este desarrollo (las
+derivadas de la métrica, la inversa, las 30 componentes de $\G{i}{\mu\nu}$, las de
+$\G{0}{\mu\nu}$, las dos trazas, cada uno de los términos $T_1$ a $T_4$ y su suma) se
+contrastaron con un cálculo exacto en \texttt{sympy}, truncado después a primer orden, en
+las seis componentes independientes de $R_{ij}$: \texttt{comprobar\_geometria.py}, 27
+controles, incluidos de Sitter y el campo débil de Schwarzschild. Las convenciones (la métrica, ec. (6.20); la fórmula de Christoffel, ec. (2.21);
+la de Ricci, ec. (3.3)) son las del libro.
+
+\paso{Lectura física de $R_{ij}$.} Para $i \ne j$, en $G_{ij} = R_{ij} - \frac12 g_{ij}R$
+el segundo término se anula porque $g_{ij}$ es diagonal, así que $G_{ij} = R_{ij} =
+-\partial_i\partial_j(\Phi + \Psi)$. Las ecuaciones de Einstein lo igualan a $8\pi G\,
+T_{ij}$, que fuera de la diagonal es el esfuerzo anisótropo. Si este es despreciable,
+$\partial_i\partial_j(\Phi + \Psi) = 0$ para todo $i \ne j$, y con perturbaciones que se
+anulan en el infinito eso lleva a $\Phi = -\Psi$.
+
+\paso{Para la defensa oral.} Los pasos que conviene saber justificar sin mirar:
+\begin{enumerate}
+  \item Por qué $g^{0i} = 0$ exactamente, y por qué $g^{00}$ y $g^{ij}$ salen con el signo
+    de la perturbación invertido (la serie geométrica \eqref{eq:geometrica}).
+  \item Por qué en $\G{i}{0j}$ se cancela el $2H\Phi$ y en $\G{0}{ij}$ no: el prefactor
+    viene de $g^{ij}$ en uno y de $g^{00}$ en el otro.
+  \item Por qué un producto de dos símbolos solo cuenta si uno tiene parte de orden cero
+    (cuadro~\ref{tab:ordenes}), y cuáles son los dos que la tienen.
+  \item De dónde sale cada 3: $\delta_{kk} = 3$ en las trazas \eqref{eq:traza0} y
+    \eqref{eq:trazai}.
+  \item De dónde sale el $a\ddot a$: solo de $\partial_0\G{0}{ij}$, al derivar $a\dot a$.
+  \item Qué dice el término $-\partial_i\partial_j(\Phi + \Psi)$ y por qué conduce a $\Phi =
+    -\Psi$ sin esfuerzo anisótropo.
+  \item Por qué el libro escribe $R_{ij}$ con $k^2$ y $k_ik_j$: la traducción a Fourier del
+    final del problema 2.
+\end{enumerate}
+
+\end{document}
