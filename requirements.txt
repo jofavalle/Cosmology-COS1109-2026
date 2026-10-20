@@ -20,3 +20,7 @@ jupyterlab==4.6.3
 # master el 2026-10-02, que es la etiqueta v3.4.0. Se compila en C al instalarlo.
 cython==3.0.12
 classy @ git+https://github.com/lesgourg/class_public.git@64bbab707faf4de4779a9e04edd180fef18d98fa
+
+# sympy, para comprobar las derivaciones que se entregan a mano, como las del Parcial 2.
+# La version es la del mismo pip-freeze de Colab.
+sympy==1.14.0
