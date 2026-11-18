@@ -18,7 +18,7 @@
 # choice for every document.
 # ============================================================================
 
-MAIN  = presentacion
+MAIN  = Muones_Grupo_Argueta_Pena_Rivera
 TEX   = pdflatex
 FLAGS = -interaction=nonstopmode -halt-on-error
 

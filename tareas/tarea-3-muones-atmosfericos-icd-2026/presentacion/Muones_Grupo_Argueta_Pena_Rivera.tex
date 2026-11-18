@@ -1,0 +1,193 @@
+% ============================================================================
+% Tarea 3 de COS1109: ¿Por qué llegan los muones al suelo?
+% Campaña con el detector MuNRa entre Tacachico y Santa Tecla.
+% Se expone en el International Cosmic Day 2026, el jueves 19 de noviembre:
+% como máximo 35 minutos y 10 de preguntas. Enunciado:
+% ../enunciado.pdf.
+%
+% Versión final, que reúne las dos presentaciones del grupo: la estética y los
+% esquemas son los de la versión de César, y el
+% contenido, lo mejor de las dos, con los resultados de la campaña.
+%
+% Ninguna cifra se teclea: las de cifras.tex las escribe analisis/figuras_teoria.py
+% y las de cifras_datos.tex, analisis/analisis.py, que también dibuja las figuras de
+% resultados de figures/. Las demás salen de una fuente citada en su
+% lámina. Sin \pause: la página del PDF es el número de lámina.
+%
+% Estructura:
+%   este archivo                      preámbulo, portada, contenido, referencias, apéndice
+%   secciones/1_introduccion.tex      parte 1
+%   secciones/2_metodologia.tex       parte 2
+%   secciones/3_montaje.tex           parte 3
+%   secciones/4_resultados.tex        parte 4
+%   secciones/5_conclusiones.tex      parte 5
+%
+% Compilación:  make           (latexmk con biber)
+% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% --- Idioma, codificación y letra ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Sin abreviaturas de babel: las de español activan < y >, que rompen las flechas de
+% TikZ. Y punto decimal, como en el enunciado.
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+
+% --- Matemáticas, tablas y figuras ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+% Sin siunitx: las unidades se escriben a mano con \, delante.
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing,
+  decorations.pathreplacing, shapes.geometric}
+\graphicspath{{figures/}}
+
+% --- Tema y colores ---
+% Madrid, como en la versión de César, con el morado #240545 como color principal.
+% Madrid oscurece sus paletas mezclando con negro; con un color de partida tan oscuro
+% saldrían casi negras, así que el pie y los bloques se fijan aquí.
+\usetheme{Madrid}
+\definecolor{principal}{HTML}{240545}
+\setbeamercolor{structure}{fg=principal}
+\setbeamercolor{palette primary}{fg=white, bg=principal!70}
+\setbeamercolor{palette secondary}{fg=white, bg=principal!85}
+\setbeamercolor{palette tertiary}{fg=white, bg=principal}
+\setbeamercolor{frametitle}{fg=white, bg=principal}
+\setbeamercolor{title}{fg=white, bg=principal}
+\setbeamercolor{block title}{fg=white, bg=principal}
+\setbeamercolor{block body}{fg=black, bg=principal!6}
+\setbeamertemplate{navigation symbols}{}
+
+% Los dos escenarios llevan el mismo color en todas las láminas y en las figuras.
+\definecolor{clasico}{HTML}{B91C1C}
+\definecolor{relativista}{HTML}{1D4ED8}
+\definecolor{muon}{HTML}{6D28D9}
+\definecolor{pion}{HTML}{0F766E}
+\definecolor{acento}{HTML}{C8501E}
+\definecolor{Pendiente}{HTML}{B3261E}
+
+% --- Bibliografía ---
+\usepackage[backend=biber, style=phys, biblabel=brackets, sorting=none,
+  maxnames=2]{biblatex}
+\addbibresource{references.bib}
+% biblatex no hereda el tamaño de letra del frame: se fija aquí para que las
+% referencias quepan en una lámina. Y un beamer reciente (3.77, TeX Live 2026) aplica
+% a cada entrada las fuentes "bibliography entry" del tema, que anularían \bibfont:
+% se fijan también, y la lámina sale igual en todas las versiones.
+\renewcommand*{\bibfont}{\scriptsize}
+\setbeamerfont{bibliography entry author}{size=\scriptsize, series=\normalfont}
+\setbeamerfont{bibliography entry title}{size=\scriptsize, series=\normalfont}
+\setbeamerfont{bibliography entry location}{size=\scriptsize, series=\normalfont}
+\setbeamerfont{bibliography entry note}{size=\scriptsize, series=\normalfont}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setlength{\bibitemsep}{0pt}
+
+% --- Cifras calculadas por los scripts de analisis/ ---
+\input{cifras.tex}
+\input{cifras_datos.tex}
+
+% --- Macros ---
+% \pendiente{qué falta}: recuadro rojo para un dato que todavía no está.
+% La versión final no tiene ninguno.
+\newcommand{\pendiente}[1]{{\setlength{\fboxsep}{2.5pt}%
+  \colorbox{Pendiente}{\color{white}\bfseries\footnotesize Pendiente: #1}}}
+
+% \credito{texto}: crédito pequeño, alineado a la derecha.
+\newcommand{\credito}[1]{\par\smallskip{\hfill\tiny\color{black!60}#1\par}}
+
+% --- Estilos TikZ (de la versión de César) ---
+\tikzset{
+  rotulo/.style={fill=white, fill opacity=0.88, text opacity=1, draw=black!50,
+                 rounded corners=1.5pt, inner sep=1.5pt, font=\scriptsize, align=center},
+  flecha/.style={-{Stealth[length=5pt,width=4pt]}, white, line width=1.1pt,
+                 preaction={draw=black, line width=2.3pt, -{Stealth[length=6pt,width=5.5pt]}}},
+  bloque/.style={draw=black!60, rounded corners=3pt, fill=principal!6, align=center,
+                 font=\scriptsize, minimum height=0.95cm, text width=1.7cm, inner sep=2pt},
+}
+
+% --- Portada ---
+\title[¿Por qué llegan los muones al suelo?]{¿Por qué llegan los muones al suelo?}
+\subtitle{Una campaña con un detector de partículas entre Tacachico y Santa Tecla}
+\author[Argueta, Peña, Rivera]{%
+  \texorpdfstring{José Francisco Argueta Valle \quad AV18012\\
+  César Elías Peña Aparicio \quad PA22006\\
+  Andrés Alexander Rivera Zelaya \quad RZ22004}%
+  {José Francisco Argueta Valle, César Elías Peña Aparicio, Andrés Alexander Rivera Zelaya}}
+\institute[UES]{Universidad de El Salvador, Facultad de Ciencias Naturales y Matemática,
+  Escuela de Física\\[3pt]
+  Cosmología (COS1109) \quad Docente: Dr.\ Raúl Antonio Henríquez Ortiz}
+\date[ICD 2026]{Día Internacional Cósmico, 19 de noviembre de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contenido: cinco preguntas}
+  \centering
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}clll@{}}
+    \toprule
+    & Parte & Pregunta & Expone\\
+    \midrule
+    1 & Los muones atmosféricos & ¿Por qué sorprende que lleguen al suelo? & Andrés\\
+    2 & El experimento & ¿Cómo poner a prueba la dilatación del tiempo? & Andrés\\
+    3 & El detector & ¿Cómo se registra una partícula invisible, y qué falló? & César\\
+    4 & Resultados & ¿Cuántas partículas llegan a cada altitud? & José\\
+    5 & Conclusiones & ¿Hace falta la relatividad para explicarlo? & José\\
+    \bottomrule
+  \end{tabular}
+
+  \bigskip
+  \begin{block}{El detector está encendido}
+    Durante toda la charla, el detector de la campaña cuenta en su pantalla las
+    partículas que lo atraviesan en esta sala.
+  \end{block}
+\end{frame}
+
+\input{secciones/1_introduccion}
+\input{secciones/2_metodologia}
+\input{secciones/3_montaje}
+\input{secciones/4_resultados}
+\input{secciones/5_conclusiones}
+
+\section*{Referencias}
+\begin{frame}{Referencias}
+  \printbibliography[heading=none]
+  \medskip
+  {\scriptsize Fotos: del grupo, salvo las del catedrático, que se indican en su lámina.
+  Esquemas y gráficas: propios.\par}
+\end{frame}
+
+\appendix
+\section*{Apéndice}
+
+\begin{frame}{A1. Propagación de incertidumbres}
+  De $\gamma_\text{mín} = \dfrac{\Delta h}{c\tau\,\ln(1/R)}$, con
+  $R = N_\text{Tac}/N_\text{ST}$ (tasas vivas) y $\tau$ sin error apreciable:
+  \[
+    \frac{\sigma_\gamma}{\gamma_\text{mín}} =
+      \sqrt{\left(\frac{\sigma_{\Delta h}}{\Delta h}\right)^{2}
+            + \left(\frac{\sigma_R}{R\,\ln(1/R)}\right)^{2}},
+    \qquad
+    \sigma_R = R\sqrt{\frac{1}{N_\text{Tac}} + \frac{1}{N_\text{ST}}}
+  \]
+  \begin{itemize}
+    \item $\Delta h = \datDh \pm \datDhInc$\,m: temperatura de la columna de aire
+      ($\pm\datDhT$\,m) y cambio del tiempo entre los días de cada toma ($\pm\datDhP$\,m),
+      sumados en cuadratura.
+    \item $R = \datR \pm \datRSigma$: el error estadístico es del \datRSigmaPct\,\%.
+    \item Resultado: $\gamma_\text{mín} = \datGammaMin \pm \datGammaMinInc$. Cota al 95\,\%,
+      llevando $R$ y $\Delta h$ $1.645\,\sigma$ hacia el lado desfavorable:
+      $\gamma_\text{mín} > \datGammaMinNoventaycinco$.
+    \item Todo esto vale solo si cada disparo es un muón (lámina de la composición).
+  \end{itemize}
+\end{frame}
+
+\end{document}

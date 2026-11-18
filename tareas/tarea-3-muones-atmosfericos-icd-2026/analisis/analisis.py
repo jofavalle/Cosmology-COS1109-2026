@@ -18,8 +18,12 @@ Criterios, todos declarados en la presentacion:
   - La marca Coincident no se usa: con un solo detector no certifica nada (informe, 7.1).
   - Altitud: el detector no la mide. La diferencia sale de la ecuacion hipsometrica con la
     presion media de cada sitio y una columna de aire de 25 +- 5 C (la temperatura de la
-    columna 7 es la de dentro de la caja, no la del aire). La altitud absoluta se da con la
-    atmosfera estandar, solo como referencia.
+    columna 7 es la de dentro de la caja, no la del aire). La altitud absoluta sale de la
+    misma ecuacion desde el nivel del mar (1013.25 hPa) y se coteja con la publicada de cada
+    cabecera municipal; la atmosfera estandar (U.S. Standard Atmosphere 1976) queda como
+    comprobacion. El sensor es el mismo en los dos sitios: su error absoluto (tipico +-1 hPa)
+    se cancela en la diferencia, y el relativo (+-0.12 hPa) equivale a +-1 m (Bosch,
+    BST-BMP280-DS001-26).
 
 Escribe, con rutas relativas a este archivo:
   ../presentacion/cifras_datos.tex   una macro por cifra; ninguna se teclea en las laminas
@@ -41,7 +45,8 @@ import numpy as np
 
 # Constantes, estilo y funciones del modelo: las mismas que la parte teorica.
 from figuras_teoria import (  # noqa: E402  (figuras_teoria fija el backend Agg)
-    ACCENT, AREA_CM2, C_LIGHT, DECK, E_MEAN, FIGSIZE, FIGURES, GREY, M_MU, PURPLE, TAU_MU,
+    ACCENT, AREA_CM2, C_LIGHT, CLASICO, DECK, E_MEAN, FIGSIZE, FIGURES, M_MU, PURPLE,
+    RELATIVISTA, TAU_MU,
     _save, _style, _thousands, gamma_min, survival,
 )
 import matplotlib.pyplot as plt  # noqa: E402
@@ -62,9 +67,13 @@ T_COLUMNA = 298.15          # K, 25 C: aire entre 300 y 900 m en El Salvador (su
 T_COLUMNA_INC = 5.0         # K, intervalo declarado para ese supuesto
 DP_TIEMPO = 200.0           # Pa, variacion sinoptica supuesta entre los dias de cada toma
 P_ESTANDAR = 101_325.0      # Pa, presion al nivel del mar de la atmosfera estandar
+# Altitud publicada de cada cabecera municipal (Wikipedia en espanol, consultada el
+# 2026-11-18): Santa Tecla 920 m; San Pablo Tacachico 306 m en la ficha y 305 m en el texto.
+ALT_PUBLICADA = {"Tacachico": (305.0, 306.0), "Santa Tecla": (920.0, 920.0)}
 FLUJO_PDG = 1.0             # muones por cm2 y minuto, detector horizontal (PDG 2020)
 FLUJO_AXANI = 0.756         # cm-2 min-1, coincidencias medidas por Axani et al. (2025)
 UMBRALES_ADC2 = (1000, 2000)  # cuentas: cortes de software que se citan en las laminas
+PULSO_PEQUENO = 600.0       # cuentas de ADC2: por debajo, sobre todo ruido del SiPM
 CORTE_RAFAGA = 0.015        # s: separaciones menores son la firma de las rafagas
 MAX_RAFAGA = 0.025          # fraccion de separaciones cortas por encima de la cual una hora
                             # no se considera limpia (Poisson con este tiempo muerto da 1.5 a 2 %)
@@ -261,7 +270,7 @@ def fig_tasa_tacachico(adq: Adquisicion) -> Path:
     fig, ax = plt.subplots(figsize=(7.4, 2.6))
     ax.axvspan(VENTANA_TAC[0] / 3600, VENTANA_TAC[1] / 3600, color=PURPLE, alpha=0.12, lw=0,
                label="ventana usada, horas 26 a 40")
-    ax.semilogy(horas, cuentas, color=GREY, lw=0.6)
+    ax.semilogy(horas, cuentas, color="#6B6B6B", lw=0.6)
     alto = cuentas > 5 * med
     ax.semilogy(horas[alto], cuentas[alto], "o", ms=2.2, color=ACCENT,
                 label="minutos con más de 5 veces la mediana")
@@ -356,8 +365,8 @@ def fig_cociente(c: "Cifras") -> Path:
     dh = np.linspace(0.0, 800.0, 401)
     gamma = E_MEAN / M_MU
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    ax.plot(dh, survival(dh, 1.0), color=GREY, lw=2, label="clásica, sin dilatación")
-    ax.plot(dh, survival(dh, gamma), color=PURPLE, lw=2.5,
+    ax.plot(dh, survival(dh, 1.0), color=CLASICO, lw=2, label="clásica, sin dilatación")
+    ax.plot(dh, survival(dh, gamma), color=RELATIVISTA, lw=2.5,
             label=rf"relativista, $\gamma \approx {gamma:.0f}$ (solo decaimiento)")
     ax.errorbar([c.dh], [c.r], xerr=[c.dh_inc], yerr=[c.r_sigma], fmt="o", color=ACCENT,
                 ms=5, capsize=2, label="medido: todos los disparos")
@@ -444,13 +453,15 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
     mu_axani = FLUJO_AXANI * AREA_CM2 / 60.0
     fmu_max_clasica = (1.0 - r) / (1.0 - r_clas)
     ru, _ = cociente_umbral(tac, st, UMBRALES_ADC2)
-    peq = 600.0
+    peq = PULSO_PEQUENO
     tasa_peq = [float((s.datos.adc2 < peq).sum() / s.vivo) for s in (tac, st)]
 
     dX = (p_tac - p_st) / G / 10.0  # g/cm2
     extra = dict(
         p_tac=p_tac, p_st=p_st, dh_t=dh_t, dh_p=dh_p, dX=dX,
         h_tac=altitud_estandar(p_tac), h_st=altitud_estandar(p_st),
+        hh_tac=hipsometrica(P_ESTANDAR, p_tac, T_COLUMNA),
+        hh_st=hipsometrica(P_ESTANDAR, p_st, T_COLUMNA),
         r_clas=r_clas, r_rel=r_rel, gamma=gamma, ctau=ctau,
         gmin=gmin, gmin_inc=gmin_inc, gmin95=gmin95, lam=dX / np.log(1.0 / r),
         d_tac=d_tac, z_tac=z_tac, d_st=d_st, z_st=z_st,
@@ -539,14 +550,19 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datTacTasa": _f(tac.tasa, 3), "datStTasa": _f(st.tasa, 3),
         "datTacSigma": _f(tac.sigma, 3), "datStSigma": _f(st.sigma, 3),
         "datTacPorMin": _f(60 * tac.tasa, 0), "datStPorMin": _f(60 * st.tasa, 0),
+        "datVecesMuones": _f(30 * (tac.tasa + st.tasa) / (FLUJO_PDG * AREA_CM2), 0),
         "datTacDisp": _f(x["d_tac"], 2), "datStDisp": _f(x["d_st"], 2),
         "datTacDispZ": _f(x["z_tac"], 1), "datStDispZ": _f(x["z_st"], 1),
         # Cociente y gamma
         "datR": _f(c.r, 3), "datRSigma": _f(c.r_sigma, 3),
         "datRSigmaPct": _f(100 * c.r_sigma / c.r, 2),
         "datRClas": _f(x["r_clas"], 2), "datRRel": _f(x["r_rel"], 3),
+        # Distancia a la prediccion clasica en unidades del error estadistico, a la decena.
+        "datNsigmaClas": _f(np.floor((c.r - x["r_clas"]) / c.r_sigma / 10) * 10, 0),
         "datPerdidaClasPct": _f(100 * (1 - x["r_clas"]), 0),
         "datPerdidaMedPct": _f(100 * (1 - c.r), 0),
+        "datPerdidaRelPct": _f(100 * (1 - x["r_rel"]), 1),
+        "datSubidaPct": _f(100 * (1 / c.r - 1), 0),
         "datGammaMin": _f(x["gmin"], 1), "datGammaMinInc": _f(x["gmin_inc"], 1),
         "datGammaMinNoventaycinco": _f(x["gmin95"], 1),
         "datLambda": _f(x["lam"], 0),
@@ -560,6 +576,12 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datTColumna": _f(T_COLUMNA - 273.15, 0), "datTColumnaInc": _f(T_COLUMNA_INC, 0),
         "datDPTiempo": _f(DP_TIEMPO / 100, 0),
         "datHTac": _f(round(x["h_tac"], -1), 0), "datHSt": _f(round(x["h_st"], -1), 0),
+        "datHHTac": _f(x["hh_tac"], 0), "datHHSt": _f(x["hh_st"], 0),
+        "datHPubTac": "305 a 306", "datHPubSt": _f(ALT_PUBLICADA["Santa Tecla"][0], 0),
+        "datDhPub": _f(ALT_PUBLICADA["Santa Tecla"][0] - ALT_PUBLICADA["Tacachico"][1], 0),
+        # Mayor distancia entre la altitud por presion y la publicada (el extremo mas
+        # cercano del intervalo publicado), redondeada hacia arriba.
+        "datHDifMax": f"{np.ceil(max(min(abs(x['hh_tac'] - v) for v in ALT_PUBLICADA['Tacachico']), min(abs(x['hh_st'] - v) for v in ALT_PUBLICADA['Santa Tecla']))):.0f}",
         "datPTacMin": _f(x["p_rango"][0] / 100, 1), "datPTacMax": _f(x["p_rango"][1] / 100, 1),
         "datPStMin": _f(x["p_rango"][2] / 100, 1), "datPStMax": _f(x["p_rango"][3] / 100, 1),
         "datTempTacMin": _f(x["t_tac"][0], 1), "datTempTacMax": _f(x["t_tac"][1], 1),
@@ -588,6 +610,7 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datUmbralA": f"{UMBRALES_ADC2[0]}", "datUmbralB": f"{UMBRALES_ADC2[1]}",
         "datRUmbralA": _f(c.r_umbral[0], 2), "datRUmbralB": _f(c.r_umbral[1], 2),
         "datPeqTac": _f(x["tasa_peq_tac"], 2), "datPeqSt": _f(x["tasa_peq_st"], 2),
+        "datPeqUmbral": _f(PULSO_PEQUENO, 0),
         # Planificacion con la tasa medida
         "datNUnoPct": _thousands(x["n_1pct"]),
         "datHorasUnoPctTac": _f(x["n_1pct"] / tac.tasa / 3600, 1),
@@ -645,7 +668,9 @@ def main() -> int:
           f"Santa Tecla {x['d_st']:.3f} (z = {x['z_st']:.1f})")
     print(f"P media: {x['p_tac']:.1f} y {x['p_st']:.1f} Pa; dX = {x['dX']:.2f} g/cm2")
     print(f"dh = {c.dh:.1f} +- {c.dh_inc:.1f} m (columna {x['dh_t']:.1f}, tiempo "
-          f"{x['dh_p']:.1f}); atmosfera estandar {x['h_tac']:.0f} y {x['h_st']:.0f} m")
+          f"{x['dh_p']:.1f}); atmosfera estandar {x['h_tac']:.0f} y {x['h_st']:.0f} m; "
+          f"hipsometrica desde el mar {x['hh_tac']:.0f} y {x['hh_st']:.0f} m frente a las "
+          f"publicadas {ALT_PUBLICADA['Tacachico']} y {ALT_PUBLICADA['Santa Tecla'][0]:.0f} m")
     print(f"R = {c.r:.4f} +- {c.r_sigma:.4f}; clasico {x['r_clas']:.4f}, relativista "
           f"{x['r_rel']:.4f}; gamma_min = {x['gmin']:.2f} +- {x['gmin_inc']:.2f}, al 95 % "
           f"{x['gmin95']:.2f}; longitud aparente {x['lam']:.0f} g/cm2")

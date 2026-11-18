@@ -1,0 +1,182 @@
+% ============================================================================
+% Parte 4. Resultados.
+% Todas las cifras salen de cifras_datos.tex (analisis/analisis.py) y todas las
+% figuras de figures/, que dibuja el mismo script. La lectura es en dos capas: primero
+% la del enunciado (cada disparo es un muón), y después lo que la limita.
+% ============================================================================
+\section{Resultados}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Qué datos entran}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Tacachico}: horas 26 a 40 de la primera toma, \datTacTh\,h y \datTacN{}
+        eventos. El resto tiene los episodios del problema del detector.
+      \item \textbf{Santa Tecla}: todo el registro, \datStTh\,h y \datStN{} eventos.
+      \item Se descartan las filas dañadas: \datTacRechazadas{} en Tacachico y
+        \datStRechazadas{} en Santa Tecla (cabeceras cortadas, dos eventos fundidos en
+        una línea, una fila incompleta).
+      \item Tiempo muerto del \datTacMuertoPct{} y del \datStMuertoPct\,\%: las tasas se
+        calculan con el tiempo vivo.
+      \item Sin corte de amplitud, por lo que se ve en la lámina de la composición.
+    \end{itemize}
+    \column{0.43\textwidth}
+    \begin{block}{Tasa con tiempo vivo}
+      \[ R = \frac{N}{t - t_\text{muerto}}, \qquad \sigma_R = \frac{\sqrt{N}}{t - t_\text{muerto}} \]
+    \end{block}
+    {\footnotesize El cálculo se repitió con otro lector independiente (\texttt{lib\_muon}),
+    escrito antes para otra campaña: mismas filas y las mismas tasas a menos de una parte
+    en cien mil.\par}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Presión y temperatura en cada sitio}
+  \centering
+  \includegraphics[width=0.74\linewidth]{presion_temperatura.pdf}
+
+  \raggedright
+  \footnotesize
+  \begin{itemize}
+    \item La presión sube y baja dos veces al día, unos pocos hPa; la diferencia entre
+      sitios, \datDP\,hPa, es mucho mayor. La franja marca las horas usadas en Tacachico.
+    \item Temperatura dentro de la caja: \datTempTacMin{} a \datTempTacMax\,°C en esas
+      horas de Tacachico, \datTempStMin{} a \datTempStMax\,°C en Santa Tecla. Unos
+      \datTempDif\,°C más en Tacachico: más ruido del SiPM.
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{¿Conteos al azar? La distribución de Poisson}
+  \begin{columns}[c]
+    \column{0.4\textwidth}
+    Si las partículas llegan al azar y de forma independiente, las cuentas por minuto
+    $k$ siguen
+    \[
+      P(k) = \frac{\mu^k e^{-\mu}}{k!}, \qquad \text{varianza} = \text{media}
+    \]
+    \column{0.58\textwidth}
+    \small
+    \begin{itemize}
+      \item Santa Tecla: varianza/media $= \datStDisp$. Poisson pura.
+      \item Tacachico: $\datTacDisp$, unas $\datTacDispZ\,\sigma$ por encima de 1. Aun en
+        las horas buenas queda algo de inestabilidad: entra en los sistemáticos.
+    \end{itemize}
+  \end{columns}
+
+  \medskip
+  \centering
+  \includegraphics[width=0.9\linewidth]{poisson.pdf}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Conteos y tasas}
+  \centering
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Sitio & $P$ [hPa] & $t$ [h] & $N$ & $R$ bruta [s$^{-1}$] & $R$ viva [s$^{-1}$]\\
+    \midrule
+    Tacachico & \datPTac & \datTacTh & \datTacN & \datTacBruta & $\datTacTasa \pm \datTacSigma$\\
+    Santa Tecla & \datPSt & \datStTh & \datStN & \datStBruta & $\datStTasa \pm \datStSigma$\\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  \bigskip
+  \begin{itemize}
+    \item Arriba se cuentan más partículas: al subir \datDh\,m, la tasa crece un
+      \datSubidaPct\,\%.
+    \item El cociente:
+      \[
+        R = \frac{R_\text{Tacachico}}{R_\text{Santa Tecla}} = \datR \pm \datRSigma
+      \]
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{El cociente frente a las dos predicciones}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{cociente.pdf}
+    \column{0.48\textwidth}
+    \small
+    \begin{itemize}
+      \item Medido, con todos los disparos: $R = \datR \pm \datRSigma$.
+      \item \textcolor{clasico}{Clásica}: \datRClas. \textcolor{relativista}{Relativista},
+        solo decaimiento: \datRRel.
+      \item \textbf{Si cada disparo fuera un muón}, como supone el enunciado, la física
+        clásica quedaría descartada: el valor medido está a más de \datNsigmaClas{} veces
+        su error de la predicción clásica.
+      \item Pero el punto hueco, solo con los pulsos grandes, cae mucho más abajo. ¿Qué
+        estamos contando?
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{¿Qué estamos contando?}
+  \centering
+  \includegraphics[width=0.76\linewidth]{amplitudes.pdf}
+
+  \raggedright
+  \footnotesize
+  \begin{itemize}
+    \item Tacachico, más abajo, tiene más pulsos pequeños (\datPeqTac{} frente a
+      \datPeqSt{} por segundo con ADC2 $<$ \datPeqUmbral): ruido del SiPM, más caliente.
+    \item El cociente depende del corte: \datR{} sin corte, \datRUmbralA{} con ADC2
+      $\geq$ \datUmbralA{} y \datRUmbralB{} con ADC2 $\geq$ \datUmbralB. Los pulsos grandes
+      incluyen electrones de las cascadas, que crecen con la altitud mucho más que los
+      muones, y un detector solo no los separa.
+    \item Si solo \datFmuMin{} a \datFmuMax{} de cada 100 disparos son muones, la clásica
+      también podría dar \datR: le basta con que sean menos del \datFmuClasica\,\%.
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Cota inferior del factor de dilatación $\gamma$}
+  \[
+    \gamma_\text{mín} = \frac{\Delta h}{c\tau\,\ln\!\left(R_\text{Santa Tecla}/R_\text{Tacachico}\right)}
+      = \datGammaMin \pm \datGammaMinInc
+      \qquad (\gamma_\text{mín} > \datGammaMinNoventaycinco\ \text{al 95\,\%})
+  \]
+  \begin{itemize}
+    \item Supone que \emph{toda} la diferencia entre los dos sitios se debe al
+      decaimiento. Parte se debe al frenado en el aire, que baja también el cociente: el
+      $\gamma$ verdadero es mayor. Por eso es una \textbf{cota inferior}.
+    \item Y supone que cada disparo es un muón. Con la mezcla de la lámina anterior,
+      esta cota no se sostiene sola.
+  \end{itemize}
+  \begin{block}{En palabras}
+    Si todo lo que cuenta el detector fueran muones, vivirían al menos \datGammaMin{}
+    veces más de lo que permite la física clásica.
+  \end{block}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{¿Qué podría engañarnos? Errores sistemáticos}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}P{3.1cm}P{6.1cm}P{4.6cm}@{}}
+    \toprule
+    Fuente & Tamaño & Efecto\\
+    \midrule
+    \textbf{Qué se cuenta} & $R$ va de \datR{} a \datRUmbralB{} según el corte & el dominante;
+      sin coincidencia no se puede corregir\\
+    Diferencia de altitud & $\pm\datDhT$\,m por la temperatura del aire,
+      $\pm\datDhP$\,m por el tiempo entre días & incluido en $\gamma_\text{mín}$\\
+    Elección de horas en Tacachico & con las \datHorasLimpias{} horas sin ráfagas,
+      $R = \datRHoras$ & $\pm\datRVentanaSis$ en $R$\\
+    Inestabilidad del detector & las horas buenas de Tacachico varían un
+      \datExcesoPct\,\% más que Poisson (Santa Tecla: \datExcesoStPct\,\%) & del orden del
+      error de la ventana\\
+    Temperatura & Tacachico, \datTempDif\,°C más caliente & más ruido abajo: sube $R$\\
+    Tiempo muerto & \datTacMuertoPct{} y \datStMuertoPct\,\%, corregido & dos lectores
+      coinciden a $10^{-5}$\\
+    Montaje & techo, orientación y ubicación no registrados & no se puede acotar\\
+    \bottomrule
+  \end{tabular}
+\end{frame}

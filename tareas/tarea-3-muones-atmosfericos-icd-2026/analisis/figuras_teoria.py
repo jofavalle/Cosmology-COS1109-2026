@@ -11,7 +11,7 @@ de aqui las constantes, el estilo y las funciones del modelo.
 Escribe dos cosas, con rutas relativas a este archivo:
   ../presentacion/cifras.tex     una macro de LaTeX por cifra: ninguna se teclea en
                                  las laminas
-  ../presentacion/figures/*.pdf  tres figuras de la parte 1
+  ../presentacion/figures/*.pdf  dos figuras de la parte 1 (supervivencia y angular)
 
 No hay nada estocastico: dos ejecuciones dan los mismos bytes, asi que regenerar no
 pierde ningun resultado previo. Por eso las salidas no llevan sufijo de version.
@@ -61,6 +61,9 @@ FIGSIZE = (3.8, 2.6)
 PURPLE = "#240545"
 ACCENT = "#C8501E"
 GREY = "#6B6B6B"
+# Los dos escenarios llevan el mismo color en todas las laminas y figuras.
+CLASICO = "#B91C1C"
+RELATIVISTA = "#1D4ED8"
 
 
 # ----------------------------------------------------------------------------------------
@@ -204,17 +207,17 @@ def _save(fig, name: str) -> Path:
 def figure_survival(n: Numbers) -> Path:
     d_km = np.linspace(0.0, 15.0, 301, dtype=np.float64)
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    ax.semilogy(d_km, survival(d_km * 1e3, 1.0), color=GREY, lw=2,
+    ax.semilogy(d_km, survival(d_km * 1e3, 1.0), color=CLASICO, lw=2,
                 label=r"sin dilatación, $e^{-d/c\tau}$")
-    ax.semilogy(d_km, survival(d_km * 1e3, n.gamma_mean), color=PURPLE, lw=2.5,
+    ax.semilogy(d_km, survival(d_km * 1e3, n.gamma_mean), color=RELATIVISTA, lw=2.5,
                 label=rf"con dilatación, $\gamma \approx {n.gamma_mean:.0f}$")
-    ax.plot([15.0], [n.survival_classical], "o", color=GREY)
-    ax.plot([15.0], [n.survival_relativistic], "o", color=PURPLE)
+    ax.plot([15.0], [n.survival_classical], "o", color=CLASICO)
+    ax.plot([15.0], [n.survival_relativistic], "o", color=RELATIVISTA)
     mant, expo = _mantissa_exponent(n.survival_classical)
     ax.annotate(rf"${mant}\times10^{{{expo}}}$", (15.0, n.survival_classical),
-                xytext=(-10, -14), textcoords="offset points", ha="right", color=GREY)
+                xytext=(-10, -14), textcoords="offset points", ha="right", color=CLASICO)
     ax.annotate(f"{100 * n.survival_relativistic:.0f} %", (15.0, n.survival_relativistic),
-                xytext=(-10, -16), textcoords="offset points", ha="right", color=PURPLE)
+                xytext=(-10, -16), textcoords="offset points", ha="right", color=RELATIVISTA)
     ax.set_xlabel("Distancia recorrida por el muón [km]")
     ax.set_ylabel("Fracción que sobrevive")
     ax.set_xlim(0.0, 15.6)
@@ -241,47 +244,13 @@ def figure_angular() -> Path:
     return _save(fig, "angular.pdf")
 
 
-def figure_spectrum() -> Path:
-    """Espectro esquematico: tramos de ley de potencias con los indices del PDG 2024.
-
-    Las energias de quiebre son ilustrativas dentro de lo que dice el PDG (rodilla "a
-    unos pocos PeV", segunda rodilla "a unos 100 PeV", tobillo "a unos pocos EeV",
-    supresion "por encima de unas decenas de EeV"); la normalizacion es arbitraria.
-    """
-    breaks = np.array([1e9, 3e15, 1e17, 5e18, 4e19, 3e20], dtype=np.float64)
-    indices = np.array([SPECTRAL_INDEX_LOW, 3.0, 3.3, 2.5, 4.5], dtype=np.float64)
-    log_e = np.linspace(9.0, np.log10(breaks[-1]), 600, dtype=np.float64)
-    seg = np.clip(np.searchsorted(np.log10(breaks), log_e, side="right") - 1, 0,
-                  len(indices) - 1)
-    # Continuidad en cada quiebre: el log del flujo en el inicio de cada tramo.
-    log_start = np.concatenate(([0.0], np.cumsum(
-        -indices[:-1] * np.diff(np.log10(breaks[:-1])))))
-    log_flux = log_start[seg] - indices[seg] * (log_e - np.log10(breaks[seg]))
-    fig, ax = plt.subplots(figsize=FIGSIZE)
-    ax.plot(10.0**log_e, 10.0**log_flux, color=PURPLE, lw=2.5)
-    for energy, label in ((3e15, "rodilla"), (5e18, "tobillo")):
-        k = np.searchsorted(log_e, np.log10(energy))
-        ax.annotate(label, (energy, 10.0**log_flux[k]), xytext=(10, 10),
-                    textcoords="offset points", color=ACCENT,
-                    arrowprops={"arrowstyle": "-", "color": ACCENT})
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlabel("Energía de la partícula primaria [eV]")
-    ax.set_ylabel("Flujo (escala arbitraria)")
-    ax.minorticks_off()
-    ax.set_yticks([])
-    ax.text(0.98, 0.95, "esquema, no datos:\npendientes del PDG 2024", ha="right",
-            va="top", transform=ax.transAxes, fontsize=8, color=GREY)
-    return _save(fig, "espectro.pdf")
-
-
 def main() -> int:
     n = compute()
     checks = closure_checks(n)
     FIGURES.mkdir(parents=True, exist_ok=True)
     write_numbers_tex(n, DECK / "cifras.tex")
     _style()
-    written = [figure_survival(n), figure_angular(), figure_spectrum()]
+    written = [figure_survival(n), figure_angular()]
 
     print("Constantes: tau = %.7e s, m = %.7f MeV, E media = %.0f MeV, h = %.0f m"
           % (TAU_MU, M_MU, E_MEAN, H_PROD))

@@ -1,0 +1,205 @@
+% ============================================================================
+% Parte 3. Montaje experimental y el problema del detector.
+% Los rótulos de las fotos usan coordenadas normalizadas de la foto completa:
+% x de 0 (izquierda) a 1 (derecha), y de 0 (abajo) a 1 (arriba). De la versión de César.
+% La foto de la placa (placa_superior.jpeg) es del Dr. Henríquez Ortiz.
+% ============================================================================
+\section[Montaje]{Montaje experimental}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{El detector: MuNRa, un diseño CosmicWatch}
+  \centering
+  \begin{tikzpicture}[x=8cm, y=6cm]
+    \useasboundingbox (0.12,0.20) rectangle (0.88,0.98);
+    \begin{scope}
+      \clip (0.12,0.20) rectangle (0.88,0.98);
+      \node[anchor=south west, inner sep=0] at (0,0) {\includegraphics[width=8cm]{cw_superior}};
+    \end{scope}
+    \node[white, font=\scriptsize\bfseries, align=center] at (0.49,0.50)
+      {centelleador plástico $5\times5\times1$\,cm$^3$\\+ SiPM, bajo cinta negra opaca};
+    \node[rotulo, anchor=west] (usb) at (0.13,0.93) {micro-USB};
+    \draw[flecha] (usb.east) -- (0.515,0.79);
+    \node[rotulo, anchor=west] (rj) at (0.13,0.79) {RJ45\\(coincidencia)};
+    \draw[flecha] (rj.east) -- (0.40,0.77);
+    \node[rotulo, anchor=east] (bnc) at (0.875,0.74) {salida BNC\\del SiPM};
+    \draw[flecha] (bnc.north) -- (0.66,0.91);
+    \node[rotulo, anchor=west] (oled) at (0.13,0.27) {pantalla OLED\\(de canto)};
+    \draw[flecha] (oled.east) -- (0.42,0.29);
+    \node[rotulo, anchor=east] (led) at (0.87,0.38) {LED};
+    \draw[flecha] (led.west) -- (0.62,0.33);
+    \node[rotulo, anchor=east] (rst) at (0.87,0.25) {botón RESET};
+    \draw[flecha] (rst.west) -- (0.565,0.27);
+  \end{tikzpicture}\hspace{0.25cm}%
+  \begin{tikzpicture}[x=7.34cm, y=5.505cm]
+    \useasboundingbox (0.18,0.05) rectangle (0.92,0.90);
+    \begin{scope}
+      \clip (0.18,0.05) rectangle (0.92,0.90);
+      \node[anchor=south west, inner sep=0] at (0,0)
+        {\includegraphics[width=7.34cm]{placa_superior.jpeg}};
+    \end{scope}
+    \node[rotulo, anchor=south] (pico) at (0.42,0.775) {Raspberry Pi Pico\\(microcontrolador)};
+    \draw[flecha] (pico.south) -- (0.49,0.48);
+    \node[rotulo, anchor=south] (sipm) at (0.765,0.775) {conector del SiPM\\(6 pines)};
+    \draw[flecha] (sipm.south) -- (0.69,0.46);
+    \node[rotulo, anchor=south] (zum) at (0.29,0.08) {zumbador};
+    \draw[flecha] (zum.north) -- (0.425,0.33);
+    \node[rotulo, anchor=south] (bmp) at (0.70,0.06) {sensor BMP280\\(temperatura y presión)};
+    \draw[flecha] (bmp.north) -- (0.585,0.285);
+  \end{tikzpicture}
+
+  \medskip
+  {\scriptsize SiPM: fotomultiplicador de silicio, un sensor de luz muy sensible. Bajo la
+  placa: amplificador, detector de pico y ranura microSD. La versión de 2018 usaba un
+  Arduino Nano~\cite{axani2018}; esta, una Raspberry Pi Pico~\cite{axani2025}.\par}
+  \credito{Fotos: izquierda, del grupo; derecha, R.\,A. Henríquez Ortiz (2026).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{¿Cómo detecta una partícula?}
+  \centering
+  \begin{tikzpicture}[node distance=0.22cm]
+    \node[bloque, fill=muon!12, text width=1.05cm] (m) {Partícula};
+    \node[bloque, right=of m, text width=1.75cm] (c) {Centelleador\\(luz)};
+    \node[bloque, right=of c, text width=2.0cm] (s) {SiPM\\(pulso eléctrico)};
+    \node[bloque, right=of s, text width=2.15cm] (a) {Amplificador y\\detector de pico};
+    \node[bloque, right=of a, text width=2.3cm] (p) {Microcontrolador\\(tiempo, amplitud)};
+    \node[bloque, right=of p, fill=black!6, text width=1.85cm] (o) {microSD /\\USB / OLED};
+    \foreach \i/\j in {m/c, c/s, s/a, a/p, p/o} \draw[-{Stealth}, thick] (\i) -- (\j);
+  \end{tikzpicture}
+
+  \medskip
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \small
+    \begin{itemize}
+      \item Un muón que cruza 1\,cm de plástico deja unos 2\,MeV, que el centelleador
+        convierte en luz~\cite{axani2025}.
+      \item El SiPM convierte esa luz en un pulso eléctrico; la placa lo amplifica y mide
+        su altura con dos canales de 12 bits: \textbf{ADC1}, de baja ganancia, y
+        \textbf{ADC2}, de alta ganancia~\cite{munra}.
+      \item Después de cada evento el detector queda «ciego» un rato (tiempo muerto): en
+        nuestras tomas, el \datStMuertoPct\,\% del tiempo.
+    \end{itemize}
+    \column{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[x=8cm, y=6cm]
+      \useasboundingbox (0.22,0.27) rectangle (0.98,0.73);
+      \begin{scope}
+        \clip (0.22,0.27) rectangle (0.98,0.73);
+        \node[anchor=south west, inner sep=0] at (0,0) {\includegraphics[width=8cm]{cw_lateral_bnc}};
+      \end{scope}
+      \node[rotulo, anchor=north west] (cen) at (0.23,0.72) {centelleador + SiPM};
+      \draw[flecha] (cen.south) -- (0.40,0.585);
+      \node[rotulo, anchor=south] (pl) at (0.50,0.28) {placa electrónica};
+      \draw[flecha] (pl.north) -- (0.52,0.405);
+      \node[rotulo, anchor=north east] (bn) at (0.97,0.72) {salida BNC};
+      \draw[flecha] (bn.south) -- (0.88,0.53);
+    \end{tikzpicture}
+    \credito{Foto del grupo: vista lateral del «sándwich».}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{No todo lo que cuenta es un muón: el fondo}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \footnotesize
+    \textbf{Qué más dispara el detector}
+    \begin{itemize}
+      \item Gammas y betas del entorno; electrones de las cascadas.
+      \item Ruido térmico del SiPM: pulsos pequeños, más con más temperatura.
+      \item Con dos detectores, Axani y colaboradores midieron 2.42 disparos por segundo
+        y solo 0.32 en coincidencia, que son los muones~\cite{axani2025}.
+    \end{itemize}
+    \textbf{En nuestro caso}
+    \begin{itemize}
+      \item \datTacTasa{} y \datStTasa{} disparos por segundo. En \cifArea\,cm$^2$ se
+        esperan de \datMuAxani{} a \datMuPdg{} muones por segundo: solo \datFmuMin{} a
+        \datFmuMax{} de cada 100 disparos serían muones.
+      \item Sin coincidencia, y con una escala en mV distinta de la del artículo: su
+        corte no sirve aquí.
+    \end{itemize}
+    \column{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, trim=82 201 305 485, clip]{axani2025_p18.pdf}
+    {\tiny Espectro de amplitudes con dos detectores: todos los eventos, sin coincidencia
+    y en coincidencia. Por encima de unos 18\,mV dominan los muones.\par}
+    \credito{Figura: Axani \textit{et al.} (2025), fig.~12~\cite{axani2025}.}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{¿Qué guarda el detector?}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{@{}lP{4.6cm}@{}}
+      \toprule
+      Columna & Significado~\cite{munra}\\
+      \midrule
+      \texttt{Event} & número de evento\\
+      \texttt{TimeStamp[ms]} & tiempo desde el encendido\\
+      \texttt{ADC1}, \texttt{ADC2} & altura del pulso, baja y alta ganancia\\
+      \texttt{SiPM[mV]} & altura calculada con los dos ADC\\
+      \texttt{Pressure}, \texttt{Temp} & presión y temperatura (BMP280)\\
+      \texttt{DeadTime[us]} & tiempo muerto desde el evento anterior\\
+      \texttt{Coincident} & 1 si otro detector avisa por el RJ45\\
+      \bottomrule
+    \end{tabular}
+    \column{0.38\textwidth}
+    \small
+    Una fila por evento, en un archivo de texto enviado por USB a una computadora.
+    \begin{block}{Ojo con la cabecera}
+      Dice \texttt{Temp} y luego \texttt{Pressure}, pero las filas traen primero la
+      presión (unos \datPTac\,hPa) y luego la temperatura.
+    \end{block}
+  \end{columns}
+
+  \medskip
+  {\tiny\ttfamily \datLineaA\par \datLineaB\par \datLineaC\par}
+  \credito{Tres filas reales de Tacachico, las primeras de la hora 26.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{El detector tiene un problema}
+  \centering
+  \includegraphics[width=0.8\linewidth]{tasa_tacachico.pdf}
+
+  \raggedright
+  \footnotesize
+  \begin{itemize}
+    \item La placa interna tiene juego y se desplaza al presionar el conector de la Pico.
+      En ciertas posiciones el LED parpadea sin parar y la tasa sigue alta con el aparato
+      quieto.
+    \item Tacachico: \datEpisodios{} episodios, con el \datEpisodiosPct\,\% de los eventos;
+      en los minutos 70 a 73, \datRafagaTasa{} por segundo, unas \datRafagaVeces{} veces lo
+      normal. Santa Tecla: ninguno.
+  \end{itemize}
+  \credito{Informe del problema del detector (grupo, 18 de noviembre de 2026).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Qué sabemos del problema, y qué no}
+  \begin{columns}[c]
+    \column{0.44\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{separaciones.pdf}
+    \credito{Separación entre eventos en Tacachico: normal y en una ráfaga.}
+    \column{0.54\textwidth}
+    \small
+    \begin{itemize}
+      \item En la ráfaga, el \datRafagaSepPct\,\% de los eventos llega cada 6 a 10\,ms
+        (mediana \datRafagaSep\,ms): un disparo repetitivo, no partículas al azar.
+      \item La marca \texttt{Coincident} sale en el \datCoincAdqPct\,\% de los eventos
+        con un solo detector: no sirve para filtrar.
+      \item Tres sospechas, sin confirmar: luz externa por una rendija, luz del propio
+        LED que vuelve al sensor, o un contacto eléctrico que cambia con la posición.
+      \item Prueba propuesta: 60\,s con luz, 60\,s a oscuras y 60\,s con luz, sin tocarlo.
+    \end{itemize}
+    \begin{block}{Qué hicimos}
+      De Tacachico usamos solo las horas 26 a 40, la referencia del informe. Santa Tecla
+      se usa entera.
+    \end{block}
+  \end{columns}
+\end{frame}
