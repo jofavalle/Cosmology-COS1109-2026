@@ -11,16 +11,16 @@
   \begin{columns}[c]
     \column{0.4\textwidth}
     Si las partículas llegan al azar y de forma independiente, las cuentas por minuto
-    $k$ siguen
+    siguen
     \[
       P(k) = \frac{\mu^k e^{-\mu}}{k!}, \qquad \text{varianza} = \text{media}
     \]
     \column{0.58\textwidth}
     \small
     \begin{itemize}
-      \item Santa Tecla: varianza/media $= \datStDisp$. Poisson pura.
-      \item Tacachico: $\datTacDisp$, unas $\datTacDispZ\,\sigma$ por encima de 1. Aun en
-        las horas buenas queda algo de inestabilidad: entra en los sistemáticos.
+      \item Santa Tecla: varianza/media $= \datStDisp$, como Poisson.
+      \item Tacachico: $\datTacDisp$, a $\datTacDispZ\,\sigma$ de 1: queda algo de
+        inestabilidad, que entra en los sistemáticos.
     \end{itemize}
   \end{columns}
 
@@ -70,11 +70,11 @@
   \end{columns}
   \small
   \begin{itemize}
-    \item Con todos los disparos, $R = \datR \pm \datRSigmaTot$, a más de \datNsigmaClas{}
-      veces su incertidumbre de la predicción \textcolor{clasico}{clásica}, \datRClas.
-    \item Con solo los pulsos grandes (ADC2 $\geq$ \datUmbralB), $R = \datRUmbralB$:
-      Tacachico, más abajo y más caliente, tiene más pulsos pequeños. Un detector solo no
-      separa los muones del resto.
+    \item Todos los disparos: $R = \datR \pm \datRSigmaTot$, a más de
+      \datNsigmaClas\,$\sigma$ de la predicción \textcolor{clasico}{clásica}, \datRClas.
+    \item Solo los pulsos grandes (ADC2 $\geq$ \datUmbralB): $R = \datRUmbralB$. Tacachico,
+      más caliente, tiene más pulsos pequeños, y un detector solo no separa los muones del
+      resto.
   \end{itemize}
 \end{frame}
 
@@ -87,11 +87,10 @@
       \qquad (\gamma_\text{mín} > \datGammaMinNoventaycinco\ \text{al 95\,\%})
   \]
   \begin{itemize}
-    \item Supone que \emph{toda} la diferencia entre los dos sitios se debe al
-      decaimiento. Parte se debe al frenado en el aire, que baja también el cociente: el
-      $\gamma$ verdadero es mayor. Por eso es una \textbf{cota inferior}.
-    \item Y supone que cada disparo es un muón. Con la mezcla de la lámina anterior,
-      esta cota no se sostiene sola.
+    \item Supone que \emph{toda} la diferencia se debe al decaimiento. El frenado en el
+      aire también baja el cociente, así que el $\gamma$ verdadero es mayor: es una
+      \textbf{cota inferior}.
+    \item Y supone que cada disparo es un muón, lo que la lámina anterior pone en duda.
   \end{itemize}
   \begin{block}{En palabras}
     Si todo lo que cuenta el detector fueran muones, vivirían al menos \datGammaMin{}

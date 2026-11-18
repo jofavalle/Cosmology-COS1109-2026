@@ -80,11 +80,10 @@
     \column{0.52\textwidth}
     \small
     \begin{itemize}
-      \item Un muón que cruza 1\,cm de plástico deja unos 2\,MeV, que el centelleador
-        convierte en luz~\cite{axani2025}.
-      \item El SiPM convierte esa luz en un pulso eléctrico; la placa lo amplifica y mide
-        su altura con dos canales de 12 bits: \textbf{ADC1}, de baja ganancia, y
-        \textbf{ADC2}, de alta ganancia~\cite{munra}.
+      \item Un muón deja unos 2\,MeV en 1\,cm de plástico: el centelleador emite luz y el
+        SiPM la convierte en un pulso~\cite{axani2025}.
+      \item La placa mide la altura del pulso con dos canales: \textbf{ADC1}, de baja
+        ganancia, y \textbf{ADC2}, de alta~\cite{munra}.
     \end{itemize}
     \column{0.46\textwidth}
     \centering
@@ -126,18 +125,16 @@
     \footnotesize
     \textbf{Qué más dispara el detector}
     \begin{itemize}
-      \item Gammas y betas del entorno; electrones de las cascadas.
+      \item Gammas y betas del entorno, y electrones de las cascadas.
       \item Ruido térmico del SiPM: pulsos pequeños, más con más temperatura.
-      \item Con dos detectores, Axani y colaboradores midieron de 2.4 a 3.0 disparos por
-        segundo y solo de 0.32 a 0.37 en coincidencia, que son los muones~\cite{axani2025}.
+      \item Con dos detectores: de 2.4 a 3.0 disparos por segundo, y solo de 0.32 a 0.37
+        en coincidencia, que son los muones~\cite{axani2025}.
     \end{itemize}
     \textbf{En nuestro caso}
     \begin{itemize}
-      \item \datTacTasa{} y \datStTasa{} disparos por segundo. En \cifArea\,cm$^2$ se
-        esperan de \datMuAxani{} a \datMuPdg{} muones por segundo: solo \datFmuMin{} a
-        \datFmuMax{} de cada 100 disparos serían muones.
-      \item Sin coincidencia, y con una escala en mV distinta de la del artículo: su
-        corte no sirve aquí.
+      \item \datTacTasa{} y \datStTasa{} disparos por segundo, frente a \datMuAxani{} a
+        \datMuPdg{} muones esperados: solo \datFmuMin{} a \datFmuMax{} de cada 100 disparos
+        serían muones.
     \end{itemize}
     \column{0.46\textwidth}
     \centering
@@ -158,12 +155,11 @@
   \raggedright
   \footnotesize
   \begin{itemize}
-    \item La placa interna tiene juego y se desplaza al presionar el conector de la Pico.
-      En ciertas posiciones el LED de eventos parpadea sin parar y la tasa sigue alta con el aparato
-      quieto.
-    \item Tacachico: \datEpisodios{} episodios, con el \datEpisodiosPct\,\% de los eventos;
-      en los minutos 70 a 73, \datRafagaTasa{} por segundo, unas \datRafagaVeces{} veces lo
-      normal. Santa Tecla: ninguno.
+    \item La placa interna tiene juego: en ciertas posiciones el LED de eventos parpadea sin
+      parar y la tasa se dispara con el aparato quieto.
+    \item Tacachico: \datEpisodios{} episodios, con el \datEpisodiosPct\,\% de los eventos
+      y hasta \datRafagaTasa{} por segundo, \datRafagaVeces{} veces lo normal. Santa Tecla:
+      ninguno.
   \end{itemize}
   \credito{Informe del problema del detector (grupo, 18 de noviembre de 2026).}
 \end{frame}
