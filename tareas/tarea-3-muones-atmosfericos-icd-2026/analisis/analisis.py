@@ -346,16 +346,28 @@ def fig_poisson(sitios: list[Sitio]) -> Path:
     return _save(fig, "poisson.pdf")
 
 
-def fig_amplitudes(tac: Sitio, st: Sitio) -> Path:
+def _histograma_amplitudes(ax, tac: Sitio, st: Sitio) -> None:
+    """Espectro de ADC2 de los dos sitios, en tasa por intervalo (tiempo vivo)."""
     bins = np.arange(0.0, 4200.0, 100.0)
-    fig, ejes = plt.subplots(1, 2, figsize=(7.4, 2.6))
     for s, color in ((tac, ACCENT), (st, PURPLE)):
         h, _ = np.histogram(s.datos.adc2, bins=bins)
-        ejes[0].step(bins[:-1], h / s.vivo, where="post", color=color, lw=1.5, label=s.nombre)
-    ejes[0].set_yscale("log")
-    ejes[0].set_xlabel("Amplitud ADC2 [cuentas de 12 bits]")
-    ejes[0].set_ylabel("Tasa por intervalo\nde 100 cuentas [1/s]")
-    ejes[0].legend(loc="upper right", fontsize=8)
+        ax.step(bins[:-1], h / s.vivo, where="post", color=color, lw=1.5, label=s.nombre)
+    ax.set_yscale("log")
+    ax.set_xlabel("Amplitud ADC2 [cuentas de 12 bits]")
+    ax.set_ylabel("Tasa por intervalo\nde 100 cuentas [1/s]")
+    ax.legend(loc="upper right", fontsize=8)
+
+
+def fig_histograma_amplitudes(tac: Sitio, st: Sitio) -> Path:
+    """Solo el espectro, del tamano de media lamina: va junto al cociente."""
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+    _histograma_amplitudes(ax, tac, st)
+    return _save(fig, "amplitudes_histograma.pdf")
+
+
+def fig_amplitudes(tac: Sitio, st: Sitio) -> Path:
+    fig, ejes = plt.subplots(1, 2, figsize=(7.4, 2.6))
+    _histograma_amplitudes(ejes[0], tac, st)
     u = np.arange(0.0, 4001.0, 100.0)
     r, e = cociente_umbral(tac, st, u)
     ejes[1].fill_between(u, r - e, r + e, color=PURPLE, alpha=0.25, lw=0)
@@ -669,6 +681,7 @@ def main() -> int:
         fig_presion_temperatura(tac_arch.adquisiciones[0], st),
         fig_poisson([tac, st]),
         fig_amplitudes(tac, st),
+        fig_histograma_amplitudes(tac, st),
         fig_cociente(c),
     ]
 

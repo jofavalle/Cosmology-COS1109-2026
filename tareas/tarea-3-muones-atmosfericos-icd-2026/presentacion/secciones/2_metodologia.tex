@@ -6,7 +6,8 @@
 \section{Metodología}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{Diseño de la campaña: dos sitios, un detector}
+\begin{frame}[label=m-diseno]{Diseño de la campaña: dos sitios, un detector}
+  \botones{\hyperlink{r-altura}{\beamergotobutton{R1}}}
   \begin{block}{Objetivo}
     Contar las partículas que llegan a dos altitudes con el mismo detector y ver si la
     diferencia se explica sin la dilatación del tiempo.
@@ -53,45 +54,6 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{La altura sale de la presión}
-  \begin{columns}[c]
-    \column{0.6\textwidth}
-    \begin{itemize}
-      \item El detector no mide la altitud: mide la \textbf{presión} en cada evento, con
-        su sensor BMP280.
-      \item La presión es el peso del aire que queda encima. Lo que frena y filtra a los
-        rayos cósmicos es esa cantidad de aire, $X = P/g$.
-      \item Ecuación hipsométrica, con aire a \datTColumna\,°C:
-    \end{itemize}
-    \[
-      \Delta h = \frac{R\,T}{g}\,\ln\frac{P_\text{Tac}}{P_\text{ST}} = \datDh \pm \datDhInc\ \text{m}
-    \]
-    {\footnotesize Incertidumbre: temperatura del aire $\pm\datTColumnaInc$\,°C ($\pm\datDhT$\,m) y
-    cambio del tiempo entre los días de cada toma, $\pm\datDPTiempo$\,hPa ($\pm\datDhP$\,m).
-    El error absoluto del sensor se cancela, porque es el mismo en los dos sitios; el
-    relativo es de $\pm0.12$\,hPa, unos $\pm1$\,m~\cite{bmp280}.\par}
-    \column{0.38\textwidth}
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{@{}lcc@{}}
-      \toprule
-      & Tacachico & Santa Tecla\\
-      \midrule
-      $P$ [hPa] & \datPTac & \datPSt\\
-      $X$ [g/cm$^2$] & \datXTac & \datXSt\\
-      \bottomrule
-    \end{tabular}
-
-    \medskip
-    \begin{block}{Santa Tecla tiene encima}
-      \datDX\,g/cm$^2$ menos de aire: \datDP\,hPa menos de presión.
-    \end{block}
-    {\scriptsize Desde el nivel del mar (1013.25\,hPa~\cite{usstd1976}), la misma ecuación
-    da \datHHTac{} y \datHHSt\,m: a \datHDifMax\,m o menos de las altitudes publicadas.\par}
-  \end{columns}
-\end{frame}
-
-% ----------------------------------------------------------------------------
 \begin{frame}{Dos predicciones para un mismo cociente}
   \[
     \frac{N_\text{Tacachico}}{N_\text{Santa Tecla}} = e^{-\Delta h/(\gamma c\tau)}
@@ -120,27 +82,8 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{¿Cuántas cuentas hacen falta?}
-  Incertidumbre relativa del cociente de dos conteos (estadística de Poisson):
-  \[
-    \frac{\sigma_R}{R} = \sqrt{\frac{1}{N_\text{Tac}}+\frac{1}{N_\text{ST}}}
-  \]
-  \begin{itemize}
-    \item Para un 1\,\% hacen falta unas \datNUnoPct{} cuentas por sitio: con nuestras
-      tasas, \datHorasUnoPctTac\,h en Tacachico y \datHorasUnoPctSt\,h en Santa Tecla.
-    \item Tenemos \datTacN{} y \datStN: $\sigma_R/R = \datRSigmaPct$\,\%. La estadística
-      no será el problema.
-    \item El detector cuenta unas \datTacPorMin{} y \datStPorMin{}
-      por minuto, unas \datVecesMuones{} veces los \cifTasa{} muones que esperábamos.
-  \end{itemize}
-  \begin{block}{En palabras}
-    Separar \datRClas{} de \datRRel{} es fácil con estas cuentas. Lo difícil será saber
-    qué es lo que estamos contando.
-  \end{block}
-\end{frame}
-
-% ----------------------------------------------------------------------------
-\begin{frame}{Protocolo de medición}
+\begin{frame}[label=m-protocolo]{Protocolo de medición}
+  \botones{\hyperlink{r-cuentas}{\beamergotobutton{R2}}}
   \small
   \renewcommand{\arraystretch}{1.25}
   \setlength{\tabcolsep}{4pt}
@@ -153,13 +96,9 @@
     Registro & Continuo, por USB a una computadora & \datTacHoras\,h, con tres
       arranques & \datStHoras\,h, sin el inicio: empieza a los \datStInicioMin\,min\\
     Ambiente & Presión y temperatura de cada evento (BMP280) & & \\
+    Cuentas & Bastan unas \datNUnoPct{} por sitio para un 1\,\% en el cociente & \datTacN & \datStN\\
     No registrado & Fechas, orientación, techo y ubicación exacta & & \\
     \bottomrule
   \end{tabular}
 
-  \medskip
-  \begin{block}{Lo que no se anotó también cuenta}
-    Sin fecha no sabemos qué tiempo hizo entre una toma y otra; sin techo ni orientación
-    no podemos descartar que el montaje cambiara. Entra en los sistemáticos.
-  \end{block}
 \end{frame}

@@ -22,6 +22,7 @@
 %   secciones/3_montaje.tex           parte 3
 %   secciones/4_resultados.tex        parte 4
 %   secciones/5_conclusiones.tex      parte 5
+%   secciones/6_respaldo.tex          láminas de respaldo R1 a R9, para las preguntas
 %
 % Compilación:  make           (latexmk con biber)
 % ============================================================================
@@ -98,6 +99,13 @@
 \newcommand{\pendiente}[1]{{\setlength{\fboxsep}{2.5pt}%
   \colorbox{Pendiente}{\color{white}\bfseries\footnotesize Pendiente: #1}}}
 
+% \botones{enlaces}: botones pequeños en la esquina derecha de la barra del título, que
+% saltan a una lámina de respaldo y vuelven. Una caja de alto cero: no mueve el contenido.
+\newcommand{\botones}[1]{\nointerlineskip\vbox to 0pt{\hbox{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north east, inner sep=0pt] at ([xshift=-0.25cm, yshift=-0.3cm]current page.north east) {#1};
+  \end{tikzpicture}}\vss}}
+
 % \credito{texto}: crédito pequeño, alineado a la derecha.
 \newcommand{\credito}[1]{\par\smallskip{\hfill\tiny\color{black!60}#1\par}}
 
@@ -168,29 +176,7 @@
 \end{frame}
 
 \appendix
-\section*{Apéndice}
-
-\begin{frame}{A1. Propagación de incertidumbres}
-  De $\gamma_\text{mín} = \dfrac{\Delta h}{c\tau\,\ln(1/R)}$, con
-  $R = N_\text{Tac}/N_\text{ST}$ (tasas vivas) y $\tau$ sin error apreciable:
-  \[
-    \frac{\sigma_\gamma}{\gamma_\text{mín}} =
-      \sqrt{\left(\frac{\sigma_{\Delta h}}{\Delta h}\right)^{2}
-            + \left(\frac{\sigma_R}{R\,\ln(1/R)}\right)^{2}},
-    \qquad
-    \sigma_{R,\text{estad}} = R\sqrt{\frac{1}{N_\text{Tac}} + \frac{1}{N_\text{ST}}}
-  \]
-  \begin{itemize}
-    \item $\Delta h = \datDh \pm \datDhInc$\,m: temperatura de la columna de aire
-      ($\pm\datDhT$\,m) y cambio del tiempo entre los días de cada toma ($\pm\datDhP$\,m),
-      sumados en cuadratura.
-    \item $R = \datR \pm \datRSigma$ (estadístico, el \datRSigmaPct\,\%)
-      $\pm\,\datRSis$ (dispersión entre las horas de Tacachico): $\pm\datRSigmaTot$ en total.
-    \item Resultado: $\gamma_\text{mín} = \datGammaMin \pm \datGammaMinInc$. Como crece muy
-      deprisa cuando $R$ se acerca a 1, la cota al 95\,\% se toma en escala logarítmica:
-      $\gamma_\text{mín}\,e^{-1.645\,\sigma_\gamma/\gamma_\text{mín}} = \datGammaMinNoventaycinco$.
-    \item Todo esto vale solo si cada disparo es un muón (lámina de la composición).
-  \end{itemize}
-\end{frame}
+\section*{Respaldo}
+\input{secciones/6_respaldo}
 
 \end{document}

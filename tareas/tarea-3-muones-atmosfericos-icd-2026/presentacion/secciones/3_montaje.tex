@@ -6,6 +6,11 @@
 % ============================================================================
 \section[Montaje]{Montaje experimental}
 
+% \filadatos: una fila del archivo del detector, partida en sus diez campos de tabla.
+\def\filadatos#1 #2 #3 #4 #5 #6 #7 #8 #9\relax{%
+  #1 & #2 & #3 & #4 & #5 & #6 & #7 & #8 & \dosultimos#9\relax}
+\def\dosultimos#1 #2\relax{#1 & #2}
+
 % ----------------------------------------------------------------------------
 \begin{frame}{El detector: MuNRa, un diseño CosmicWatch}
   \centering
@@ -57,7 +62,8 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{¿Cómo detecta una partícula?}
+\begin{frame}[label=m-detecta]{¿Cómo detecta una partícula, y qué guarda?}
+  \botones{\hyperlink{r-archivo}{\beamergotobutton{R3}}}
   \centering
   \begin{tikzpicture}[node distance=0.22cm]
     \node[bloque, fill=muon!12, text width=1.05cm] (m) {Partícula};
@@ -79,8 +85,6 @@
       \item El SiPM convierte esa luz en un pulso eléctrico; la placa lo amplifica y mide
         su altura con dos canales de 12 bits: \textbf{ADC1}, de baja ganancia, y
         \textbf{ADC2}, de alta ganancia~\cite{munra}.
-      \item Después de cada evento el detector queda «ciego» un rato (tiempo muerto): en
-        nuestras tomas, el \datStMuertoPct\,\% del tiempo.
     \end{itemize}
     \column{0.46\textwidth}
     \centering
@@ -99,6 +103,20 @@
     \end{tikzpicture}
     \credito{Foto del grupo: vista lateral del «sándwich».}
   \end{columns}
+
+  \medskip
+  {\tiny\ttfamily\setlength{\tabcolsep}{3.5pt}%
+  \begin{tabular}{@{}*{10}{r}@{}}
+    \toprule
+    Event & TimeStamp[ms] & ADC1 & ADC2 & SiPM[mV] & Pressure[Pa] & Temp[C] &
+      DeadTime[us] & Coincident & Name\\
+    \midrule
+    \expandafter\filadatos\datLineaA\relax\\
+    \expandafter\filadatos\datLineaB\relax\\
+    \expandafter\filadatos\datLineaC\relax\\
+    \bottomrule
+  \end{tabular}\par}
+  \credito{Tres filas reales de Tacachico (hora 26), con las columnas en el orden en que llegan.}
 \end{frame}
 
 % ----------------------------------------------------------------------------
@@ -132,40 +150,8 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}[fragile]{¿Qué guarda el detector?}
-  \begin{columns}[c]
-    \column{0.6\textwidth}
-    \scriptsize
-    \renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{@{}lP{4.6cm}@{}}
-      \toprule
-      Columna & Significado~\cite{munra}\\
-      \midrule
-      \texttt{Event} & número de evento\\
-      \texttt{TimeStamp[ms]} & tiempo desde el encendido\\
-      \texttt{ADC1}, \texttt{ADC2} & altura del pulso, baja y alta ganancia\\
-      \texttt{SiPM[mV]} & altura calculada con los dos ADC\\
-      \texttt{Pressure}, \texttt{Temp} & presión y temperatura (BMP280)\\
-      \texttt{DeadTime[us]} & tiempo muerto desde el evento anterior\\
-      \texttt{Coincident} & 1 si otro detector avisa por el RJ45\\
-      \bottomrule
-    \end{tabular}
-    \column{0.38\textwidth}
-    \small
-    Una fila por evento, en un archivo de texto enviado por USB a una computadora.
-    \begin{block}{Ojo con la cabecera}
-      Dice \texttt{Temp} y luego \texttt{Pressure}, pero las filas traen primero la
-      presión (unos \datPTac\,hPa) y luego la temperatura.
-    \end{block}
-  \end{columns}
-
-  \medskip
-  {\tiny\ttfamily \datLineaA\par \datLineaB\par \datLineaC\par}
-  \credito{Tres filas reales de Tacachico, las primeras de la hora 26.}
-\end{frame}
-
-% ----------------------------------------------------------------------------
-\begin{frame}{El detector tiene un problema}
+\begin{frame}[label=m-problema]{El detector tiene un problema}
+  \botones{\hyperlink{r-problema}{\beamergotobutton{R4}}}
   \centering
   \includegraphics[width=0.8\linewidth]{tasa_tacachico.pdf}
 
@@ -182,27 +168,3 @@
   \credito{Informe del problema del detector (grupo, 18 de noviembre de 2026).}
 \end{frame}
 
-% ----------------------------------------------------------------------------
-\begin{frame}{Qué sabemos del problema, y qué no}
-  \begin{columns}[c]
-    \column{0.44\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{separaciones.pdf}
-    \credito{Separación entre eventos en Tacachico: normal y en una ráfaga.}
-    \column{0.54\textwidth}
-    \small
-    \begin{itemize}
-      \item En la ráfaga, el \datRafagaSepPct\,\% de los eventos llega cada 6 a 10\,ms
-        (mediana \datRafagaSep\,ms): un disparo repetitivo, no partículas al azar.
-      \item La marca \texttt{Coincident} sale en el \datCoincAdqPct\,\% de los eventos
-        con un solo detector: no sirve para filtrar.
-      \item Tres sospechas, sin confirmar: luz externa por una rendija, luz del propio
-        LED que vuelve al sensor, o un contacto eléctrico que cambia con la posición.
-      \item Prueba propuesta: 60\,s con luz, 60\,s a oscuras y 60\,s con luz, sin tocarlo.
-    \end{itemize}
-    \begin{block}{Qué hicimos}
-      De Tacachico usamos solo las horas 26 a 40, la referencia del informe. Santa Tecla
-      se usa entera.
-    \end{block}
-  \end{columns}
-\end{frame}

@@ -7,48 +7,6 @@
 \section{Resultados}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{Qué datos entran}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-    \small
-    \begin{itemize}
-      \item \textbf{Tacachico}: horas 26 a 40 de la primera toma, \datTacTh\,h y \datTacN{}
-        eventos. El resto tiene los episodios del problema del detector.
-      \item \textbf{Santa Tecla}: todo el registro, \datStTh\,h y \datStN{} eventos.
-      \item Se descartan las filas dañadas: \datTacRechazadas{} en Tacachico y
-        \datStRechazadas{} en Santa Tecla (cabeceras cortadas, dos eventos fundidos en
-        una línea, una fila incompleta).
-      \item Tiempo muerto del \datTacMuertoPct{} y del \datStMuertoPct\,\%: las tasas se
-        calculan con el tiempo vivo.
-      \item Sin corte de amplitud, por lo que se ve en la lámina de la composición.
-    \end{itemize}
-    \column{0.43\textwidth}
-    \begin{block}{Tasa con tiempo vivo}
-      \[ R = \frac{N}{t - t_\text{muerto}}, \qquad \sigma_R = \frac{\sqrt{N}}{t - t_\text{muerto}} \]
-    \end{block}
-    {\footnotesize El cálculo se repitió con otro lector independiente (\texttt{lib\_muon}),
-    escrito antes para otra campaña: mismas filas y las mismas tasas a menos de una parte
-    en cien mil.\par}
-  \end{columns}
-\end{frame}
-
-% ----------------------------------------------------------------------------
-\begin{frame}{Presión y temperatura en cada sitio}
-  \centering
-  \includegraphics[width=0.74\linewidth]{presion_temperatura.pdf}
-
-  \raggedright
-  \footnotesize
-  \begin{itemize}
-    \item La presión sube y baja dos veces al día, unos pocos hPa; la diferencia entre
-      sitios, \datDP\,hPa, es mucho mayor. La franja marca las horas usadas en Tacachico.
-    \item Temperatura dentro de la caja: \datTempTacMin{} a \datTempTacMax\,°C en esas
-      horas de Tacachico, \datTempStMin{} a \datTempStMax\,°C en Santa Tecla. Unos
-      \datTempDif\,°C más en Tacachico: más ruido del SiPM.
-  \end{itemize}
-\end{frame}
-
-% ----------------------------------------------------------------------------
 \begin{frame}{¿Conteos al azar? La distribución de Poisson}
   \begin{columns}[c]
     \column{0.4\textwidth}
@@ -72,7 +30,8 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{Conteos y tasas}
+\begin{frame}[label=m-conteos]{Conteos y tasas}
+  \botones{\hyperlink{r-datos}{\beamergotobutton{R5}}}
   \centering
   \renewcommand{\arraystretch}{1.45}
   \begin{tabular}{@{}lccccc@{}}
@@ -83,6 +42,7 @@
     Santa Tecla & \datPSt & \datStTh & \datStN & \datStBruta & $\datStTasa \pm \datStSigma$\\
     \bottomrule
   \end{tabular}
+  \credito{Tacachico: solo las horas 26 a 40, sin los episodios del detector.}
 
   \raggedright
   \bigskip
@@ -98,48 +58,29 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{El cociente frente a las dos predicciones}
+\begin{frame}[label=m-cociente]{El cociente medido, y qué estamos contando}
+  \botones{\hyperlink{r-corte}{\beamergotobutton{R7}}}
   \begin{columns}[c]
-    \column{0.5\textwidth}
+    \column{0.49\textwidth}
     \centering
     \includegraphics[width=\linewidth]{cociente.pdf}
-    \column{0.48\textwidth}
-    \small
-    \begin{itemize}
-      \item Medido, con todos los disparos: $R = \datR \pm \datRSigmaTot$, con el
-        error estadístico y el de las horas de Tacachico.
-      \item \textcolor{clasico}{Clásica}: \datRClas. \textcolor{relativista}{Relativista},
-        solo decaimiento: \datRRel.
-      \item \textbf{Si cada disparo fuera un muón}, como supone el enunciado, la física
-        clásica quedaría descartada: el valor medido está a más de \datNsigmaClas{} veces
-        su incertidumbre total de la predicción clásica.
-      \item Pero el punto hueco, solo con los pulsos grandes, cae mucho más abajo. ¿Qué
-        estamos contando?
-    \end{itemize}
+    \column{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{amplitudes_histograma.pdf}
   \end{columns}
-\end{frame}
-
-% ----------------------------------------------------------------------------
-\begin{frame}{¿Qué estamos contando?}
-  \centering
-  \includegraphics[width=0.76\linewidth]{amplitudes.pdf}
-
-  \raggedright
-  \footnotesize
+  \small
   \begin{itemize}
-    \item Tacachico, más abajo, tiene más pulsos pequeños (\datPeqTac{} frente a
-      \datPeqSt{} por segundo con ADC2 $<$ \datPeqUmbral): ruido del SiPM, más caliente.
-    \item El cociente depende del corte: \datR{} sin corte, \datRUmbralA{} con ADC2
-      $\geq$ \datUmbralA{} y \datRUmbralB{} con ADC2 $\geq$ \datUmbralB. Los pulsos grandes
-      incluyen electrones de las cascadas, que crecen con la altitud mucho más que los
-      muones, y un detector solo no los separa.
-    \item Si solo \datFmuMin{} a \datFmuMax{} de cada 100 disparos son muones, la clásica
-      también podría dar \datR: le basta con que sean menos del \datFmuClasica\,\%.
+    \item Con todos los disparos, $R = \datR \pm \datRSigmaTot$, a más de \datNsigmaClas{}
+      veces su incertidumbre de la predicción \textcolor{clasico}{clásica}, \datRClas.
+    \item Con solo los pulsos grandes (ADC2 $\geq$ \datUmbralB), $R = \datRUmbralB$:
+      Tacachico, más abajo y más caliente, tiene más pulsos pequeños. Un detector solo no
+      separa los muones del resto.
   \end{itemize}
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{Cota inferior del factor de dilatación $\gamma$}
+\begin{frame}[label=m-gamma]{Cota inferior del factor de dilatación $\gamma$}
+  \botones{\hyperlink{r-incertidumbres}{\beamergotobutton{R9}}}
   \[
     \gamma_\text{mín} = \frac{\Delta h}{c\tau\,\ln\!\left(R_\text{Santa Tecla}/R_\text{Tacachico}\right)}
       = \datGammaMin \pm \datGammaMinInc
@@ -159,28 +100,19 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{¿Qué podría engañarnos? Errores sistemáticos}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.18}
-  \begin{tabular}{@{}P{3.1cm}P{6.1cm}P{4.6cm}@{}}
+\begin{frame}[label=m-sistematicos]{¿Qué podría engañarnos? Errores sistemáticos}
+  \botones{\hyperlink{r-sistematicos}{\beamergotobutton{R8}}\ \hyperlink{r-ambiente}{\beamergotobutton{R6}}}
+  \centering
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lP{8.4cm}@{}}
     \toprule
-    Fuente & Tamaño & Efecto\\
+    Fuente & Efecto\\
     \midrule
-    \textbf{Qué se cuenta} & $R$ va de \datR{} a \datRUmbralB{} según el corte & el dominante;
-      sin coincidencia no se puede corregir\\
-    Diferencia de altitud & $\pm\datDhT$\,m por la temperatura del aire,
-      $\pm\datDhP$\,m por el tiempo entre días & incluido en $\gamma_\text{mín}$\\
-    Horas de Tacachico & en sus horas 26 a 40 la tasa sigue a la temperatura de la caja
-      (correlación \datCorrTemp): $R = \datRPrimeras$ a \datTempPrimeras\,°C y
-      \datRUltimas{} a \datTempUltimas\,°C & $\pm\datRSis$ en $R$; incluido en
-      $\gamma_\text{mín}$\\
-    Estabilidad & entre horas, Tacachico varía un \datExcesoPct\,\% más que Poisson;
-      Santa Tecla, un \datExcesoStPct\,\% & es el error de la fila anterior\\
-    Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente & más ruido abajo:
-      sube $R$\\
-    Tiempo muerto & \datTacMuertoPct{} y \datStMuertoPct\,\%, corregido & dos lectores
-      coinciden a $10^{-5}$\\
-    Montaje & techo, orientación y ubicación no registrados & no se puede acotar\\
+    \textbf{Qué se cuenta} & el dominante: $R$ va de \datR{} a \datRUmbralB{} según el corte\\
+    Horas de Tacachico & $\pm\datRSis$ en $R$: la tasa sigue a la temperatura de la caja\\
+    Diferencia de altitud & $\pm\datDhInc$\,m en $\Delta h$\\
+    Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente: más ruido abajo\\
+    Montaje & techo, orientación y ubicación sin registrar: no se puede acotar\\
     \bottomrule
   \end{tabular}
 \end{frame}
