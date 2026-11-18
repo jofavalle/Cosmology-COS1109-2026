@@ -523,7 +523,6 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
                     c: Cifras, ruta: Path) -> None:
     x = c.extra
     a1 = tac_arch.adquisiciones[0]
-    st_saltos = st_arch.adquisiciones[0].saltos()
     # Tres lineas reales de Tacachico, las primeras de la ventana, con tabuladores a espacios.
     idx = tac.datos.lineas[:3]
     lineas = [" ".join(tac_arch.crudas[int(i)].split()) for i in idx]
@@ -536,9 +535,8 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datStHoras": _f(st.duracion / 3600.0, 1),
         "datStFilas": _thousands(sum(len(a.t) for a in st_arch.adquisiciones)),
         "datStRechazadas": f"{len(st_arch.rechazadas)}",
-        # La primera fila llega truncada ("84" por 484): el primer evento es el anterior al
-        # segundo numero completo.
-        "datStPrimerEvento": f"{int(st_saltos[0][1]) - 1 if st_saltos else int(st.datos.evento[0])}",
+        # Santa Tecla empieza a mitad de una fila: su primer numero de evento llega truncado
+        # ("84" por 484), asi que de su inicio solo se publica el tiempo, que si es fiable.
         "datStInicioMin": _f(st.t0 / 60.0, 0),
         # Ventanas, conteos y tasas
         "datTacN": _thousands(tac.n), "datStN": _thousands(st.n),
