@@ -176,16 +176,17 @@
       \sqrt{\left(\frac{\sigma_{\Delta h}}{\Delta h}\right)^{2}
             + \left(\frac{\sigma_R}{R\,\ln(1/R)}\right)^{2}},
     \qquad
-    \sigma_R = R\sqrt{\frac{1}{N_\text{Tac}} + \frac{1}{N_\text{ST}}}
+    \sigma_{R,\text{estad}} = R\sqrt{\frac{1}{N_\text{Tac}} + \frac{1}{N_\text{ST}}}
   \]
   \begin{itemize}
     \item $\Delta h = \datDh \pm \datDhInc$\,m: temperatura de la columna de aire
       ($\pm\datDhT$\,m) y cambio del tiempo entre los días de cada toma ($\pm\datDhP$\,m),
       sumados en cuadratura.
-    \item $R = \datR \pm \datRSigma$: el error estadístico es del \datRSigmaPct\,\%.
-    \item Resultado: $\gamma_\text{mín} = \datGammaMin \pm \datGammaMinInc$. Cota al 95\,\%,
-      llevando $R$ y $\Delta h$ $1.645\,\sigma$ hacia el lado desfavorable:
-      $\gamma_\text{mín} > \datGammaMinNoventaycinco$.
+    \item $R = \datR \pm \datRSigma$ (estadístico, el \datRSigmaPct\,\%)
+      $\pm\,\datRSis$ (dispersión entre las horas de Tacachico): $\pm\datRSigmaTot$ en total.
+    \item Resultado: $\gamma_\text{mín} = \datGammaMin \pm \datGammaMinInc$. Como crece muy
+      deprisa cuando $R$ se acerca a 1, la cota al 95\,\% se toma en escala logarítmica:
+      $\gamma_\text{mín}\,e^{-1.645\,\sigma_\gamma/\gamma_\text{mín}} = \datGammaMinNoventaycinco$.
     \item Todo esto vale solo si cada disparo es un muón (lámina de la composición).
   \end{itemize}
 \end{frame}

@@ -74,9 +74,7 @@ FLUJO_PDG = 1.0             # muones por cm2 y minuto, detector horizontal (PDG 
 FLUJO_AXANI = 0.756         # cm-2 min-1, coincidencias medidas por Axani et al. (2025)
 UMBRALES_ADC2 = (1000, 2000)  # cuentas: cortes de software que se citan en las laminas
 PULSO_PEQUENO = 600.0       # cuentas de ADC2: por debajo, sobre todo ruido del SiPM
-CORTE_RAFAGA = 0.015        # s: separaciones menores son la firma de las rafagas
-MAX_RAFAGA = 0.025          # fraccion de separaciones cortas por encima de la cual una hora
-                            # no se considera limpia (Poisson con este tiempo muerto da 1.5 a 2 %)
+
 
 
 # ----------------------------------------------------------------------------------------
@@ -242,20 +240,28 @@ def altitud_estandar(p: float) -> float:
     return 44_330.8 * (1.0 - (p / P_ESTANDAR) ** 0.190263)
 
 
-def horas_limpias(adq: Adquisicion) -> tuple[np.ndarray, np.ndarray]:
-    """Tasa viva de cada hora completa sin firma de rafaga, y su error de Poisson."""
-    tasas, errores = [], []
-    for h in range(int(adq.t[-1] // 3600)):
+def horas(adq: Adquisicion, h0: int | None = None, h1: int | None = None
+          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Tasa viva, su error de Poisson y la temperatura media de cada hora completa.
+
+    Solo cuenta las horas que los datos cubren enteras: una hora a la que le falta el
+    principio daria una tasa baja que no es del detector sino de la cuenta.
+    """
+    primera = int(np.ceil(adq.t[0] / 3600.0)) if h0 is None else h0
+    ultima = int(adq.t[-1] // 3600) if h1 is None else h1
+    tasas, errores, temps = [], [], []
+    for h in range(primera, ultima):
         s = (adq.t >= 3600 * h) & (adq.t < 3600 * (h + 1))
-        if s.sum() < 100:
-            continue
-        cortas = float((np.diff(adq.t[s]) < CORTE_RAFAGA).mean())
-        if cortas >= MAX_RAFAGA:
-            continue
         vivo = 3600.0 - float(adq.muerto[s].sum())
         tasas.append(s.sum() / vivo)
         errores.append(np.sqrt(s.sum()) / vivo)
-    return np.array(tasas), np.array(errores)
+        temps.append(float(adq.temp[s].mean()))
+    return np.array(tasas), np.array(errores), np.array(temps)
+
+
+def exceso(tasas: np.ndarray, errores: np.ndarray) -> float:
+    """Dispersion entre horas que no explica Poisson: sqrt(var - <sigma^2>), o 0."""
+    return float(np.sqrt(max(0.0, tasas.var(ddof=1) - np.mean(errores**2))))
 
 
 # ----------------------------------------------------------------------------------------
@@ -368,7 +374,7 @@ def fig_cociente(c: "Cifras") -> Path:
     ax.plot(dh, survival(dh, 1.0), color=CLASICO, lw=2, label="clásica, sin dilatación")
     ax.plot(dh, survival(dh, gamma), color=RELATIVISTA, lw=2.5,
             label=rf"relativista, $\gamma \approx {gamma:.0f}$ (solo decaimiento)")
-    ax.errorbar([c.dh], [c.r], xerr=[c.dh_inc], yerr=[c.r_sigma], fmt="o", color=ACCENT,
+    ax.errorbar([c.dh], [c.r], xerr=[c.dh_inc], yerr=[c.extra["r_tot"]], fmt="o", color=ACCENT,
                 ms=5, capsize=2, label="medido: todos los disparos")
     ax.errorbar([c.dh], [c.r_umbral[1]], xerr=[c.dh_inc], fmt="o", mfc="white", color=ACCENT,
                 ms=5, capsize=2, label=f"solo pulsos con ADC2 ≥ {UMBRALES_ADC2[1]}")
@@ -423,10 +429,31 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
     gamma = E_MEAN / M_MU
     r_clas = float(survival(dh, 1.0))
     r_rel = float(survival(dh, gamma))
+    # Sistematico de la ventana: dentro de las horas 26 a 40 la tasa de Tacachico cambia de
+    # hora en hora mas de lo que da Poisson, y sigue a la temperatura de la caja. Que tasa
+    # es "la" de Tacachico depende de que horas se tomen: esa dispersion entra en el error
+    # del cociente.
+    h0, h1 = int(VENTANA_TAC[0] // 3600), int(VENTANA_TAC[1] // 3600)
+    th, te, tt = horas(adq1, h0, h1)
+    exceso_tac = exceso(th, te)
+    r_sis = r * exceso_tac / tac.tasa
+    r_tot = float(np.hypot(r_sigma, r_sis))
+    corr_t = float(np.corrcoef(th, tt)[0, 1])
+    sh, se, _ = horas(st_adq)
+    exceso_st = exceso(sh, se)
+    mitades = []
+    for a, b in ((h0, 36), (36, h1)):
+        m = Sitio("", ventana(adq1, 3600.0 * a, 3600.0 * b), 3600.0 * a, 3600.0 * b)
+        mitades.append((m.tasa / st.tasa, float(m.datos.temp.mean())))
+
     gmin = gamma_min(dh, r)
-    gmin_inc = gmin * np.hypot(dh_inc / dh, r_sigma / (r * np.log(1.0 / r)))
-    # Cota al 95 % de una cola: se desplaza el cociente y la altura hacia el lado desfavorable.
-    gmin95 = gamma_min(dh - 1.645 * dh_inc, r + 1.645 * r_sigma)
+    gmin_inc = gmin * np.hypot(dh_inc / dh, r_tot / (r * np.log(1.0 / r)))
+    # Cota al 95 % de una cola. gamma_min crece muy deprisa cuando R se acerca a 1, asi que
+    # su error no es simetrico: la cota se toma en escala logaritmica.
+    gmin95 = gmin * np.exp(-1.645 * gmin_inc / gmin)
+    # Distancia a la prediccion clasica con todo el error: el de R (estadistico y de la
+    # ventana) y el de la propia prediccion, que arrastra el de Delta h.
+    nsig_clas = (r - r_clas) / np.hypot(r_tot, r_clas * dh_inc / ctau)
 
     d_tac, z_tac = dispersion(tac.por_minuto())
     d_st, z_st = dispersion(st.por_minuto())
@@ -438,15 +465,9 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
     grupos = np.split(np.where(alto)[0], np.where(np.diff(np.where(alto)[0]) > 1)[0] + 1)
     frac_episodios = por_min[alto].sum() / len(adq1.t)
     rafaga = ventana(adq1, 4200.0, 4380.0)
-    sep_rafaga = np.diff(rafaga.t)
-
-    # Eleccion de ventana: todas las horas de Tacachico sin firma de rafaga.
-    h_tasas, h_err = horas_limpias(adq1)
-    tasa_horas = float(np.average(h_tasas, weights=1.0 / h_err**2))
-    exceso = float(np.sqrt(max(0.0, h_tasas.var(ddof=1) - np.mean(h_err**2))))
-    r_horas = tasa_horas / st.tasa
-    st_h, st_he = horas_limpias(st_adq)
-    exceso_st = float(np.sqrt(max(0.0, st_h.var(ddof=1) - np.mean(st_he**2))))
+    # En milisegundos enteros, como los registra el detector: en segundos de coma flotante,
+    # 6 ms puede quedar en 0.0059999 y salirse de la comparacion.
+    sep_rafaga = np.rint(np.diff(rafaga.t) * 1e3)
 
     # Composicion: cuantos de los disparos pueden ser muones.
     mu_pdg = FLUJO_PDG * AREA_CM2 / 60.0
@@ -467,10 +488,11 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
         d_tac=d_tac, z_tac=z_tac, d_st=d_st, z_st=z_st,
         n_episodios=len(grupos), frac_episodios=frac_episodios,
         tasa_rafaga=len(rafaga.t) / 180.0, sep_rafaga_med=float(np.median(sep_rafaga)),
-        frac_sep_6_10=float(((sep_rafaga >= 0.006) & (sep_rafaga <= 0.010)).mean()),
+        frac_sep_6_10=float(((sep_rafaga >= 6) & (sep_rafaga <= 10)).mean()),
         coinc_adq1=float(adq1.coinc.mean()), coinc_st=float(st.datos.coinc.mean()),
-        n_horas=len(h_tasas), tasa_horas=tasa_horas, exceso=exceso, exceso_st=exceso_st,
-        r_horas=r_horas, mu_pdg=mu_pdg, mu_axani=mu_axani, fmu_max=fmu_max_clasica,
+        exceso_tac=exceso_tac, exceso_st=exceso_st, r_sis=r_sis, r_tot=r_tot, corr_t=corr_t,
+        mitades=mitades, nsig_clas=nsig_clas,
+        mu_pdg=mu_pdg, mu_axani=mu_axani, fmu_max=fmu_max_clasica,
         tasa_peq_tac=tasa_peq[0], tasa_peq_st=tasa_peq[1],
         t_tac=(float(tac.datos.temp.min()), float(tac.datos.temp.max()),
                float(tac.datos.temp.mean())),
@@ -498,6 +520,8 @@ def comprobaciones(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
     ok.append(("informe 6.1: 24 027 eventos en los minutos 70 a 73",
                int(((a1.t >= 4200) & (a1.t < 4380)).sum()) == 24_027))
     ok.append(("informe 6.1: 72 755 eventos en las horas 26 a 40", tac.n == 72_755))
+    ok.append(("informe 6.3: 97.69 % de separaciones de 6 a 10 ms en la rafaga",
+               abs(100 * x["frac_sep_6_10"] - 97.69) < 0.005))
     ok.append(("presion y temperatura intercambiadas en los dos archivos",
                tac_arch.intercambiadas and st_arch.intercambiadas))
     ok.append(("Santa Tecla: una sola adquisicion", len(st_arch.adquisiciones) == 1))
@@ -556,7 +580,8 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datRSigmaPct": _f(100 * c.r_sigma / c.r, 2),
         "datRClas": _f(x["r_clas"], 2), "datRRel": _f(x["r_rel"], 3),
         # Distancia a la prediccion clasica en unidades del error estadistico, a la decena.
-        "datNsigmaClas": _f(np.floor((c.r - x["r_clas"]) / c.r_sigma / 10) * 10, 0),
+        "datNsigmaClas": _f(np.floor(x["nsig_clas"]), 0),
+        "datRSis": _f(x["r_sis"], 3), "datRSigmaTot": _f(x["r_tot"], 3),
         "datPerdidaClasPct": _f(100 * (1 - x["r_clas"]), 0),
         "datPerdidaMedPct": _f(100 * (1 - c.r), 0),
         "datPerdidaRelPct": _f(100 * (1 - x["r_rel"]), 1),
@@ -590,17 +615,16 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datEpisodiosPct": _f(100 * x["frac_episodios"], 0),
         "datRafagaTasa": _f(x["tasa_rafaga"], 0),
         "datRafagaVeces": _f(x["tasa_rafaga"] / tac.tasa_bruta, 0),
-        "datRafagaSep": _f(1e3 * x["sep_rafaga_med"], 0),
+        "datRafagaSep": _f(x["sep_rafaga_med"], 0),
         "datRafagaSepPct": _f(100 * x["frac_sep_6_10"], 0),
         "datCoincAdqPct": _f(100 * x["coinc_adq1"], 0),
         "datCoincStPct": _f(100 * x["coinc_st"], 2),
         # Sistematicos
-        "datHorasLimpias": f"{x['n_horas']}",
-        "datTasaHoras": _f(x["tasa_horas"], 3),
-        "datRHoras": _f(x["r_horas"], 3),
-        "datRVentanaSis": _f(abs(x["r_horas"] - c.r), 3),
-        "datExcesoPct": _f(100 * x["exceso"] / x["tasa_horas"], 1),
+        "datExcesoPct": _f(100 * x["exceso_tac"] / tac.tasa, 1),
         "datExcesoStPct": _f(100 * x["exceso_st"] / st.tasa, 1),
+        "datCorrTemp": _f(x["corr_t"], 2),
+        "datRPrimeras": _f(x["mitades"][0][0], 3), "datRUltimas": _f(x["mitades"][1][0], 3),
+        "datTempPrimeras": _f(x["mitades"][0][1], 1), "datTempUltimas": _f(x["mitades"][1][1], 1),
         "datMuPdg": _f(x["mu_pdg"], 2), "datMuAxani": _f(x["mu_axani"], 2),
         "datFmuMin": _f(100 * x["mu_axani"] / st.tasa, 0),
         "datFmuMax": _f(100 * x["mu_pdg"] / tac.tasa, 0),
@@ -672,16 +696,18 @@ def main() -> int:
     print(f"R = {c.r:.4f} +- {c.r_sigma:.4f}; clasico {x['r_clas']:.4f}, relativista "
           f"{x['r_rel']:.4f}; gamma_min = {x['gmin']:.2f} +- {x['gmin_inc']:.2f}, al 95 % "
           f"{x['gmin95']:.2f}; longitud aparente {x['lam']:.0f} g/cm2")
-    print(f"horas limpias de Tacachico: {x['n_horas']}, tasa {x['tasa_horas']:.4f}, "
-          f"R = {x['r_horas']:.4f}, exceso {x['exceso']:.4f} /s; exceso en Santa Tecla "
-          f"{x['exceso_st']:.4f} /s")
+    print(f"ventana de Tacachico: exceso entre horas {x['exceso_tac']:.4f} /s "
+          f"({100 * x['exceso_tac'] / tac.tasa:.1f} %), correlacion con la temperatura "
+          f"{x['corr_t']:.2f}; R sistematico {x['r_sis']:.4f}, total {x['r_tot']:.4f}; "
+          f"mitades {[(round(a, 3), round(b, 1)) for a, b in x['mitades']]}; exceso en Santa "
+          f"Tecla {100 * x['exceso_st'] / st.tasa:.1f} %; a la clasica {x['nsig_clas']:.1f} sigma")
     print(f"muones esperados en {AREA_CM2:.0f} cm2: {x['mu_axani']:.3f} a {x['mu_pdg']:.3f} /s; "
           f"fraccion maxima compatible con la clasica {x['fmu_max']:.3f}")
     print(f"R por encima de ADC2 {UMBRALES_ADC2}: {np.round(c.r_umbral, 3)}; pulsos con ADC2 < "
           f"600: {x['tasa_peq_tac']:.3f} y {x['tasa_peq_st']:.3f} /s")
     print(f"episodios en Tacachico: {x['n_episodios']}, {100 * x['frac_episodios']:.1f} % de "
           f"los eventos; rafaga {x['tasa_rafaga']:.2f} /s, separacion mediana "
-          f"{1e3 * x['sep_rafaga_med']:.1f} ms")
+          f"{x['sep_rafaga_med']:.0f} ms, el {100 * x['frac_sep_6_10']:.2f} % entre 6 y 10 ms")
     for nombre, bien in checks:
         print(f"[{'OK' if bien else 'FALLA'}] {nombre}")
     for ruta in escritas + [DECK / "cifras_datos.tex"]:

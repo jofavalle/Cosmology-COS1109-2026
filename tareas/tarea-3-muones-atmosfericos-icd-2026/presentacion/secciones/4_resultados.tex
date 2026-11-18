@@ -87,11 +87,12 @@
   \raggedright
   \bigskip
   \begin{itemize}
-    \item Arriba se cuentan más partículas: al subir \datDh\,m, la tasa crece un
+    \item Arriba el detector se dispara más: al subir \datDh\,m, su tasa crece un
       \datSubidaPct\,\%.
     \item El cociente:
       \[
-        R = \frac{R_\text{Tacachico}}{R_\text{Santa Tecla}} = \datR \pm \datRSigma
+        R = \frac{R_\text{Tacachico}}{R_\text{Santa Tecla}} = \datR \pm \datRSigma\
+          (\text{estadístico}) \pm \datRSis\ (\text{horas de Tacachico})
       \]
   \end{itemize}
 \end{frame}
@@ -105,12 +106,13 @@
     \column{0.48\textwidth}
     \small
     \begin{itemize}
-      \item Medido, con todos los disparos: $R = \datR \pm \datRSigma$.
+      \item Medido, con todos los disparos: $R = \datR \pm \datRSigmaTot$, con el
+        error estadístico y el de las horas de Tacachico.
       \item \textcolor{clasico}{Clásica}: \datRClas. \textcolor{relativista}{Relativista},
         solo decaimiento: \datRRel.
       \item \textbf{Si cada disparo fuera un muón}, como supone el enunciado, la física
         clásica quedaría descartada: el valor medido está a más de \datNsigmaClas{} veces
-        su error de la predicción clásica.
+        su incertidumbre total de la predicción clásica.
       \item Pero el punto hueco, solo con los pulsos grandes, cae mucho más abajo. ¿Qué
         estamos contando?
     \end{itemize}
@@ -168,12 +170,14 @@
       sin coincidencia no se puede corregir\\
     Diferencia de altitud & $\pm\datDhT$\,m por la temperatura del aire,
       $\pm\datDhP$\,m por el tiempo entre días & incluido en $\gamma_\text{mín}$\\
-    Elección de horas en Tacachico & con las \datHorasLimpias{} horas sin ráfagas,
-      $R = \datRHoras$ & $\pm\datRVentanaSis$ en $R$\\
-    Inestabilidad del detector & las horas buenas de Tacachico varían un
-      \datExcesoPct\,\% más que Poisson (Santa Tecla: \datExcesoStPct\,\%) & del orden del
-      error de la ventana\\
-    Temperatura & Tacachico, \datTempDif\,°C más caliente & más ruido abajo: sube $R$\\
+    Horas de Tacachico & en sus horas 26 a 40 la tasa sigue a la temperatura de la caja
+      (correlación \datCorrTemp): $R = \datRPrimeras$ a \datTempPrimeras\,°C y
+      \datRUltimas{} a \datTempUltimas\,°C & $\pm\datRSis$ en $R$; incluido en
+      $\gamma_\text{mín}$\\
+    Estabilidad & entre horas, Tacachico varía un \datExcesoPct\,\% más que Poisson;
+      Santa Tecla, un \datExcesoStPct\,\% & es el error de la fila anterior\\
+    Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente & más ruido abajo:
+      sube $R$\\
     Tiempo muerto & \datTacMuertoPct{} y \datStMuertoPct\,\%, corregido & dos lectores
       coinciden a $10^{-5}$\\
     Montaje & techo, orientación y ubicación no registrados & no se puede acotar\\

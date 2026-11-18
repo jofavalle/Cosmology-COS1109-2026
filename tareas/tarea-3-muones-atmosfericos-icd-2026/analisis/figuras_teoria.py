@@ -169,9 +169,10 @@ def write_numbers_tex(n: Numbers, path: Path) -> None:
         "cifSobrevRelPct": f"{100 * n.survival_relativistic:.0f}",
         "cifTasa": f"{n.rate_per_min:.0f}",
         "cifArea": f"{AREA_CM2:.0f}",
-        # Cuantas veces menos particulas por cada factor 10 en energia, con el indice
-        # 2.7 del tramo bajo la rodilla (PDG 2024): 10^2.7 = 501.
-        "cifFactorDecada": f"{10.0 ** SPECTRAL_INDEX_LOW:.0f}",
+        # Cuantas veces menos particulas por cada factor 10 en energia. El indice 2.7 del
+        # tramo bajo la rodilla (PDG 2024) es el del flujo por unidad de energia; el numero
+        # de particulas por encima de E cae con un indice menos, 1.7: 10^1.7 = 50.
+        "cifFactorDecada": f"{10.0 ** (SPECTRAL_INDEX_LOW - 1.0):.0f}",
         # "Uno de cada N millones" sobrevive sin dilatacion, redondeado al millar.
         "cifInversaClasMillones": f"{round(1.0 / n.survival_classical / 1e6, -3):.0f}",
         # Los 15 km de atmosfera vistos desde el muon, redondeados a la decena de metros.
