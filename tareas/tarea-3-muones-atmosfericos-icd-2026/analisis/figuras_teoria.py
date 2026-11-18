@@ -18,6 +18,8 @@ pierde ningun resultado previo. Por eso las salidas no llevan sufijo de version.
 
 Fuentes de cada constante:
   - masa y vida media del muon: PDG 2024, tabla resumen de leptones;
+  - masas y vidas medias de los piones, masa del proton y cota de la masa del neutrino
+    (lamina de las particulas): PDG 2024, tablas resumen de mesones, bariones y leptones;
   - 15 km de altura de produccion, 4 GeV de energia media en el suelo, cos^2 del angulo
     cenital y 1 muon por cm2 y minuto: PDG 2020, seccion 30.3.1;
   - pendientes del espectro primario: PDG 2024, introduccion del capitulo 30;
@@ -47,6 +49,12 @@ C_LIGHT = 299_792_458.0          # m/s, exacta
 TAU_MU = 2.1969811e-6            # s, vida media del muon en reposo
 M_MU = 105.6583755               # MeV/c2
 M_E = 0.51099895                 # MeV/c2
+M_PI_CHARGED = 139.57039         # MeV/c2, pion cargado
+TAU_PI_CHARGED = 2.6033e-8       # s, vida media del pion cargado en reposo
+M_PI0 = 134.9768                 # MeV/c2, pion neutro
+TAU_PI0 = 8.43e-17               # s, vida media del pion neutro
+M_P = 938.27208816               # MeV/c2, proton
+M_NU_LIMIT_EV = 0.8              # eV, cota superior al 90 % (desintegracion del tritio)
 E_MEAN = 4000.0                  # MeV, energia media de los muones en el suelo (PDG 2020)
 H_PROD = 15_000.0                # m, altura tipica de produccion (PDG 2020)
 AREA_CM2 = 25.0                  # cm2, centelleador de 5 x 5 cm
@@ -103,6 +111,10 @@ class Numbers:
     survival_classical: float
     survival_relativistic: float
     rate_per_min: float
+    pion_in_electrons: float
+    pion0_in_electrons: float
+    proton_in_electrons: float
+    pion_tau_ns: float
 
 
 def compute() -> Numbers:
@@ -122,6 +134,10 @@ def compute() -> Numbers:
         survival_classical=float(survival(H_PROD, 1.0)),
         survival_relativistic=float(survival(H_PROD, gamma_mean)),
         rate_per_min=rate,
+        pion_in_electrons=M_PI_CHARGED / M_E,
+        pion0_in_electrons=M_PI0 / M_E,
+        proton_in_electrons=M_P / M_E,
+        pion_tau_ns=TAU_PI_CHARGED * 1e9,
     )
 
 
@@ -133,6 +149,11 @@ def closure_checks(n: Numbers) -> list[tuple[str, bool]]:
     # Sin dilatacion la supervivencia a 15 km es exp(-vidas medias recorridas).
     checks.append(("supervivencia clasica = exp(-t/tau)",
                    abs(np.log(n.survival_classical) + n.lifetimes_in_flight) < 1e-9))
+    # m_p / m_e de CODATA 2018 (1836.15267343), una medida independiente del PDG.
+    checks.append(("m_p / m_e igual a CODATA (1836.1527)",
+                   abs(n.proton_in_electrons - 1836.15267343) < 1e-4))
+    # El pion cargado tiene que pesar mas que el muon para poder decaer en el.
+    checks.append(("m_pi > m_mu (pi -> mu nu permitido)", M_PI_CHARGED > M_MU))
     return checks
 
 
@@ -152,6 +173,7 @@ def _thousands(x: float) -> str:
 
 def write_numbers_tex(n: Numbers, path: Path) -> None:
     mant, expo = _mantissa_exponent(n.survival_classical)
+    mant_pi0, expo_pi0 = _mantissa_exponent(TAU_PI0)
     macros = {
         "cifTau": f"{n.tau_us:.3f}",
         "cifCtau": f"{n.ctau_m:.0f}",
@@ -177,6 +199,14 @@ def write_numbers_tex(n: Numbers, path: Path) -> None:
         "cifInversaClasMillones": f"{round(1.0 / n.survival_classical / 1e6, -3):.0f}",
         # Los 15 km de atmosfera vistos desde el muon, redondeados a la decena de metros.
         "cifContraida": f"{round(H_PROD / n.gamma_mean, -1):.0f}",
+        # Lamina de las particulas: masas en unidades de la del electron y vidas medias.
+        "cifPionElectrones": f"{n.pion_in_electrons:.0f}",
+        "cifPionCeroElectrones": f"{n.pion0_in_electrons:.0f}",
+        "cifProtonElectrones": _thousands(n.proton_in_electrons),
+        "cifVidaPion": f"{n.pion_tau_ns:.0f}",
+        "cifVidaPionCeroMant": mant_pi0,
+        "cifVidaPionCeroExp": f"{expo_pi0}",
+        "cifCotaNeutrino": f"{M_NU_LIMIT_EV:.1f}",
     }
     lines = [
         "% Generado por analisis/figuras_teoria.py. No se edita a mano: se regenera.",
@@ -266,6 +296,9 @@ def main() -> int:
     print(f"muones esperados en {AREA_CM2:.0f} cm2  = {n.rate_per_min:.1f} por minuto")
     print(f"uno de cada                  = {1.0 / n.survival_classical:.3e} sin dilatacion")
     print(f"15 km vistos desde el muon   = {H_PROD / n.gamma_mean:.1f} m")
+    print(f"m_pi+- / m_e = {n.pion_in_electrons:.2f}, m_pi0 / m_e = {n.pion0_in_electrons:.2f},"
+          f" m_p / m_e = {n.proton_in_electrons:.5f}")
+    print(f"tau_pi+- = {n.pion_tau_ns:.3f} ns, tau_pi0 = {TAU_PI0:.2e} s")
     for name, ok in checks:
         print(f"[{'OK' if ok else 'FALLA'}] {name}")
     for path in written + [DECK / "cifras.tex"]:

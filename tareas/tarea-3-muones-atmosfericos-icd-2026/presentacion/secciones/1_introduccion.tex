@@ -54,6 +54,51 @@
 \end{frame}
 
 % ----------------------------------------------------------------------------
+% Las partículas que aparecen después, presentadas antes de usarlas.
+% Masas en unidades de la del electrón y vidas medias: PDG 2024, vía cifras.tex.
+% \particula{color}{símbolo y nombre}{qué es}{vida y masa}: una tarjeta de alto fijo.
+\newcommand{\particula}[4]{%
+  \node[draw=#1, line width=0.8pt, rounded corners=3pt, fill=principal!4, font=\scriptsize,
+        text width=3.85cm, minimum height=1.75cm, align=left, inner sep=3.5pt,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}]
+    {{\footnotesize\bfseries\color{#1}#2\par}\smallskip #3\par\smallskip
+     {\color{black!70}#4\par}};}
+\begin{frame}{Las partículas de esta historia}
+  \centering
+  % Dentro de un frame, el & de la matriz se escribe \& (ampersand replacement).
+  \begin{tikzpicture}[every matrix/.style={column sep=0.22cm, row sep=0.22cm,
+      ampersand replacement=\&}]
+    \matrix (q) [anchor=north west] at (0,0) {
+      \particula{black}{Protón \(p\)}{El núcleo del hidrógeno y la mayoría de los rayos
+        cósmicos.}{Estable. Masa: \cifProtonElectrones\,\(m_e\).} \\
+      \particula{pion}{Piones \(\pi^+\), \(\pi^-\), \(\pi^0\)}{Nacen en los choques con
+        los núcleos del aire.}{\(\pi^\pm\): \cifVidaPion\,ns, \cifPionElectrones\,\(m_e\).\\
+        \(\pi^0\): \(\cifVidaPionCeroMant\times10^{\cifVidaPionCeroExp}\)\,s,
+        \cifPionCeroElectrones\,\(m_e\).} \\
+    };
+    \matrix (e) [anchor=north west] at ([xshift=0.6cm]q.north east) {
+      \particula{black!70}{Electrón \(e^-\)}{El de los átomos.}{Estable. Masa: \(m_e\).} \&
+      \particula{muon}{Muón \(\mu^-\)}{Un electrón pesado e inestable.}{Vive
+        \cifTau\,\(\mu\)s. Masa: \cifMasaElectrones\,\(m_e\).} \\
+      \particula{black!70}{Neutrino \(\nu\)}{Sin carga; casi no choca con nada.}{Masa
+        menor que \cifCotaNeutrino\,eV.} \&
+      \particula{black!70}{Fotón \(\gamma\)}{La partícula de la luz.}{Sin masa ni carga.} \\
+    };
+    \node[above=1pt of q.north, font=\footnotesize\bfseries, text=principal,
+          text height=1.6ex, text depth=0.4ex]
+      {Hechas de quarks};
+    \node[above=1pt of e.north, font=\footnotesize\bfseries, text=principal,
+          text height=1.6ex, text depth=0.4ex]
+      {Elementales};
+  \end{tikzpicture}
+
+  \medskip
+  {\small Cada una tiene su antipartícula, con la misma masa y la carga opuesta: el
+  positrón \(e^+\), el \(\mu^+\), el antineutrino \(\bar\nu\).\par}
+  \credito{Valores: Particle Data Group~\cite{pdg2024}.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
 \begin{frame}{Cascadas atmosféricas: de un protón a una lluvia de partículas}
   \begin{columns}[c]
     \column{0.47\textwidth}
@@ -94,7 +139,7 @@
         y produce piones ($\pi$).
       \item $\pi^0\to\gamma\gamma$: los fotones crean pares electrón y positrón ($e^\pm$),
         una cascada electromagnética.
-      \item Los piones cargados viven 26\,ns~\cite{pdg2024} y decaen en muones ($\mu$) y
+      \item Los piones cargados viven \cifVidaPion\,ns~\cite{pdg2024} y decaen en muones ($\mu$) y
         neutrinos:
     \end{itemize}
     \[
