@@ -25,7 +25,8 @@
     \draw[flecha] (bnc.north) -- (0.66,0.91);
     \node[rotulo, anchor=west] (oled) at (0.13,0.27) {pantalla OLED\\(de canto)};
     \draw[flecha] (oled.east) -- (0.42,0.29);
-    \node[rotulo, anchor=east] (led) at (0.87,0.38) {LED};
+    % Son dos LED apilados en la misma huella de la placa (README del MuNRa).
+    \node[rotulo, anchor=east] (led) at (0.875,0.355) {dos LED apilados\\(5 y 3\,mm)};
     \draw[flecha] (led.west) -- (0.62,0.33);
     \node[rotulo, anchor=east] (rst) at (0.87,0.25) {botón RESET};
     \draw[flecha] (rst.west) -- (0.565,0.27);
@@ -49,8 +50,9 @@
 
   \medskip
   {\scriptsize SiPM: fotomultiplicador de silicio, un sensor de luz muy sensible. Bajo la
-  placa: amplificador, detector de pico y ranura microSD. La versión de 2018 usaba un
-  Arduino Nano~\cite{axani2018}; esta, una Raspberry Pi Pico~\cite{axani2025}.\par}
+  placa: amplificador, detector de pico y ranura microSD. El LED de 5\,mm se enciende con
+  cada evento, y el de 3\,mm, solo con las coincidencias~\cite{munra}. La versión de 2018
+  usaba un Arduino Nano~\cite{axani2018}; esta, una Raspberry Pi Pico~\cite{axani2025}.\par}
   \credito{Fotos: izquierda, del grupo; derecha, R.\,A. Henríquez Ortiz (2026).}
 \end{frame}
 
@@ -171,7 +173,7 @@
   \footnotesize
   \begin{itemize}
     \item La placa interna tiene juego y se desplaza al presionar el conector de la Pico.
-      En ciertas posiciones el LED parpadea sin parar y la tasa sigue alta con el aparato
+      En ciertas posiciones el LED de eventos parpadea sin parar y la tasa sigue alta con el aparato
       quieto.
     \item Tacachico: \datEpisodios{} episodios, con el \datEpisodiosPct\,\% de los eventos;
       en los minutos 70 a 73, \datRafagaTasa{} por segundo, unas \datRafagaVeces{} veces lo
