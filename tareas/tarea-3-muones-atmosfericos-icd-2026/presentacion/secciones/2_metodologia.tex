@@ -14,6 +14,7 @@
   \end{block}
   \begin{columns}[c]
     \column{0.54\textwidth}
+    \begin{figure}
     \centering
     \begin{tikzpicture}[font=\scriptsize, x=0.85cm, y=0.62cm]
       \fill[green!12] (0,0) -- (0,0.4) -- (1.8,0.55) -- (3.0,0.7) -- (4.6,2.6)
@@ -31,9 +32,12 @@
       \foreach \x in {0.6,2.4,3.9} \draw[muon, -{Stealth}] (\x+0.18,4.0) -- (\x,3.1);
       \node[muon, left] at (0.55,3.6) {muones};
     \end{tikzpicture}
-    \credito{Perfil esquemático propio, no a escala.}
+    \caption{Perfil de la campaña: los dos sitios y su diferencia de altitud. \fuente{elaboración propia; no a escala}}\label{fig:perfil}
+    \end{figure}
     \column{0.44\textwidth}
     \small
+    \begin{table}
+    \caption{Altitud de cada sitio: la que sale de la presión del detector y la publicada de su cabecera municipal. \fuente{datos de la campaña y~\cite{wikiTacachico,wikiSantaTecla}}}\label{tab:altitudes}
     \setlength{\tabcolsep}{4pt}
     \begin{tabular}{@{}lcc@{}}
       \toprule
@@ -44,8 +48,7 @@
       $\Delta h$ & $\datDh \pm \datDhInc$ & \datDhPub\\
       \bottomrule
     \end{tabular}
-    \credito{Publicada: altitud de cada cabecera
-      municipal~\cite{wikiTacachico,wikiSantaTecla}.}
+    \end{table}
 
     \smallskip
     \textbf{Mismo detector y mismo montaje}: lo que no cambie entre los dos sitios se
@@ -58,6 +61,8 @@
   \[
     \frac{N_\text{Tacachico}}{N_\text{Santa Tecla}} = e^{-\Delta h/(\gamma c\tau)}
   \]
+  \begin{table}
+  \caption{Predicciones del cociente con solo el decaimiento y contando solo muones; el frenado en el aire baja algo más el valor relativista. \fuente{elaboración propia}}\label{tab:predicciones}
   \centering
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}lcc@{}}
@@ -70,11 +75,7 @@
       $e^{-\Delta h/(\gamma c\tau)}$ & \textcolor{relativista}{\datRRel}\\
     \bottomrule
   \end{tabular}
-
-  \raggedright
-  \medskip
-  {\small Solo decaimiento y solo muones; el frenado en el aire baja algo más el valor
-  relativista.\par}
+  \end{table}
   \begin{block}{En una frase}
     En \datDh\,m de bajada, la física clásica pierde el \datPerdidaClasPct\,\% de los
     muones; la relatividad, el \datPerdidaRelPct\,\%.
@@ -86,6 +87,8 @@
   \botones{\hyperlink{r-cuentas}{\beamergotobutton{R2}}}
   \small
   \renewcommand{\arraystretch}{1.25}
+  \begin{table}
+  \caption{Protocolo de medición en cada sitio. \fuente{elaboración propia}}\label{tab:protocolo}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}P{2.3cm}P{5.6cm}P{3.0cm}P{3.2cm}@{}}
     \toprule
@@ -100,5 +103,5 @@
     No registrado & Fechas, orientación, techo y ubicación exacta & & \\
     \bottomrule
   \end{tabular}
-
+  \end{table}
 \end{frame}

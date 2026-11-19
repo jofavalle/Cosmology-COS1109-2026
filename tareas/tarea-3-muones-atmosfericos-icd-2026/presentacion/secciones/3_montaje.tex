@@ -13,6 +13,7 @@
 
 % ----------------------------------------------------------------------------
 \begin{frame}{El detector: MuNRa, un diseño CosmicWatch}
+  \begin{figure}
   \centering
   \begin{tikzpicture}[x=8cm, y=6cm]
     \useasboundingbox (0.12,0.20) rectangle (0.88,0.98);
@@ -53,17 +54,14 @@
     \draw[flecha] (bmp.north) -- (0.585,0.285);
   \end{tikzpicture}
 
-  \medskip
-  {\scriptsize SiPM: fotomultiplicador de silicio, un sensor de luz muy sensible. Bajo la
-  placa: amplificador, detector de pico y ranura microSD. El LED de 5\,mm se enciende con
-  cada evento, y el de 3\,mm, solo con las coincidencias~\cite{munra}. La versión de 2018
-  usaba un Arduino Nano~\cite{axani2018}; esta, una Raspberry Pi Pico~\cite{axani2025}.\par}
-  \credito{Fotos: izquierda, del grupo; derecha, R.\,A. Henríquez Ortiz (2026).}
+  \caption{El detector MuNRa. Izquierda: el centelleador y el SiPM (fotomultiplicador de silicio) bajo la cinta; el LED de 5\,mm se enciende con cada evento, y el de 3\,mm, solo con las coincidencias~\cite{munra}. Derecha: la placa, con una Raspberry Pi Pico en lugar del Arduino Nano de 2018~\cite{axani2018,axani2025}; debajo van el amplificador, el detector de pico y la ranura microSD. \fuente{izquierda, foto del grupo; derecha, foto de R.\,A. Henríquez Ortiz (2026)}}\label{fig:detector}
+  \end{figure}
 \end{frame}
 
 % ----------------------------------------------------------------------------
 \begin{frame}[label=m-detecta]{¿Cómo detecta una partícula, y qué guarda?}
   \botones{\hyperlink{r-archivo}{\beamergotobutton{R3}}}
+  \begin{figure}
   \centering
   \begin{tikzpicture}[node distance=0.22cm]
     \node[bloque, fill=muon!12, text width=1.05cm] (m) {Partícula};
@@ -74,8 +72,9 @@
     \node[bloque, right=of p, fill=black!6, text width=1.85cm] (o) {microSD /\\USB / OLED};
     \foreach \i/\j in {m/c, c/s, s/a, a/p, p/o} \draw[-{Stealth}, thick] (\i) -- (\j);
   \end{tikzpicture}
+  \caption{Cadena de detección del CosmicWatch. \fuente{elaboración propia, a partir del esquema que sugiere el enunciado}}\label{fig:cadena}
+  \end{figure}
 
-  \medskip
   \begin{columns}[c]
     \column{0.52\textwidth}
     \small
@@ -86,12 +85,13 @@
         ganancia, y \textbf{ADC2}, de alta~\cite{munra}.
     \end{itemize}
     \column{0.46\textwidth}
+    \begin{figure}
     \centering
-    \begin{tikzpicture}[x=8cm, y=6cm]
+    \begin{tikzpicture}[x=7cm, y=5.25cm]
       \useasboundingbox (0.22,0.27) rectangle (0.98,0.73);
       \begin{scope}
         \clip (0.22,0.27) rectangle (0.98,0.73);
-        \node[anchor=south west, inner sep=0] at (0,0) {\includegraphics[width=8cm]{cw_lateral_bnc}};
+        \node[anchor=south west, inner sep=0] at (0,0) {\includegraphics[width=7cm]{cw_lateral_bnc}};
       \end{scope}
       \node[rotulo, anchor=north west] (cen) at (0.23,0.72) {centelleador + SiPM};
       \draw[flecha] (cen.south) -- (0.40,0.585);
@@ -100,10 +100,12 @@
       \node[rotulo, anchor=north east] (bn) at (0.97,0.72) {salida BNC};
       \draw[flecha] (bn.south) -- (0.88,0.53);
     \end{tikzpicture}
-    \credito{Foto del grupo: vista lateral del «sándwich».}
+    \caption{Vista lateral: el centelleador con el SiPM, sobre la placa. \fuente{foto del grupo}}\label{fig:lateral}
+    \end{figure}
   \end{columns}
 
-  \medskip
+  \begin{table}
+  \caption{Tres filas reales de Tacachico (hora 26), con las columnas en el orden en que llegan. \fuente{datos de la campaña}}\label{tab:filas}
   {\tiny\ttfamily\setlength{\tabcolsep}{3.5pt}%
   \begin{tabular}{@{}*{10}{r}@{}}
     \toprule
@@ -115,7 +117,7 @@
     \expandafter\filadatos\datLineaC\relax\\
     \bottomrule
   \end{tabular}\par}
-  \credito{Tres filas reales de Tacachico (hora 26), con las columnas en el orden en que llegan.}
+  \end{table}
 \end{frame}
 
 % ----------------------------------------------------------------------------
@@ -137,20 +139,25 @@
         serían muones.
     \end{itemize}
     \column{0.46\textwidth}
+    \begin{figure}
     \centering
-    \includegraphics[width=\linewidth, trim=82 201 305 485, clip]{axani2025_p18.pdf}
-    {\tiny Espectro de amplitudes con dos detectores: todos los eventos, sin coincidencia
-    y en coincidencia. Por encima de unos 18\,mV dominan los muones.\par}
-    \credito{Figura: Axani \textit{et al.} (2025), fig.~12~\cite{axani2025}; es la toma de
-      3.0 y 0.37 por segundo.}
+    % Recorte en PNG de la fig. 12 de la página 18 del artículo (axani2025_p18.pdf):
+    % pdftoppm -r 300 -x 342 -y 2021 -W 868 -H 650 -png -singlefile axani2025_p18.pdf
+    % axani2025_fig12. Un recorte del PDF arrastraría el texto entero de la página.
+    \includegraphics[width=\linewidth]{axani2025_fig12.png}
+    \caption{Espectro de amplitudes con dos detectores: todos los eventos, sin coincidencia y en coincidencia; por encima de unos 18\,mV dominan los muones. \fuente{Axani \textit{et al.} (2025), fig.~12~\cite{axani2025}; toma de 3.0 y 0.37 disparos por segundo}}\label{fig:axani}
+    \end{figure}
   \end{columns}
 \end{frame}
 
 % ----------------------------------------------------------------------------
 \begin{frame}[label=m-problema]{El detector tiene un problema}
   \botones{\hyperlink{r-problema}{\beamergotobutton{R4}}}
+  \begin{figure}
   \centering
-  \includegraphics[width=0.8\linewidth]{tasa_tacachico.pdf}
+  \includegraphics[width=0.7\linewidth]{tasa_tacachico.pdf}
+  \caption{Tasa de disparos en Tacachico, minuto a minuto, durante toda la toma: en rojo, los minutos con más de cinco veces la mediana; sombreada, la ventana de las horas 26 a 40 que se usa. \fuente{elaboración propia con datos de la campaña y el informe del problema del detector (grupo, 2026)}}\label{fig:tasa}
+  \end{figure}
 
   \raggedright
   \footnotesize
@@ -161,6 +168,5 @@
       y hasta \datRafagaTasa{} por segundo, \datRafagaVeces{} veces lo normal. Santa Tecla:
       ninguno.
   \end{itemize}
-  \credito{Informe del problema del detector (grupo, 18 de noviembre de 2026).}
 \end{frame}
 

@@ -388,7 +388,9 @@ def fig_cociente(c: "Cifras") -> Path:
             label=rf"relativista, $\gamma \approx {gamma:.0f}$ (solo decaimiento)")
     ax.errorbar([c.dh], [c.r], xerr=[c.dh_inc], yerr=[c.extra["r_tot"]], fmt="o", color=ACCENT,
                 ms=5, capsize=2, label="medido: todos los disparos")
-    ax.errorbar([c.dh], [c.r_umbral[1]], xerr=[c.dh_inc], fmt="o", mfc="white", color=ACCENT,
+    # Punto hueco: solo error estadistico (Poisson) en el cociente por encima del corte.
+    ax.errorbar([c.dh], [c.r_umbral[1]], xerr=[c.dh_inc], yerr=[c.extra["r_umbral_err"][1]],
+                fmt="o", mfc="white", color=ACCENT,
                 ms=5, capsize=2, label=f"solo pulsos con ADC2 ≥ {UMBRALES_ADC2[1]}")
     ax.set_xlabel(r"Diferencia de altitud $\Delta h$ [m]")
     ax.set_ylabel(r"$N_{\mathrm{Tacachico}}\,/\,N_{\mathrm{Santa\ Tecla}}$")
@@ -485,7 +487,7 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
     mu_pdg = FLUJO_PDG * AREA_CM2 / 60.0
     mu_axani = FLUJO_AXANI * AREA_CM2 / 60.0
     fmu_max_clasica = (1.0 - r) / (1.0 - r_clas)
-    ru, _ = cociente_umbral(tac, st, UMBRALES_ADC2)
+    ru, ru_err = cociente_umbral(tac, st, UMBRALES_ADC2)
     peq = PULSO_PEQUENO
     tasa_peq = [float((s.datos.adc2 < peq).sum() / s.vivo) for s in (tac, st)]
 
@@ -495,7 +497,7 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
         h_tac=altitud_estandar(p_tac), h_st=altitud_estandar(p_st),
         hh_tac=hipsometrica(P_ESTANDAR, p_tac, T_COLUMNA),
         hh_st=hipsometrica(P_ESTANDAR, p_st, T_COLUMNA),
-        r_clas=r_clas, r_rel=r_rel, gamma=gamma, ctau=ctau,
+        r_clas=r_clas, r_rel=r_rel, gamma=gamma, ctau=ctau, r_umbral_err=tuple(ru_err),
         gmin=gmin, gmin_inc=gmin_inc, gmin95=gmin95, lam=dX / np.log(1.0 / r),
         d_tac=d_tac, z_tac=z_tac, d_st=d_st, z_st=z_st,
         n_episodios=len(grupos), frac_episodios=frac_episodios,

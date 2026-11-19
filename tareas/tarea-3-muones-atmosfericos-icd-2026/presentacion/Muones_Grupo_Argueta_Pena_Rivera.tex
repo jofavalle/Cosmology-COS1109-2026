@@ -34,7 +34,7 @@
 \usepackage{lmodern}
 % Sin abreviaturas de babel: las de español activan < y >, que rompen las flechas de
 % TikZ. Y punto decimal, como en el enunciado.
-\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
 
 % --- Matemáticas, tablas y figuras ---
 \usepackage{amsmath}
@@ -64,6 +64,21 @@
 \setbeamercolor{block title}{fg=white, bg=principal}
 \setbeamercolor{block body}{fg=black, bg=principal!6}
 \setbeamertemplate{navigation symbols}{}
+% Pies de figura y de tabla numerados («Figura 3.», «Tabla 2.»; es-tabla en babel), con
+% una descripción y la fuente de cada imagen: propia o con su crédito.
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}[period]
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamerfont{caption name}{series=\bfseries}
+\setbeamercolor{caption name}{fg=principal}
+% Beamer mete figure y table en un center, que añade su propio espacio arriba y abajo, y
+% separa el pie 7 pt por cada lado: unos 30 pt por figura, lo que desbordaba las láminas.
+\makeatletter
+\renewenvironment{figure}[1][]{\def\@captype{figure}\par\centering}{\par}
+\renewenvironment{table}[1][]{\def\@captype{table}\par\centering}{\par}
+\makeatother
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{3pt}
 
 % Los dos escenarios llevan el mismo color en todas las láminas y en las figuras.
 \definecolor{clasico}{HTML}{B91C1C}
@@ -106,8 +121,8 @@
     \node[anchor=north east, inner sep=0pt] at ([xshift=-0.25cm, yshift=-0.3cm]current page.north east) {#1};
   \end{tikzpicture}}\vss}}
 
-% \credito{texto}: crédito pequeño, alineado a la derecha.
-\newcommand{\credito}[1]{\par\smallskip{\hfill\tiny\color{black!60}#1\par}}
+% \fuente{texto}: la fuente al final de un pie, en gris.
+\DeclareRobustCommand{\fuente}[1]{{\color{black!60}Fuente: #1.}}
 
 % --- Estilos TikZ (de la versión de César) ---
 \tikzset{
@@ -170,9 +185,6 @@
 \section*{Referencias}
 \begin{frame}{Referencias}
   \printbibliography[heading=none]
-  \medskip
-  {\scriptsize Fotos: del grupo, salvo las del catedrático, que se indican en su lámina.
-  Esquemas y gráficas: propios.\par}
 \end{frame}
 
 \appendix

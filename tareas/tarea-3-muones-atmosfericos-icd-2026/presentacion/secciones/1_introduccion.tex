@@ -3,10 +3,10 @@
 % ============================================================================
 
 % \columnaatm{desplazamiento x}{altitud final [km]}{color}{título}
-% Columna de atmósfera de 15 km a escala (0.3 cm por km). El tramo coloreado va de
+% Columna de atmósfera de 15 km a escala (0.26 cm por km). El tramo coloreado va de
 % 15 km, donde nace el muón, hasta la altitud final indicada. De la versión de César.
 \newcommand{\columnaatm}[4]{%
-  \begin{scope}[xshift=#1, y=0.3cm]
+  \begin{scope}[xshift=#1, y=0.26cm]
     \shade[top color=white, bottom color=cyan!18] (0,0) rectangle (1.2,15);
     \draw[black!35] (0,0) rectangle (1.2,15);
     \fill[brown!30] (-0.15,-0.7) rectangle (1.35,0);
@@ -30,6 +30,7 @@
         llegan unas \cifFactorDecada{} veces menos~\cite{pdg2024}.
     \end{itemize}
     \column{0.41\textwidth}
+    \begin{figure}
     \centering
     \begin{tikzpicture}[y=0.4cm, x=1cm, font=\scriptsize]
       \draw[-{Stealth}] (0,8.6) -- (0,21.6) node[above] {energía por partícula};
@@ -45,7 +46,8 @@
       \draw[clasico, thick, dashed] (-0.05,12.83) -- (0.8,12.83);
       \node[right, text=clasico, align=left] at (0.65,12.4) {protón del LHC};
     \end{tikzpicture}
-    \credito{Esquema propio; rangos aproximados.}
+    \caption{Energía por partícula de los rayos cósmicos según su origen, con la de un protón del LHC como referencia. \fuente{elaboración propia; rangos aproximados}}\label{fig:energias}
+    \end{figure}
   \end{columns}
 \end{frame}
 
@@ -60,6 +62,7 @@
     {{\footnotesize\bfseries\color{#1}#2\par}\smallskip #3\par\smallskip
      {\color{black!70}#4\par}};}
 \begin{frame}{Las partículas de esta historia}
+  \begin{figure}
   \centering
   % Dentro de un frame, el & de la matriz se escribe \& (ampersand replacement).
   \begin{tikzpicture}[every matrix/.style={column sep=0.22cm, row sep=0.22cm,
@@ -87,17 +90,18 @@
           text height=1.6ex, text depth=0.4ex]
       {Elementales};
   \end{tikzpicture}
+  \caption{Las partículas que aparecen en la charla, con su masa en unidades de la del electrón, $m_e$, y su vida media. \fuente{valores del PDG 2024~\cite{pdg2024}}}\label{fig:particulas}
+  \end{figure}
 
-  \medskip
   {\small Cada una tiene su antipartícula, con la misma masa y la carga opuesta: el
   positrón \(e^+\), el \(\mu^+\), el antineutrino \(\bar\nu\).\par}
-  \credito{Valores: Particle Data Group~\cite{pdg2024}.}
 \end{frame}
 
 % ----------------------------------------------------------------------------
 \begin{frame}{Cascadas atmosféricas: de un protón a una lluvia de partículas}
   \begin{columns}[c]
     \column{0.47\textwidth}
+    \begin{figure}
     \centering
     \begin{tikzpicture}[y=0.22cm, x=1cm, font=\scriptsize]
       \draw[-{Stealth}] (0,0) -- (0,21.5) node[above] {altitud [km]};
@@ -128,7 +132,8 @@
       \draw[fill=black!75] (3.8,0) rectangle (5.1,0.9);
       \node[black] at (4.45,-0.8) {detector};
     \end{tikzpicture}
-    \credito{Esquema propio, no a escala horizontal.}
+    \caption{Cascada atmosférica iniciada por un protón: los $\pi^0$ alimentan la cascada electromagnética y los $\pi^\pm$ decaen en muones. \fuente{elaboración propia; no a escala horizontal}}\label{fig:cascada}
+    \end{figure}
     \column{0.51\textwidth}
     \begin{itemize}
       \item A unos \cifAlturaProd\,km de altura el primario choca con un núcleo del aire
@@ -150,6 +155,8 @@
 % ----------------------------------------------------------------------------
 \begin{frame}{El muón: un primo pesado del electrón}
   \centering
+  \begin{table}
+  \caption{Propiedades del muón. \fuente{PDG 2024~\cite{pdg2024}}}\label{tab:muon}
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}ll@{}}
     \toprule
@@ -162,7 +169,7 @@
     Decaimiento & $\mu^-\to e^-+\bar\nu_e+\nu_\mu$\\
     \bottomrule
   \end{tabular}
-  \credito{Valores: Particle Data Group~\cite{pdg2024}.}
+  \end{table}
 
   \bigskip
   \begin{block}{En palabras}
@@ -190,10 +197,11 @@
         atraviesa $\sim$1 por cm$^2$ cada minuto~\cite{pdg2020}. ¿Cómo?
     \end{itemize}
     \column{0.43\textwidth}
+    \begin{figure}
     \centering
     \includegraphics[width=\linewidth]{supervivencia.pdf}
-    \credito{Gráfica propia: $e^{-d/(\gamma c\tau)}$ con $\gamma = 1$ y con $\gamma \approx
-      \cifGamma$.}
+    \caption{Fracción de muones que sobrevive tras recorrer una distancia $d$, $e^{-d/(\gamma c\tau)}$, sin dilatación ($\gamma = 1$) y con $\gamma \approx \cifGamma$. \fuente{elaboración propia}}\label{fig:supervivencia}
+    \end{figure}
   \end{columns}
 \end{frame}
 
@@ -217,21 +225,23 @@
       \cifAlturaProd\,km miden solo unos \cifContraida\,m.
     \end{block}
     \column{0.38\textwidth}
+    \begin{figure}
     \centering
     \begin{tikzpicture}[font=\scriptsize]
-      \begin{scope}[y=0.3cm]
+      \begin{scope}[y=0.26cm]
         \foreach \h in {0,5,10,15} \draw (0,\h) -- (-0.1,\h) node[left] {\h\,km};
       \end{scope}
       \columnaatm{0cm}{14.34}{clasico}{Sin\\dilatación}
       \columnaatm{2.1cm}{0}{relativista}{Con\\dilatación}
-      \begin{scope}[y=0.3cm]
+      \begin{scope}[y=0.26cm]
         \draw[relativista, line width=3pt, dashed] (2.7,0) -- (2.7,-2.6);
         \draw[relativista, -{Stealth[length=6pt]}, thick] (2.7,-2.5) -- (2.7,-3.4);
         \node[relativista, right, align=left] at (3.35,-2.0) {y aún\\le queda\\camino};
         \node[clasico, below] at (0.6,14.2) {$\approx$\cifCtau\,m};
       \end{scope}
     \end{tikzpicture}
-    \credito{Esquema propio, a escala vertical.}
+    \caption{Recorrido medio de un muón nacido a \cifAlturaProd\,km de altura, sin y con dilatación del tiempo. \fuente{elaboración propia; a escala vertical}}\label{fig:alcance}
+    \end{figure}
   \end{columns}
 \end{frame}
 
@@ -248,9 +258,11 @@
         minuto}.
     \end{itemize}
     \column{0.48\textwidth}
+    \begin{figure}
     \centering
     \includegraphics[width=\linewidth]{angular.pdf}
-    \credito{Gráfica propia de la ley $\cos^2\theta$~\cite{pdg2020}; no son datos medidos.}
+    \caption{Intensidad relativa de muones según el ángulo cenital, con la ley $\cos^2\theta$~\cite{pdg2020}; no son datos medidos. \fuente{elaboración propia}}\label{fig:angular}
+    \end{figure}
   \end{columns}
 \end{frame}
 
@@ -268,8 +280,9 @@
       Nuestro experimento repite la misma idea entre Tacachico y Santa Tecla.
     \end{block}
     \column{0.43\textwidth}
+    \begin{figure}
     \centering
-    \begin{tikzpicture}[font=\scriptsize, y=0.0062cm]
+    \begin{tikzpicture}[font=\scriptsize, y=0.0056cm]
       \draw[-{Stealth}] (0,0) -- (0,640) node[above] {muones por hora};
       \foreach \v in {0,200,400,600} \draw (0,\v) -- (-0.08,\v) node[left] {\v};
       \fill[black!45] (0.3,0) rectangle (1.2,563);
@@ -283,6 +296,7 @@
       \node[below, align=center, text=clasico] at (2.05,0) {mar:\\esperado\\sin dilatación};
       \node[below, align=center, text=relativista] at (3.35,0) {mar:\\medido};
     \end{tikzpicture}
-    \credito{Datos: Frisch y Smith (1963), leídos en una fuente secundaria.}
+    \caption{Muones por hora en el experimento de Frisch y Smith: en la cima, y al nivel del mar los esperados sin dilatación y los medidos. \fuente{elaboración propia con datos de~\cite{frisch1963}, tomados de una fuente secundaria~\cite{wikiDilatacion}}}\label{fig:frisch}
+    \end{figure}
   \end{columns}
 \end{frame}
