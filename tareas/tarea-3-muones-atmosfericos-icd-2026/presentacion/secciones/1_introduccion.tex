@@ -72,7 +72,7 @@
         cósmicos.}{Estable. Masa: \cifProtonElectrones\,\(m_e\).} \\
       \particula{pion}{Piones \(\pi^+\), \(\pi^-\), \(\pi^0\)}{Nacen en los choques con
         los núcleos del aire.}{\(\pi^\pm\): \cifVidaPion\,ns, \cifPionElectrones\,\(m_e\).\\
-        \(\pi^0\): \(\cifVidaPionCeroMant\times10^{\cifVidaPionCeroExp}\)\,s,
+        \(\pi^0\): \((\cifVidaPionCeroMant\pm\cifVidaPionCeroInc)\times10^{\cifVidaPionCeroExp}\)\,s,
         \cifPionCeroElectrones\,\(m_e\).} \\
     };
     \matrix (e) [anchor=north west] at ([xshift=0.6cm]q.north east) {
@@ -80,7 +80,7 @@
       \particula{muon}{Muón \(\mu^-\)}{Un electrón pesado e inestable.}{Vive
         \cifTau\,\(\mu\)s. Masa: \cifMasaElectrones\,\(m_e\).} \\
       \particula{black!70}{Neutrino \(\nu\)}{Sin carga; casi no choca con nada.}{Masa
-        menor que \cifCotaNeutrino\,eV.} \&
+        menor que \cifCotaNeutrino\,eV, al 90\,\%.} \&
       \particula{black!70}{Fotón \(\gamma\)}{La partícula de la luz.}{Sin masa ni carga.} \\
     };
     \node[above=1pt of q.north, font=\footnotesize\bfseries, text=principal,
@@ -90,7 +90,7 @@
           text height=1.6ex, text depth=0.4ex]
       {Elementales};
   \end{tikzpicture}
-  \caption{Las partículas que aparecen en la charla, con su masa (en unidades de la del electrón, $m_e$, salvo el neutrino) y, si no es estable, su vida media. \fuente{valores del PDG 2024~\cite{pdg2024}}}\label{fig:particulas}
+  \caption{Las partículas que aparecen en la charla, con su masa (en unidades de la del electrón, $m_e$, salvo el neutrino) y, si no es estable, su vida media; errores menores que la última cifra, salvo el indicado. \fuente{valores del PDG 2024~\cite{pdg2024}}}\label{fig:particulas}
   \end{figure}
 
   {\small Casi todas tienen una antipartícula, con la misma masa y la carga opuesta:
@@ -157,7 +157,7 @@
 \begin{frame}{El muón: un primo pesado del electrón}
   \centering
   \begin{table}
-  \caption{Propiedades del muón. \fuente{PDG 2024~\cite{pdg2024}}}\label{tab:muon}
+  \caption{Propiedades del muón; los errores del PDG son menores que la última cifra mostrada. \fuente{PDG 2024~\cite{pdg2024}}}\label{tab:muon}
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}ll@{}}
     \toprule
@@ -201,7 +201,7 @@
     \begin{figure}
     \centering
     \includegraphics[width=\linewidth]{supervivencia.pdf}
-    \caption{Fracción de muones que sobrevive tras recorrer una distancia $d$, $e^{-d/(\gamma c\tau)}$, sin dilatación ($\gamma = 1$) y con $\gamma \approx \cifGamma$. \fuente{elaboración propia}}\label{fig:supervivencia}
+    \caption{Fracción de muones que sobrevive tras recorrer una distancia $d$, $e^{-d/(\gamma c\tau)}$, sin dilatación ($\gamma = 1$) y con $\gamma \approx \cifGamma$, con valores típicos (PDG 2020): una estimación de orden de magnitud. \fuente{elaboración propia}}\label{fig:supervivencia}
     \end{figure}
   \end{columns}
 \end{frame}
@@ -216,7 +216,7 @@
       L = \gamma\, c\tau, \qquad \gamma = \frac{E}{mc^2}\ \ \text{(factor de Lorentz)}
     \]
     \begin{itemize}
-      \item Energía media en el suelo $E \approx \cifEnergiaMedia$\,GeV~\cite{pdg2020}:
+      \item Energía típica en el suelo $E \approx \cifEnergiaMedia$\,GeV~\cite{pdg2020}:
         $\gamma \approx \cifGamma$.
       \item Alcance medio $L \approx \cifGammaCtau$\,km $>$ \cifAlturaProd\,km: sobrevive
         el \cifSobrevRelPct\,\% de los que nacen arriba.
@@ -298,7 +298,7 @@
       \node[below, align=center, text=clasico] at (2.05,0) {mar:\\esperado\\sin dilatación};
       \node[below, align=center, text=relativista] at (3.35,0) {mar:\\medido};
     \end{tikzpicture}
-    \caption{Muones por hora en el experimento de Frisch y Smith: en la cima y, al nivel del mar, los esperados sin dilatación y los medidos. \fuente{elaboración propia con datos de~\cite{frisch1963}, tomados de una fuente secundaria~\cite{wikiDilatacion}}}\label{fig:frisch}
+    \caption{Muones por hora en el experimento de Frisch y Smith: en la cima y, al nivel del mar, los esperados sin dilatación y los medidos; la fuente no da su error. \fuente{elaboración propia con datos de~\cite{frisch1963}, tomados de una fuente secundaria~\cite{wikiDilatacion}}}\label{fig:frisch}
     \end{figure}
   \end{columns}
 \end{frame}

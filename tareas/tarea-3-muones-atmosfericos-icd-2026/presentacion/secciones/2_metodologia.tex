@@ -23,13 +23,13 @@
       \draw[green!40!black, thick] (0,0.4) -- (1.8,0.55) -- (3.0,0.7) -- (4.6,2.6)
         -- (6.4,2.8);
       \fill[acento] (1.8,0.55) circle (2.3pt);
-      \node[above=2pt, align=center] at (1.8,0.55) {\textbf{Tacachico}\\$\approx$\datHHTac\,m};
+      \node[above=2pt, align=center] at (1.8,0.55) {\textbf{Tacachico}\\$\datHHTac \pm \datHHTacInc$\,m};
       \fill[principal] (5.5,2.7) circle (2.3pt);
-      \node[above=2pt, align=center] at (5.5,2.7) {\textbf{Santa Tecla}\\$\approx$\datHHSt\,m};
+      \node[above=2pt, align=center] at (5.5,2.7) {\textbf{Santa Tecla}\\$\datHHSt \pm \datHHStInc$\,m};
       \draw[dotted] (1.8,0.55) -- (6.9,0.55);
       \draw[dotted] (5.5,2.7) -- (6.9,2.7);
       \draw[{Stealth}-{Stealth}, thick] (6.8,0.55) -- (6.8,2.7);
-      \node[right, align=left] at (6.85,1.62) {$\Delta h\approx$\\\datDh\,m};
+      \node[right, align=left] at (6.85,1.62) {$\Delta h =$\\$\datDh \pm \datDhInc$\,m};
       \foreach \x in {0.6,2.4,3.9} \draw[muon, -{Stealth}] (\x+0.18,4.0) -- (\x,3.1);
       \node[muon, left] at (0.55,3.6) {muones};
     \end{tikzpicture}
@@ -44,8 +44,8 @@
       \toprule
       Sitio & Por la presión [m] & Publicada [m]\\
       \midrule
-      Tacachico & \datHHTac & \datHPubTac\\
-      Santa Tecla & \datHHSt & \datHPubSt\\
+      Tacachico & $\datHHTac \pm \datHHTacInc$ & \datHPubTac\\
+      Santa Tecla & $\datHHSt \pm \datHHStInc$ & \datHPubSt\\
       $\Delta h$ & $\datDh \pm \datDhInc$ & \datDhPub\\
       \bottomrule
     \end{tabular}
@@ -63,23 +63,23 @@
     R = \frac{\text{tasa en Tacachico}}{\text{tasa en Santa Tecla}} = e^{-\Delta h/(\gamma c\tau)}
   \]
   \begin{table}
-  \caption{Predicciones del cociente si solo hubiera decaimiento y se contaran solo muones; el frenado en el aire baja algo más el valor relativista. \fuente{elaboración propia}}\label{tab:predicciones}
+  \caption{Predicciones del cociente si solo hubiera decaimiento y se contaran solo muones; el frenado en el aire baja algo más el valor relativista. El error es el que arrastra $\Delta h$; $\gamma\approx\cifGamma$ es el de un muón típico, sin error. \fuente{elaboración propia}}\label{tab:predicciones}
   \centering
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}lcc@{}}
     \toprule
-    Escenario & Expresión & Cociente con $\Delta h = \datDh$\,m\\
+    Escenario & Expresión & Cociente con $\Delta h = \datDh \pm \datDhInc$\,m\\
     \midrule
     \textcolor{clasico}{\textbf{Clásico}} (sin dilatación, $v\approx c$) & $e^{-\Delta h/(c\tau)}$
-      & \textcolor{clasico}{\datRClas}\\
+      & \textcolor{clasico}{$\datRClas \pm \datRClasInc$}\\
     \textcolor{relativista}{\textbf{Relativista}} ($\gamma\approx\cifGamma$) &
-      $e^{-\Delta h/(\gamma c\tau)}$ & \textcolor{relativista}{\datRRel}\\
+      $e^{-\Delta h/(\gamma c\tau)}$ & \textcolor{relativista}{$\datRRel \pm \datRRelInc$}\\
     \bottomrule
   \end{tabular}
   \end{table}
   \begin{block}{En una frase}
-    En \datDh\,m de bajada, la física clásica pierde el \datPerdidaClasPct\,\% de los
-    muones; la relatividad, el \datPerdidaRelPct\,\%.
+    En $\datDh \pm \datDhInc$\,m de bajada, la física clásica pierde el $\datPerdidaClasPct \pm \datPerdidaClasInc$\,\% de los
+    muones; la relatividad, el $\datPerdidaRelPct \pm \datPerdidaRelInc$\,\%.
   \end{block}
 \end{frame}
 

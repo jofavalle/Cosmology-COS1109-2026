@@ -1,5 +1,5 @@
 % ============================================================================
-% Láminas de respaldo, R1 a R9: no se exponen; están para las preguntas. Cada una
+% Láminas de respaldo, R1 a R10: no se exponen; están para las preguntas. Cada una
 % lleva un botón para volver a su lámina principal, que a su vez salta aquí.
 % ============================================================================
 
@@ -27,23 +27,23 @@
     \begin{table}
     \caption{Presión media y columna de aire por encima de cada sitio, $X = P/g$. \fuente{datos de la campaña}}\label{tab:presion}
     \renewcommand{\arraystretch}{1.3}
-    \setlength{\tabcolsep}{4pt}
+    \setlength{\tabcolsep}{2pt}
     \begin{tabular}{@{}lcc@{}}
       \toprule
       & Tacachico & Santa Tecla\\
       \midrule
-      $P$ [hPa] & \datPTac & \datPSt\\
-      $X$ [g/cm$^2$] & \datXTac & \datXSt\\
+      $P$ [hPa] & $\datPTac \pm \datPInc$ & $\datPSt \pm \datPInc$\\
+      $X$ [g/cm$^2$] & $\datXTac \pm \datXInc$ & $\datXSt \pm \datXInc$\\
       \bottomrule
     \end{tabular}
     \end{table}
 
     \medskip
     \begin{block}{Santa Tecla tiene encima}
-      \datDX\,g/cm$^2$ menos de aire: \datDP\,hPa menos de presión.
+      $\datDX \pm \datDXInc$\,g/cm$^2$ menos de aire: $\datDP \pm \datDPInc$\,hPa menos de presión.
     \end{block}
     {\scriptsize Desde el nivel del mar (1013.25\,hPa~\cite{usstd1976}), la misma ecuación
-    da \datHHTac{} y \datHHSt\,m: a \datHDifMax\,m o menos de las altitudes publicadas.\par}
+    da $\datHHTac \pm \datHHTacInc$ y $\datHHSt \pm \datHHStInc$\,m, donde el error absoluto del sensor ya no se cancela: a \datHDifMax\,m o menos de las publicadas.\par}
   \end{columns}
 \end{frame}
 
@@ -60,12 +60,12 @@
       tasas, \datHorasUnoPctTac\,h en Tacachico y \datHorasUnoPctSt\,h en Santa Tecla.
     \item Tenemos \datTacN{} y \datStN: $\sigma_R/R = \datRSigmaPct$\,\%. La estadística
       no será el problema.
-    \item El detector cuenta unas \datTacPorMin{} y \datStPorMin{}
+    \item El detector cuenta $\datTacPorMinPrec \pm \datTacPorMinSigma$ y $\datStPorMinPrec \pm \datStPorMinSigma$
       por minuto de tiempo vivo, unas \datVecesMuones{} veces los \cifTasa{} muones que
       esperábamos.
   \end{itemize}
   \begin{block}{En palabras}
-    Separar \datRClas{} de \datRRel{} es fácil con estas cuentas. Lo difícil será saber
+    Separar $\datRClas \pm \datRClasInc$ de $\datRRel \pm \datRRelInc$ es fácil con estas cuentas. Lo difícil será saber
     qué es lo que estamos contando.
   \end{block}
 \end{frame}
@@ -100,7 +100,7 @@
     Una fila por evento, en un archivo de texto enviado por USB a una computadora.
     \begin{block}{La cabecera no coincide con las filas}
       Dice \texttt{Temp} y luego \texttt{Pressure}, pero las filas traen primero la
-      presión (\datPTac\,hPa de media en Tacachico) y luego la temperatura.
+      presión ($\datPTac \pm \datPInc$\,hPa de media en Tacachico) y luego la temperatura.
     \end{block}
   \end{columns}
 
@@ -171,18 +171,18 @@
   \botones{\hyperlink{m-sistematicos}{\beamerreturnbutton{Volver}}}
   \begin{figure}
   \centering
-  \includegraphics[width=0.62\linewidth]{presion_temperatura.pdf}
+  \includegraphics[width=0.56\linewidth]{presion_temperatura.pdf}
   \caption{Presión y temperatura dentro de la caja en cada sitio; la franja marca las horas de Tacachico que se usan. \fuente{elaboración propia con datos de la campaña}}\label{fig:ambiente}
   \end{figure}
 
   \raggedright
   \footnotesize
   \begin{itemize}
-    \item La presión sube y baja dos veces al día, unos pocos hPa; la diferencia entre
-      sitios, \datDP\,hPa, es mucho mayor.
+    \item La presión sube y baja dos veces al día, de \datPTacMin{} a \datPTacMax\,hPa en Tacachico y de \datPStMin{} a \datPStMax\,hPa en Santa Tecla; la diferencia entre
+      sitios, $\datDP \pm \datDPInc$\,hPa, es mucho mayor.
     \item Temperatura dentro de la caja: \datTempTacMin{} a \datTempTacMax\,°C en esas
-      horas de Tacachico, \datTempStMin{} a \datTempStMax\,°C en Santa Tecla. Unos
-      \datTempDif\,°C más en Tacachico: más ruido del SiPM.
+      horas de Tacachico, \datTempStMin{} a \datTempStMax\,°C en Santa Tecla. En Tacachico,
+      \datTempDifPrec\,°C más de media (\datTempTacMedia{} frente a \datTempStMedia\,°C, con dispersión de \datTempTacSd{} y \datTempStSd\,°C): más ruido del SiPM.
   \end{itemize}
 \end{frame}
 
@@ -192,22 +192,22 @@
   \botones{\hyperlink{m-cociente}{\beamerreturnbutton{Volver}}}
   \begin{figure}
   \centering
-  \includegraphics[width=0.66\linewidth]{amplitudes.pdf}
-  \caption{Izquierda: espectro de amplitudes ADC2 en cada sitio. Derecha: cociente de tasas por encima de cada umbral, con su banda estadística de $\pm1\sigma$. \fuente{elaboración propia con datos de la campaña}}\label{fig:corte}
+  \includegraphics[width=0.5\linewidth]{amplitudes.pdf}
+  \caption{Izquierda: espectro de amplitudes ADC2 en cada sitio. Derecha: cociente de tasas por encima de cada umbral, con su banda estadística de $\pm1\sigma$; el error total de cada cociente está en el texto. \fuente{elaboración propia con datos de la campaña}}\label{fig:corte}
   \end{figure}
 
   \raggedright
   \footnotesize
   \begin{itemize}
-    \item Tacachico, más abajo, tiene más pulsos pequeños (\datPeqTac{} frente a
-      \datPeqSt{} por segundo con ADC2 $<$ \datPeqUmbral): ruido del SiPM, más caliente.
-    \item El cociente depende del corte: \datR{} sin corte, \datRUmbralA{} con ADC2
-      $\geq$ \datUmbralA{} y \datRUmbralB{} con ADC2 $\geq$ \datUmbralB. Los pulsos grandes
+    \item Tacachico, más abajo, tiene más pulsos pequeños ($\datPeqTacPrec \pm \datPeqTacSigma$ frente a
+      $\datPeqStPrec \pm \datPeqStSigma$ por segundo con ADC2 $<$ \datPeqUmbral): ruido del SiPM, más caliente.
+    \item El cociente depende del corte: $\datR \pm \datRSigmaTot$ sin corte, $\datRUmbralA \pm \datRUmbralASigma$ con ADC2
+      $\geq$ \datUmbralA{} y $\datRUmbralB \pm \datRUmbralBSigma$ con ADC2 $\geq$ \datUmbralB. Los pulsos grandes
       incluyen electrones de las cascadas, que crecen con la altitud mucho más que los
       muones, y un detector solo no los separa.
     \item Con un fondo igual en los dos sitios, la clásica da $1-(1-\datRClas)f$, con $f$
-      la fracción de muones: \datR{} si $f$ es del \datFmuClasica\,\%, y de \datRClasFondoMin{} a
-      \datRClasFondoMax{} con los \datFmuStMin{} a \datFmuStMax\,\% de Santa Tecla, a \datNsigmaClasFondo\,$\sigma$ como mucho.
+      la fracción de muones: \datR{} si $f$ es del $\datFmuClasica \pm \datFmuClasicaInc$\,\%, y de \datRClasFondoMin{} a
+      \datRClasFondoMax{} con los \datFmuStMin{} a \datFmuStMax\,\% de Santa Tecla (de una referencia a otra), a \datNsigmaClasFondo\,$\sigma$ como mucho.
   \end{itemize}
 \end{frame}
 
@@ -218,22 +218,22 @@
   \footnotesize
   \begin{table}
   \caption{Fuentes de error sistemático, su tamaño y su efecto. \fuente{elaboración propia}}\label{tab:sistematicoscompleta}
-  \renewcommand{\arraystretch}{1.18}
+  \renewcommand{\arraystretch}{1.0}
   \begin{tabular}{@{}P{3.1cm}P{6.1cm}P{4.6cm}@{}}
     \toprule
     Origen & Tamaño & Efecto\\
     \midrule
-    \textbf{Qué se cuenta} & $R$ va de \datR{} a \datRUmbralB{} según el corte & el dominante;
+    \textbf{Qué se cuenta} & $R$ va de $\datR \pm \datRSigmaTot$ a $\datRUmbralB \pm \datRUmbralBSigma$ según el corte & el dominante;
       sin coincidencia no se puede corregir\\
     Diferencia de altitud & $\pm\datDhT$\,m por la temperatura del aire,
       $\pm\datDhP$\,m por el tiempo atmosférico entre días & incluido en $\gamma_\text{mín}$\\
     Horas de Tacachico & en sus horas 26 a 40 la tasa sigue a la temperatura de la caja
-      (correlación \datCorrTemp): $R = \datRPrimeras$ a \datTempPrimeras\,°C y
-      \datRUltimas{} a \datTempUltimas\,°C & $\pm\datRSis$ en $R$; incluido en
+      (correlación \datCorrTemp; al 95\,\%, de \datCorrTempMin{} a \datCorrTempMax): $R = \datRPrimeras \pm \datRPrimerasSigma$ a \datTempPrimeras\,°C y
+      $\datRUltimas \pm \datRUltimasSigma$ a \datTempUltimas\,°C & $\pm\datRSis$ en $R$; incluido en
       $\gamma_\text{mín}$\\
-    Estabilidad & entre horas, Tacachico varía un \datExcesoPct\,\% más que Poisson;
-      Santa Tecla, un \datExcesoStPct\,\% & es el error de la fila anterior\\
-    Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente & más ruido abajo:
+    Estabilidad & entre horas, Tacachico varía un $\datExcesoPct \pm \datExcesoPctInc$\,\% más que Poisson;
+      Santa Tecla, un $\datExcesoStPct \pm \datExcesoStPctInc$\,\% & es el error de la fila anterior\\
+    Temperatura entre sitios & Tacachico, \datTempDifPrec\,°C más caliente de media & más ruido abajo:
       sube $R$\\
     Tiempo muerto & \datTacMuertoPct{} y \datStMuertoPct\,\%, corregido & dos lectores
       coinciden a $10^{-5}$\\
@@ -268,4 +268,49 @@
   \end{itemize}
 \end{frame}
 
-
+% ----------------------------------------------------------------------------
+% R10. El detalle de la lamina de Poisson: media, varianza, indice de dispersion y la
+% prueba chi2, y por que no se pretende demostrar que los conteos sean de Poisson.
+% Todas las cifras salen de cifras_datos.tex.
+% ----------------------------------------------------------------------------
+\begin{frame}[label=r-poisson]{R10. Cuentas por minuto: el cálculo y lo que prueba}
+  \botones{\hyperlink{m-poisson}{\beamerreturnbutton{Volver}}}
+  \begin{columns}[t]
+    \column{0.52\textwidth}
+    \small
+    Con $k_i$ las cuentas de cada uno de los $n$ minutos completos de los datos usados:
+    \[
+      \bar k = \frac{1}{n}\sum_{i} k_i, \quad
+      s^2 = \frac{1}{n-1}\sum_{i}\left(k_i-\bar k\right)^2, \quad
+      D = \frac{s^2}{\bar k}
+    \]
+    Si los conteos son de Poisson, $D = 1$, con $\sigma_D \approx \sqrt{2/(n-1)}$.
+    \begin{table}
+    \caption{Media, varianza e índice de dispersión de las cuentas por minuto; la $\chi^2$ del histograma frente a una Poisson con la misma media da \datTacChiDos/\datTacChiGl{} y \datStChiDos/\datStChiGl{} (grados de libertad). \fuente{elaboración propia con datos de la campaña}}\label{tab:poisson}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      & $n$ [min] & $\bar k$ & $s^2$ & $D$\\
+      \midrule
+      Tacachico & \datTacMinutos & \datTacMediaMin & \datTacVarMin & $\datTacDisp \pm \datTacDispInc$\\
+      Santa Tecla & \datStMinutos & \datStMediaMin & \datStVarMin & $\datStDisp \pm \datStDispInc$\\
+      \bottomrule
+    \end{tabular}
+    \end{table}
+    \column{0.45\textwidth}
+    \footnotesize
+    \begin{block}{Por qué no es una prueba de Poisson}
+      \begin{itemize}
+        \item Ninguna prueba demuestra una distribución: solo puede no encontrar
+          desacuerdo. $D = 1$ es necesario, no suficiente.
+        \item Lo que importa es que la tasa fuera estable, porque el error $\sqrt N$ lo
+          supone. Donde no lo fue (Tacachico, a \datTacDispZ\,$\sigma$), el exceso entra
+          como error: $\pm\datRSis$ en el cociente.
+        \item La $\chi^2$ del histograma no rechaza ninguno ($p = \datTacChiP$ y
+          \datStChiP), pero ve menos: reparte el efecto entre \datTacChiGrupos{} grupos de
+          barras, y $D$ lo concentra en la varianza.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}

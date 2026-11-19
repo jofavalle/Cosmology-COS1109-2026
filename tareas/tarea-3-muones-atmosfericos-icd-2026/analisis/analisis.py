@@ -66,6 +66,8 @@ R_AIRE = 287.05             # J/(kg K), constante del aire seco
 T_COLUMNA = 298.15          # K, 25 C: aire entre 300 y 900 m en El Salvador (supuesto)
 T_COLUMNA_INC = 5.0         # K, intervalo declarado para ese supuesto
 DP_TIEMPO = 200.0           # Pa, variacion sinoptica supuesta entre los dias de cada toma
+P_ABS_INC = 100.0           # Pa, exactitud absoluta tipica del BMP280: no se cancela en la
+                            # presion de un sitio ni en su altitud desde el nivel del mar
 P_ESTANDAR = 101_325.0      # Pa, presion al nivel del mar de la atmosfera estandar
 # Altitud publicada de cada cabecera municipal (Wikipedia en espanol, consultada el
 # 2026-11-18): Santa Tecla 920 m; San Pablo Tacachico 306 m en la ficha y 305 m en el texto.
@@ -231,6 +233,35 @@ def dispersion(cuentas: np.ndarray) -> tuple[float, float]:
     return float(d), float((d - 1.0) / np.sqrt(2.0 / (len(cuentas) - 1)))
 
 
+def chi2_poisson(cuentas: np.ndarray) -> tuple[float, int, float, int]:
+    """Bondad de ajuste del histograma de cuentas por minuto a una Poisson con su media.
+
+    Agrupa los valores de k desde abajo hasta esperar al menos 5 minutos por grupo, y la cola
+    alta en el ultimo. Grados de libertad: grupos menos 2 (la normalizacion y la media, que
+    sale de los datos). Devuelve chi2, grados de libertad, valor p y numero de grupos. Un p
+    alto no demuestra que sea Poisson: solo que esta prueba no encuentra desacuerdo.
+    """
+    from scipy import stats
+    n, media = len(cuentas), float(cuentas.mean())
+    k = np.arange(0, int(cuentas.max()) + 60)
+    esperado = n * stats.poisson.pmf(k, media)
+    observado = np.bincount(cuentas, minlength=len(k))[:len(k)]
+    grupos, o_acum, e_acum = [], 0, 0.0
+    for o, e in zip(observado, esperado):
+        o_acum, e_acum = o_acum + int(o), e_acum + float(e)
+        if e_acum >= 5.0:
+            grupos.append([o_acum, e_acum])
+            o_acum, e_acum = 0, 0.0
+    grupos[-1][0] += o_acum
+    grupos[-1][1] += e_acum
+    o_g = np.array([g[0] for g in grupos], dtype=float)
+    e_g = np.array([g[1] for g in grupos])
+    e_g *= n / e_g.sum()
+    chi2 = float(((o_g - e_g) ** 2 / e_g).sum())
+    gl = len(grupos) - 2
+    return chi2, gl, float(stats.chi2.sf(chi2, gl)), len(grupos)
+
+
 def hipsometrica(p_bajo: float, p_alto: float, t_k: float) -> float:
     return R_AIRE * t_k / G * np.log(p_bajo / p_alto)
 
@@ -240,12 +271,14 @@ def altitud_estandar(p: float) -> float:
     return 44_330.8 * (1.0 - (p / P_ESTANDAR) ** 0.190263)
 
 
-def horas(adq: Adquisicion, h0: int | None = None, h1: int | None = None
-          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def horas(adq: Adquisicion, h0: int | None = None, h1: int | None = None,
+          umbral: float | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Tasa viva, su error de Poisson y la temperatura media de cada hora completa.
 
     Solo cuenta las horas que los datos cubren enteras: una hora a la que le falta el
-    principio daria una tasa baja que no es del detector sino de la cuenta.
+    principio daria una tasa baja que no es del detector sino de la cuenta. Con `umbral`
+    cuenta solo los eventos con ADC2 por encima, sobre el tiempo vivo de todos: el tiempo
+    muerto lo ponen todos los disparos, pasen o no el corte.
     """
     primera = int(np.ceil(adq.t[0] / 3600.0)) if h0 is None else h0
     ultima = int(adq.t[-1] // 3600) if h1 is None else h1
@@ -253,8 +286,9 @@ def horas(adq: Adquisicion, h0: int | None = None, h1: int | None = None
     for h in range(primera, ultima):
         s = (adq.t >= 3600 * h) & (adq.t < 3600 * (h + 1))
         vivo = 3600.0 - float(adq.muerto[s].sum())
-        tasas.append(s.sum() / vivo)
-        errores.append(np.sqrt(s.sum()) / vivo)
+        n = int(s.sum()) if umbral is None else int((s & (adq.adc2 >= umbral)).sum())
+        tasas.append(n / vivo)
+        errores.append(np.sqrt(n) / vivo)
         temps.append(float(adq.temp[s].mean()))
     return np.array(tasas), np.array(errores), np.array(temps)
 
@@ -338,7 +372,8 @@ def fig_poisson(sitios: list[Sitio]) -> Path:
         pmf = np.exp(k * np.log(mu) - mu - np.array([lgamma(x + 1.0) for x in k]))
         ax.plot(k, pmf * len(c), color=ACCENT, lw=1.8, label="Poisson, misma media")
         d, _ = dispersion(c)
-        ax.set_title(f"{s.nombre}: {len(c)} min, var/media = {d:.2f}", fontsize=9.5)
+        ax.set_title(f"{s.nombre}: {len(c)} min, var/media = {d:.2f} ± "
+                     f"{np.sqrt(2.0 / (len(c) - 1)):.2f}", fontsize=9.5)
         ax.set_xlabel("Cuentas en un minuto")
     ejes[0].set_ylabel("Número de minutos")
     ejes[0].legend(loc="upper right", fontsize=7.5)
@@ -388,8 +423,9 @@ def fig_cociente(c: "Cifras") -> Path:
             label=rf"relativista, $\gamma \approx {gamma:.0f}$ (solo decaimiento)")
     ax.errorbar([c.dh], [c.r], xerr=[c.dh_inc], yerr=[c.extra["r_tot"]], fmt="o", color=ACCENT,
                 ms=5, capsize=2, label="medido: todos los disparos")
-    # Punto hueco: solo error estadistico (Poisson) en el cociente por encima del corte.
-    ax.errorbar([c.dh], [c.r_umbral[1]], xerr=[c.dh_inc], yerr=[c.extra["r_umbral_err"][1]],
+    # Punto hueco: el mismo error que el lleno, estadistico y de las horas de Tacachico,
+    # pero con las cuentas por encima del corte.
+    ax.errorbar([c.dh], [c.r_umbral[1]], xerr=[c.dh_inc], yerr=[c.extra["r_umbral_tot"][1]],
                 fmt="o", mfc="white", color=ACCENT,
                 ms=5, capsize=2, label=f"solo pulsos con ADC2 ≥ {UMBRALES_ADC2[1]}")
     ax.set_xlabel(r"Diferencia de altitud $\Delta h$ [m]")
@@ -488,8 +524,42 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
     mu_axani = FLUJO_AXANI * AREA_CM2 / 60.0
     fmu_max_clasica = (1.0 - r) / (1.0 - r_clas)
     ru, ru_err = cociente_umbral(tac, st, UMBRALES_ADC2)
+    # El cociente con corte lleva el mismo sistematico de las horas que el de todos los
+    # disparos, medido igual pero con las cuentas que pasan el corte. Con umbral 0 tiene que
+    # reproducir r_sis (comprobaciones).
+    def sis_horas(umbral: float, cociente: float) -> float:
+        hu, eu, _ = horas(adq1, h0, h1, umbral=umbral)
+        return cociente * exceso(hu, eu) / tac.tasa_umbral(umbral)[0]
+
+    ru_sis = [sis_horas(u, q) for u, q in zip(UMBRALES_ADC2, ru)]
+    r_sis_umbral0 = sis_horas(0.0, r)
+    ru_tot = tuple(float(v) for v in np.hypot(ru_err, ru_sis))
     peq = PULSO_PEQUENO
     tasa_peq = [float((s.datos.adc2 < peq).sum() / s.vivo) for s in (tac, st)]
+    sigma_peq = [float(np.sqrt((s.datos.adc2 < peq).sum()) / s.vivo) for s in (tac, st)]
+
+    # Error del exceso entre horas: el de la varianza muestral, var * sqrt(2 / (n - 1)),
+    # llevado a su raiz.
+    def exceso_inc(tasas: np.ndarray, ex: float) -> float:
+        return float(tasas.var(ddof=1) * np.sqrt(2.0 / (len(tasas) - 1)) / (2.0 * ex))
+
+    # Correlacion de 14 horas: intervalo al 95 % con la transformada de Fisher.
+    zc, nc = np.arctanh(corr_t), len(th)
+    corr_ic = (float(np.tanh(zc - 1.96 / np.sqrt(nc - 3))),
+               float(np.tanh(zc + 1.96 / np.sqrt(nc - 3))))
+    mitades_sigma = []
+    for a, b in ((h0, 36), (36, h1)):
+        m = Sitio("", ventana(adq1, 3600.0 * a, 3600.0 * b), 3600.0 * a, 3600.0 * b)
+        q = m.tasa / st.tasa
+        mitades_sigma.append(float(q * np.hypot(m.sigma / m.tasa, st.sigma / st.tasa)))
+
+    # Altitud de cada sitio desde el nivel del mar. A diferencia de Delta h, aqui no se
+    # cancela nada: la temperatura de la columna, el tiempo atmosferico (la presion real al
+    # nivel del mar no es la estandar) y la exactitud absoluta del sensor.
+    def alt_inc(p: float, h: float) -> float:
+        k = R_AIRE * T_COLUMNA / G
+        return float(np.sqrt((h * T_COLUMNA_INC / T_COLUMNA) ** 2 + (k * DP_TIEMPO / p) ** 2
+                             + (k * P_ABS_INC / p) ** 2))
 
     dX = (p_tac - p_st) / G / 10.0  # g/cm2
     extra = dict(
@@ -497,7 +567,22 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
         h_tac=altitud_estandar(p_tac), h_st=altitud_estandar(p_st),
         hh_tac=hipsometrica(P_ESTANDAR, p_tac, T_COLUMNA),
         hh_st=hipsometrica(P_ESTANDAR, p_st, T_COLUMNA),
+        hh_tac_inc=alt_inc(p_tac, hipsometrica(P_ESTANDAR, p_tac, T_COLUMNA)),
+        hh_st_inc=alt_inc(p_st, hipsometrica(P_ESTANDAR, p_st, T_COLUMNA)),
         r_clas=r_clas, r_rel=r_rel, gamma=gamma, ctau=ctau, r_umbral_err=tuple(ru_err),
+        r_umbral_sis=tuple(ru_sis), r_umbral_tot=ru_tot, r_sis_umbral0=r_sis_umbral0,
+        # Las dos predicciones arrastran el error de Delta h (gamma = 38 es tipico, sin error)
+        r_clas_inc=r_clas * dh_inc / ctau, r_rel_inc=r_rel * dh_inc / (gamma * ctau),
+        bruta_sigma=(float(np.sqrt(tac.n) / tac.duracion), float(np.sqrt(st.n) / st.duracion)),
+        sigma_peq=tuple(sigma_peq), corr_ic=corr_ic, mitades_sigma=mitades_sigma,
+        exceso_tac_inc=exceso_inc(th, exceso_tac), exceso_st_inc=exceso_inc(sh, exceso_st),
+        dp_inc=DP_TIEMPO * np.sqrt(2.0),
+        disp_inc=tuple(float(np.sqrt(2.0 / (len(s.por_minuto()) - 1))) for s in (tac, st)),
+        # Respaldo de la lamina de Poisson: minutos, media, varianza y chi2 de cada sitio
+        por_minuto=tuple((len(s.por_minuto()), float(s.por_minuto().mean()),
+                          float(s.por_minuto().var(ddof=1)), chi2_poisson(s.por_minuto()))
+                         for s in (tac, st)),
+        t_sd=(float(tac.datos.temp.std()), float(st.datos.temp.std())),
         gmin=gmin, gmin_inc=gmin_inc, gmin95=gmin95, lam=dX / np.log(1.0 / r),
         d_tac=d_tac, z_tac=z_tac, d_st=d_st, z_st=z_st,
         n_episodios=len(grupos), frac_episodios=frac_episodios,
@@ -542,6 +627,8 @@ def comprobaciones(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
     ok.append(("Santa Tecla: una sola adquisicion", len(st_arch.adquisiciones) == 1))
     ok.append(("Santa Tecla: cuentas por minuto compatibles con Poisson (|z| < 3)",
                abs(x["z_st"]) < 3.0))
+    ok.append(("sistematico de las horas con umbral 0 = el de todos los disparos",
+               abs(x["r_sis_umbral0"] - x["r_sis"]) < 1e-12))
     back = float(survival(c.dh, x["gmin"]))
     ok.append(("gamma_min invertido reproduce el cociente", abs(back - c.r) < 1e-12))
     ok.append(("cociente clasico = exp(-dh / c tau)",
@@ -657,6 +744,40 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datRUmbralA": _f(c.r_umbral[0], 2), "datRUmbralB": _f(c.r_umbral[1], 2),
         "datPeqTac": _f(x["tasa_peq_tac"], 2), "datPeqSt": _f(x["tasa_peq_st"], 2),
         "datPeqUmbral": _f(PULSO_PEQUENO, 0),
+        # Errores de las cantidades que antes salian sin el suyo (2026-11-19). Ninguna macro de
+        # arriba cambia: estas se anaden al lado.
+        "datTacBrutaSigma": _f(x["bruta_sigma"][0], 3), "datStBrutaSigma": _f(x["bruta_sigma"][1], 3),
+        "datHHTacInc": _f(x["hh_tac_inc"], 0), "datHHStInc": _f(x["hh_st_inc"], 0),
+        "datPInc": _f(P_ABS_INC / 100, 1), "datXInc": _f(P_ABS_INC / G / 10, 0),
+        "datDPInc": _f(x["dp_inc"] / 100, 1), "datDXInc": _f(x["dp_inc"] / G / 10, 1),
+        "datSubidaInc": _f(100 * x["r_tot"] / c.r ** 2, 0),
+        "datRClasInc": _f(x["r_clas_inc"], 2), "datRRelInc": _f(x["r_rel_inc"], 3),
+        "datPerdidaClasInc": _f(100 * x["r_clas_inc"], 0),
+        "datPerdidaRelInc": _f(100 * x["r_rel_inc"], 1),
+        "datRUmbralASigma": _f(x["r_umbral_tot"][0], 2),
+        "datRUmbralBSigma": _f(x["r_umbral_tot"][1], 2),
+        "datTacDispInc": _f(x["disp_inc"][0], 2), "datStDispInc": _f(x["disp_inc"][1], 2),
+        "datPeqTacPrec": _f(x["tasa_peq_tac"], 3), "datPeqStPrec": _f(x["tasa_peq_st"], 3),
+        "datPeqTacSigma": _f(x["sigma_peq"][0], 3), "datPeqStSigma": _f(x["sigma_peq"][1], 3),
+        "datRPrimerasSigma": _f(x["mitades_sigma"][0], 3),
+        "datRUltimasSigma": _f(x["mitades_sigma"][1], 3),
+        "datCorrTempMin": _f(x["corr_ic"][0], 2), "datCorrTempMax": _f(x["corr_ic"][1], 2),
+        "datExcesoPctInc": _f(100 * x["exceso_tac_inc"] / tac.tasa, 1),
+        "datExcesoStPctInc": _f(100 * x["exceso_st_inc"] / st.tasa, 1),
+        "datTempTacMedia": _f(x["t_tac"][2], 1), "datTempStMedia": _f(x["t_st"][2], 1),
+        "datTempTacSd": _f(x["t_sd"][0], 1), "datTempStSd": _f(x["t_sd"][1], 1),
+        "datTempDifPrec": _f(x["t_tac"][2] - x["t_st"][2], 1),
+        "datRafagaTasaPrec": _f(x["tasa_rafaga"], 1),
+        "datRafagaTasaInc": _f(np.sqrt(x["tasa_rafaga"] * 180.0) / 180.0, 1),
+        "datTacPorMinPrec": _f(60 * tac.tasa, 1), "datStPorMinPrec": _f(60 * st.tasa, 1),
+        "datTacPorMinSigma": _f(60 * tac.sigma, 1), "datStPorMinSigma": _f(60 * st.sigma, 1),
+        "datFmuClasicaInc": _f(100 * x["r_tot"] / (1 - x["r_clas"]), 0),
+        # Respaldo R10: el detalle de la lamina de Poisson
+        **{f"dat{p}{k}": v for p, (n_min, med, var, (chi2, gl, pval, ng)) in
+           zip(("Tac", "St"), x["por_minuto"]) for k, v in (
+               ("Minutos", _thousands(n_min)), ("MediaMin", _f(med, 2)),
+               ("VarMin", _f(var, 2)), ("ChiDos", _f(chi2, 1)), ("ChiGl", f"{gl}"),
+               ("ChiP", _f(pval, 2)), ("ChiGrupos", f"{ng}"))},
         # Planificacion con la tasa medida
         "datNUnoPct": _thousands(x["n_1pct"]),
         # Tiempo de reloj para juntar esas cuentas: con la tasa bruta, no con la viva.

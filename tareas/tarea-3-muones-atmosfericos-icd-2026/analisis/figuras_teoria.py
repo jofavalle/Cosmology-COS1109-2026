@@ -53,6 +53,8 @@ M_PI_CHARGED = 139.57039         # MeV/c2, pion cargado
 TAU_PI_CHARGED = 2.6033e-8       # s, vida media del pion cargado en reposo
 M_PI0 = 134.9768                 # MeV/c2, pion neutro
 TAU_PI0 = 8.43e-17               # s, vida media del pion neutro
+TAU_PI0_INC = 0.13e-17           # s, su error (PDG 2024, «our average», con factor de escala
+                                 # 1.2); es el unico de la lamina 4 mayor que la ultima cifra
 M_P = 938.27208816               # MeV/c2, proton
 M_NU_LIMIT_EV = 0.8              # eV, cota superior al 90 % (desintegracion del tritio)
 E_MEAN = 4000.0                  # MeV, energia media de los muones en el suelo (PDG 2020)
@@ -206,6 +208,8 @@ def write_numbers_tex(n: Numbers, path: Path) -> None:
         "cifVidaPion": f"{n.pion_tau_ns:.0f}",
         "cifVidaPionCeroMant": mant_pi0,
         "cifVidaPionCeroExp": f"{expo_pi0}",
+        # Error de la mantisa, en la misma potencia de diez
+        "cifVidaPionCeroInc": f"{TAU_PI0_INC / 10.0 ** expo_pi0:.1f}",
         "cifCotaNeutrino": f"{M_NU_LIMIT_EV:.1f}",
     }
     lines = [

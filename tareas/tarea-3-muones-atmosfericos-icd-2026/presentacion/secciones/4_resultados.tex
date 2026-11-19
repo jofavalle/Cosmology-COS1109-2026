@@ -7,7 +7,8 @@
 \section{Resultados}
 
 % ----------------------------------------------------------------------------
-\begin{frame}{¿Conteos al azar? La distribución de Poisson}
+\begin{frame}[label=m-poisson]{¿Conteos al azar? La distribución de Poisson}
+  \botones{\hyperlink{r-poisson}{\beamergotobutton{R10}}}
   \begin{columns}[c]
     \column{0.4\textwidth}
     Si las partículas llegan al azar y de forma independiente, las cuentas por minuto
@@ -18,8 +19,8 @@
     \column{0.58\textwidth}
     \small
     \begin{itemize}
-      \item Santa Tecla: varianza/media $= \datStDisp$, como Poisson.
-      \item Tacachico: $\datTacDisp$, a $\datTacDispZ\,\sigma$ de 1; queda algo de
+      \item Santa Tecla: varianza/media $= \datStDisp \pm \datStDispInc$, como Poisson.
+      \item Tacachico: $\datTacDisp \pm \datTacDispInc$, a $\datTacDispZ\,\sigma$ de 1; queda algo de
         inestabilidad, que entra en los sistemáticos.
     \end{itemize}
   \end{columns}
@@ -42,8 +43,8 @@
     \toprule
     Sitio & $P$ [hPa] & $t$ [h] & $N$ & Tasa bruta [s$^{-1}$] & Tasa viva [s$^{-1}$]\\
     \midrule
-    Tacachico & \datPTac & \datTacTh & \datTacN & \datTacBruta & $\datTacTasa \pm \datTacSigma$\\
-    Santa Tecla & \datPSt & \datStTh & \datStN & \datStBruta & $\datStTasa \pm \datStSigma$\\
+    Tacachico & $\datPTac \pm \datPInc$ & \datTacTh & \datTacN & $\datTacBruta \pm \datTacBrutaSigma$ & $\datTacTasa \pm \datTacSigma$\\
+    Santa Tecla & $\datPSt \pm \datPInc$ & \datStTh & \datStN & $\datStBruta \pm \datStBrutaSigma$ & $\datStTasa \pm \datStSigma$\\
     \bottomrule
   \end{tabular}
   \end{table}
@@ -51,8 +52,8 @@
   \raggedright
   \bigskip
   \begin{itemize}
-    \item Arriba el detector se dispara más: al subir \datDh\,m, su tasa crece un
-      \datSubidaPct\,\%.
+    \item Arriba el detector se dispara más: al subir $\datDh \pm \datDhInc$\,m, su tasa crece un
+      $\datSubidaPct \pm \datSubidaInc$\,\%.
     \item El cociente:
       \[
         R = \frac{\text{tasa en Tacachico}}{\text{tasa en Santa Tecla}} = \datR \pm \datRSigma\
@@ -73,13 +74,13 @@
     \centering
     \includegraphics[width=0.86\linewidth]{amplitudes_histograma.pdf}
   \end{columns}
-  \caption{Izquierda: el cociente medido frente a las dos predicciones; la barra vertical del punto lleno suma el error estadístico y el de las horas de Tacachico, y la del punto hueco, solo estadística; la horizontal es la incertidumbre de $\Delta h$. Derecha: espectro de amplitudes ADC2 en cada sitio. \fuente{elaboración propia con datos de la campaña}}\label{fig:cociente}
+  \caption{Izquierda: el cociente medido frente a las dos predicciones; la barra vertical de los dos puntos suma el error estadístico y el de las horas de Tacachico; la horizontal es la incertidumbre de $\Delta h$. Derecha: espectro de amplitudes ADC2 en cada sitio. \fuente{elaboración propia con datos de la campaña}}\label{fig:cociente}
   \end{figure}
   \small
   \begin{itemize}
     \item Todos los disparos: $R = \datR \pm \datRSigmaTot$, a más de
-      \datNsigmaClas\,$\sigma$ de la predicción \textcolor{clasico}{clásica}, \datRClas.
-    \item Solo los pulsos grandes (ADC2 $\geq$ \datUmbralB): $R = \datRUmbralB$. Tacachico,
+      \datNsigmaClas\,$\sigma$ de la predicción \textcolor{clasico}{clásica}, $\datRClas \pm \datRClasInc$.
+    \item Solo los pulsos grandes (ADC2 $\geq$ \datUmbralB): $R = \datRUmbralB \pm \datRUmbralBSigma$. Tacachico,
       más caliente, tiene más pulsos pequeños, y un detector solo no separa los muones del
       resto.
   \end{itemize}
@@ -100,8 +101,8 @@
     \item Y supone que cada disparo es un muón, lo que la lámina anterior pone en duda.
   \end{itemize}
   \begin{block}{En palabras}
-    Si todo lo que cuenta el detector fueran muones, vivirían al menos \datGammaMin{}
-    veces más de lo que permite la física clásica (\datGammaMinNoventaycinco{} con un 95\,\% de confianza).
+    Si todo lo que cuenta el detector fueran muones, vivirían unas $\datGammaMin \pm \datGammaMinInc$
+    veces más de lo que permite la física clásica (al menos \datGammaMinNoventaycinco{} con un 95\,\% de confianza).
   \end{block}
 \end{frame}
 
@@ -109,18 +110,18 @@
 \begin{frame}[label=m-sistematicos]{¿Qué podría engañarnos? Errores sistemáticos}
   \botones{\hyperlink{r-sistematicos}{\beamergotobutton{R8}}\ \hyperlink{r-ambiente}{\beamergotobutton{R6}}}
   \centering
-  \renewcommand{\arraystretch}{1.35}
+  \renewcommand{\arraystretch}{1.12}
   \begin{table}
   \caption{Fuentes de error sistemático y su efecto en el resultado. \fuente{elaboración propia}}\label{tab:sistematicos}
-  \begin{tabular}{@{}lP{8.4cm}@{}}
+  \begin{tabular}{@{}lP{9.4cm}@{}}
     \toprule
     Origen & Efecto\\
     \midrule
-    \textbf{Qué se cuenta} & el dominante: $R$ va de \datR{} a \datRUmbralB{} según el corte\\
+    \textbf{Qué se cuenta} & el dominante: $R$ va de $\datR \pm \datRSigmaTot$ a $\datRUmbralB \pm \datRUmbralBSigma$ según el corte\\
     Horas de Tacachico & $\pm\datRSis$ en $R$: la tasa sigue a la temperatura de la caja\\
     Diferencia de altitud & $\pm\datDhInc$\,m en $\Delta h$\\
-    Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente: más ruido abajo\\
-    Presión atmosférica & varía unos pocos hPa al día, frente a \datDP\,hPa entre sitios: entra en los $\pm\datDhInc$\,m\\
+    Temperatura entre sitios & Tacachico, \datTempDifPrec\,°C más caliente de media: más ruido abajo\\
+    Presión atmosférica & varía de \datPTacMin{} a \datPTacMax\,hPa en Tacachico, frente a $\datDP \pm \datDPInc$\,hPa entre sitios: entra en los $\pm\datDhInc$\,m\\
     Montaje & techo, orientación y ubicación sin registrar: no se puede acotar\\
     \bottomrule
   \end{tabular}
