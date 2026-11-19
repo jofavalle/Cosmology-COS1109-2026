@@ -19,7 +19,7 @@
     \small
     \begin{itemize}
       \item Santa Tecla: varianza/media $= \datStDisp$, como Poisson.
-      \item Tacachico: $\datTacDisp$, a $\datTacDispZ\,\sigma$ de 1: queda algo de
+      \item Tacachico: $\datTacDisp$, a $\datTacDispZ\,\sigma$ de 1; queda algo de
         inestabilidad, que entra en los sistemáticos.
     \end{itemize}
   \end{columns}
@@ -40,7 +40,7 @@
   \caption{Conteos y tasas de disparo en cada sitio; Tacachico, solo en las horas 26 a 40, sin los episodios del detector. \fuente{elaboración propia con datos de la campaña}}\label{tab:conteos}
   \begin{tabular}{@{}lccccc@{}}
     \toprule
-    Sitio & $P$ [hPa] & $t$ [h] & $N$ & $R$ bruta [s$^{-1}$] & $R$ viva [s$^{-1}$]\\
+    Sitio & $P$ [hPa] & $t$ [h] & $N$ & Tasa bruta [s$^{-1}$] & Tasa viva [s$^{-1}$]\\
     \midrule
     Tacachico & \datPTac & \datTacTh & \datTacN & \datTacBruta & $\datTacTasa \pm \datTacSigma$\\
     Santa Tecla & \datPSt & \datStTh & \datStN & \datStBruta & $\datStTasa \pm \datStSigma$\\
@@ -55,14 +55,14 @@
       \datSubidaPct\,\%.
     \item El cociente:
       \[
-        R = \frac{R_\text{Tacachico}}{R_\text{Santa Tecla}} = \datR \pm \datRSigma\
+        R = \frac{\text{tasa en Tacachico}}{\text{tasa en Santa Tecla}} = \datR \pm \datRSigma\
           (\text{estadístico}) \pm \datRSis\ (\text{horas de Tacachico})
       \]
   \end{itemize}
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}[label=m-cociente]{El cociente medido, y qué estamos contando}
+\begin{frame}[label=m-cociente]{El cociente medido y qué estamos contando}
   \botones{\hyperlink{r-corte}{\beamergotobutton{R7}}}
   \begin{figure}
   \begin{columns}[c]
@@ -73,7 +73,7 @@
     \centering
     \includegraphics[width=0.86\linewidth]{amplitudes_histograma.pdf}
   \end{columns}
-  \caption{Izquierda: el cociente medido frente a las dos predicciones; la barra vertical del punto lleno suma el error estadístico y el de las horas de Tacachico, y la del hueco es solo estadística. Derecha: espectro de amplitudes ADC2 en cada sitio. \fuente{elaboración propia con datos de la campaña}}\label{fig:cociente}
+  \caption{Izquierda: el cociente medido frente a las dos predicciones; la barra vertical del punto lleno suma el error estadístico y el de las horas de Tacachico, y la del punto hueco, solo estadística; la horizontal es la incertidumbre de $\Delta h$. Derecha: espectro de amplitudes ADC2 en cada sitio. \fuente{elaboración propia con datos de la campaña}}\label{fig:cociente}
   \end{figure}
   \small
   \begin{itemize}
@@ -89,7 +89,7 @@
 \begin{frame}[label=m-gamma]{Cota inferior del factor de dilatación $\gamma$}
   \botones{\hyperlink{r-incertidumbres}{\beamergotobutton{R9}}}
   \[
-    \gamma_\text{mín} = \frac{\Delta h}{c\tau\,\ln\!\left(R_\text{Santa Tecla}/R_\text{Tacachico}\right)}
+    \gamma_\text{mín} = \frac{\Delta h}{c\tau\,\ln(1/R)}
       = \datGammaMin \pm \datGammaMinInc
       \qquad (\gamma_\text{mín} > \datGammaMinNoventaycinco\ \text{al 95\,\%})
   \]
@@ -101,7 +101,7 @@
   \end{itemize}
   \begin{block}{En palabras}
     Si todo lo que cuenta el detector fueran muones, vivirían al menos \datGammaMin{}
-    veces más de lo que permite la física clásica.
+    veces más de lo que permite la física clásica (\datGammaMinNoventaycinco{} con un 95\,\% de confianza).
   \end{block}
 \end{frame}
 
@@ -114,12 +114,13 @@
   \caption{Fuentes de error sistemático y su efecto en el resultado. \fuente{elaboración propia}}\label{tab:sistematicos}
   \begin{tabular}{@{}lP{8.4cm}@{}}
     \toprule
-    Fuente & Efecto\\
+    Origen & Efecto\\
     \midrule
     \textbf{Qué se cuenta} & el dominante: $R$ va de \datR{} a \datRUmbralB{} según el corte\\
     Horas de Tacachico & $\pm\datRSis$ en $R$: la tasa sigue a la temperatura de la caja\\
     Diferencia de altitud & $\pm\datDhInc$\,m en $\Delta h$\\
     Temperatura entre sitios & Tacachico, \datTempDif\,°C más caliente: más ruido abajo\\
+    Presión atmosférica & varía unos pocos hPa al día, frente a \datDP\,hPa entre sitios: entra en los $\pm\datDhInc$\,m\\
     Montaje & techo, orientación y ubicación sin registrar: no se puede acotar\\
     \bottomrule
   \end{tabular}

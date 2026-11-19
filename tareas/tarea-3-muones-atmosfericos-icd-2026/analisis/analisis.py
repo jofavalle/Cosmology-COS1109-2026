@@ -373,7 +373,7 @@ def fig_amplitudes(tac: Sitio, st: Sitio) -> Path:
     ejes[1].fill_between(u, r - e, r + e, color=PURPLE, alpha=0.25, lw=0)
     ejes[1].plot(u, r, color=PURPLE, lw=1.8)
     ejes[1].set_xlabel("Umbral en ADC2 [cuentas]")
-    ejes[1].set_ylabel(r"$N_{\mathrm{Tac}}\,/\,N_{\mathrm{ST}}$ por encima")
+    ejes[1].set_ylabel("Cociente de tasas\npor encima del umbral")
     ejes[1].set_ylim(0.3, 1.0)
     fig.tight_layout()
     return _save(fig, "amplitudes.pdf")
@@ -393,7 +393,7 @@ def fig_cociente(c: "Cifras") -> Path:
                 fmt="o", mfc="white", color=ACCENT,
                 ms=5, capsize=2, label=f"solo pulsos con ADC2 ≥ {UMBRALES_ADC2[1]}")
     ax.set_xlabel(r"Diferencia de altitud $\Delta h$ [m]")
-    ax.set_ylabel(r"$N_{\mathrm{Tacachico}}\,/\,N_{\mathrm{Santa\ Tecla}}$")
+    ax.set_ylabel("Cociente de tasas,\nTacachico / Santa Tecla")
     ax.set_xlim(0.0, 800.0)
     ax.set_ylim(0.0, 1.05)
     ax.legend(loc="lower left", fontsize=7)
@@ -504,6 +504,7 @@ def calcular(tac_arch: Archivo, st_arch: Archivo) -> tuple[Sitio, Sitio, Cifras]
         tasa_rafaga=len(rafaga.t) / 180.0, sep_rafaga_med=float(np.median(sep_rafaga)),
         frac_sep_6_10=float(((sep_rafaga >= 6) & (sep_rafaga <= 10)).mean()),
         coinc_adq1=float(adq1.coinc.mean()), coinc_st=float(st.datos.coinc.mean()),
+        coinc_tac=float(tac.datos.coinc.mean()),
         exceso_tac=exceso_tac, exceso_st=exceso_st, r_sis=r_sis, r_tot=r_tot, corr_t=corr_t,
         mitades=mitades, nsig_clas=nsig_clas,
         mu_pdg=mu_pdg, mu_axani=mu_axani, fmu_max=fmu_max_clasica,
@@ -633,6 +634,7 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datRafagaSepPct": _f(100 * x["frac_sep_6_10"], 0),
         "datCoincAdqPct": _f(100 * x["coinc_adq1"], 0),
         "datCoincStPct": _f(100 * x["coinc_st"], 2),
+        "datCoincTacPct": _f(100 * x["coinc_tac"], 2),
         # Sistematicos
         "datExcesoPct": _f(100 * x["exceso_tac"] / tac.tasa, 1),
         "datExcesoStPct": _f(100 * x["exceso_st"] / st.tasa, 1),
@@ -642,6 +644,14 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datMuPdg": _f(x["mu_pdg"], 2), "datMuAxani": _f(x["mu_axani"], 2),
         "datFmuMin": _f(100 * x["mu_axani"] / st.tasa, 0),
         "datFmuMax": _f(100 * x["mu_pdg"] / tac.tasa, 0),
+        # Clasica con un fondo igual en los dos sitios: R = 1 - (1 - R_clas) f, con f la
+        # fraccion de muones entre los disparos de Santa Tecla (de Axani al PDG).
+        "datFmuStMin": _f(100 * x["mu_axani"] / st.tasa, 0),
+        "datFmuStMax": _f(100 * x["mu_pdg"] / st.tasa, 0),
+        "datRClasFondoMin": _f(1 - (1 - x["r_clas"]) * x["mu_pdg"] / st.tasa, 2),
+        "datRClasFondoMax": _f(1 - (1 - x["r_clas"]) * x["mu_axani"] / st.tasa, 2),
+        "datNsigmaClasFondo": _f((1 - (1 - x["r_clas"]) * x["mu_axani"] / st.tasa - c.r)
+                                  / x["r_tot"], 1),
         "datFmuClasica": _f(100 * x["fmu_max"], 0),
         "datUmbralA": f"{UMBRALES_ADC2[0]}", "datUmbralB": f"{UMBRALES_ADC2[1]}",
         "datRUmbralA": _f(c.r_umbral[0], 2), "datRUmbralB": _f(c.r_umbral[1], 2),
@@ -649,8 +659,9 @@ def escribir_cifras(tac_arch: Archivo, st_arch: Archivo, tac: Sitio, st: Sitio,
         "datPeqUmbral": _f(PULSO_PEQUENO, 0),
         # Planificacion con la tasa medida
         "datNUnoPct": _thousands(x["n_1pct"]),
-        "datHorasUnoPctTac": _f(x["n_1pct"] / tac.tasa / 3600, 1),
-        "datHorasUnoPctSt": _f(x["n_1pct"] / st.tasa / 3600, 1),
+        # Tiempo de reloj para juntar esas cuentas: con la tasa bruta, no con la viva.
+        "datHorasUnoPctTac": _f(x["n_1pct"] / tac.tasa_bruta / 3600, 1),
+        "datHorasUnoPctSt": _f(x["n_1pct"] / st.tasa_bruta / 3600, 1),
         # Lineas reales
         "datLineaA": lineas[0], "datLineaB": lineas[1], "datLineaC": lineas[2],
     }

@@ -54,12 +54,12 @@
     \draw[flecha] (bmp.north) -- (0.585,0.285);
   \end{tikzpicture}
 
-  \caption{El detector MuNRa. Izquierda: el centelleador y el SiPM (fotomultiplicador de silicio) bajo la cinta; el LED de 5\,mm se enciende con cada evento, y el de 3\,mm, solo con las coincidencias~\cite{munra}. Derecha: la placa, con una Raspberry Pi Pico en lugar del Arduino Nano de 2018~\cite{axani2018,axani2025}; debajo van el amplificador, el detector de pico y la ranura microSD. \fuente{izquierda, foto del grupo; derecha, foto de R.\,A. Henríquez Ortiz (2026)}}\label{fig:detector}
+  \caption{El detector MuNRa. Izquierda: el centelleador y el SiPM (fotomultiplicador de silicio) bajo la cinta; el LED de 5\,mm se enciende con cada evento, y el de 3\,mm, solo con las coincidencias~\cite{munra}. Derecha: la placa, con una Raspberry Pi Pico en lugar del Arduino Nano de 2018~\cite{axani2018,axani2025}; bajo ella van el amplificador, el detector de pico y la ranura microSD. \fuente{izquierda, foto del grupo; derecha, foto de R.\,A. Henríquez Ortiz (2026)}}\label{fig:detector}
   \end{figure}
 \end{frame}
 
 % ----------------------------------------------------------------------------
-\begin{frame}[label=m-detecta]{¿Cómo detecta una partícula, y qué guarda?}
+\begin{frame}[label=m-detecta]{¿Cómo detecta una partícula y qué guarda?}
   \botones{\hyperlink{r-archivo}{\beamergotobutton{R3}}}
   \begin{figure}
   \centering
@@ -72,7 +72,7 @@
     \node[bloque, right=of p, fill=black!6, text width=1.85cm] (o) {microSD /\\USB / OLED};
     \foreach \i/\j in {m/c, c/s, s/a, a/p, p/o} \draw[-{Stealth}, thick] (\i) -- (\j);
   \end{tikzpicture}
-  \caption{Cadena de detección del CosmicWatch. \fuente{elaboración propia, a partir del esquema que sugiere el enunciado}}\label{fig:cadena}
+  \caption{Cadena de detección del CosmicWatch. \fuente{elaboración propia, adaptada de un esquema de R.\,A. Henríquez Ortiz (2026)}}\label{fig:cadena}
   \end{figure}
 
   \begin{columns}[c]
@@ -134,8 +134,8 @@
     \end{itemize}
     \textbf{En nuestro caso}
     \begin{itemize}
-      \item \datTacTasa{} y \datStTasa{} disparos por segundo, frente a \datMuAxani{} a
-        \datMuPdg{} muones esperados: solo \datFmuMin{} a \datFmuMax{} de cada 100 disparos
+      \item \datTacTasa{} y \datStTasa{} disparos por segundo, frente a los \datMuAxani{} a
+        \datMuPdg{} muones esperados: solo de \datFmuMin{} a \datFmuMax{} de cada 100 disparos
         serían muones.
     \end{itemize}
     \column{0.46\textwidth}

@@ -90,11 +90,12 @@
           text height=1.6ex, text depth=0.4ex]
       {Elementales};
   \end{tikzpicture}
-  \caption{Las partículas que aparecen en la charla, con su masa en unidades de la del electrón, $m_e$, y su vida media. \fuente{valores del PDG 2024~\cite{pdg2024}}}\label{fig:particulas}
+  \caption{Las partículas que aparecen en la charla, con su masa (en unidades de la del electrón, $m_e$, salvo el neutrino) y, si no es estable, su vida media. \fuente{valores del PDG 2024~\cite{pdg2024}}}\label{fig:particulas}
   \end{figure}
 
-  {\small Cada una tiene su antipartícula, con la misma masa y la carga opuesta: el
-  positrón \(e^+\), el \(\mu^+\), el antineutrino \(\bar\nu\).\par}
+  {\small Casi todas tienen una antipartícula, con la misma masa y la carga opuesta:
+  el positrón \(e^+\), el \(\mu^+\), el antineutrino \(\bar\nu\). El \(\pi^+\) y el
+  \(\pi^-\) lo son uno del otro, y el fotón y el \(\pi^0\), de sí mismos.\par}
 \end{frame}
 
 % ----------------------------------------------------------------------------
@@ -136,7 +137,7 @@
     \end{figure}
     \column{0.51\textwidth}
     \begin{itemize}
-      \item A unos \cifAlturaProd\,km de altura el primario choca con un núcleo del aire
+      \item A unos \cifAlturaProd\,km de altura, el primario choca con un núcleo del aire
         y produce piones.
       \item $\pi^0\to\gamma\gamma$: los fotones crean pares $e^+e^-$, una cascada
         electromagnética.
@@ -229,7 +230,8 @@
     \centering
     \begin{tikzpicture}[font=\scriptsize]
       \begin{scope}[y=0.26cm]
-        \foreach \h in {0,5,10,15} \draw (0,\h) -- (-0.1,\h) node[left] {\h\,km};
+        \foreach \h in {0,5,10,15} \draw (0,\h) -- (-0.1,\h) node[left] {\h};
+        \node[rotate=90, anchor=south] at (-0.45,7.5) {altitud [km]};
       \end{scope}
       \columnaatm{0cm}{14.34}{clasico}{Sin\\dilatación}
       \columnaatm{2.1cm}{0}{relativista}{Con\\dilatación}
@@ -271,9 +273,9 @@
   \begin{columns}[c]
     \column{0.55\textwidth}
     \begin{itemize}
-      \item \textbf{Rossi y Hall (1941)}~\cite{rossi1941}: Echo Lake (3240\,m) frente a
+      \item \textbf{Rossi y Hall (1941)}~\cite{rossi1941,wikiDilatacion}: Echo Lake (3240\,m) frente a
         Denver (1616\,m). Confirmaron la dilatación de forma cualitativa.
-      \item \textbf{Frisch y Smith (1963)}~\cite{frisch1963}: Mount Washington (1917\,m)
+      \item \textbf{Frisch y Smith (1963)}~\cite{frisch1963,wikiDilatacion}: Mount Washington (1917\,m)
         frente al nivel del mar. Factor de dilatación medido: $8.8\pm0.8$.
     \end{itemize}
     \begin{block}{}
@@ -296,7 +298,7 @@
       \node[below, align=center, text=clasico] at (2.05,0) {mar:\\esperado\\sin dilatación};
       \node[below, align=center, text=relativista] at (3.35,0) {mar:\\medido};
     \end{tikzpicture}
-    \caption{Muones por hora en el experimento de Frisch y Smith: en la cima, y al nivel del mar los esperados sin dilatación y los medidos. \fuente{elaboración propia con datos de~\cite{frisch1963}, tomados de una fuente secundaria~\cite{wikiDilatacion}}}\label{fig:frisch}
+    \caption{Muones por hora en el experimento de Frisch y Smith: en la cima y, al nivel del mar, los esperados sin dilatación y los medidos. \fuente{elaboración propia con datos de~\cite{frisch1963}, tomados de una fuente secundaria~\cite{wikiDilatacion}}}\label{fig:frisch}
     \end{figure}
   \end{columns}
 \end{frame}

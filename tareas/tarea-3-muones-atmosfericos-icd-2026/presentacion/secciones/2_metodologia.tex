@@ -9,8 +9,9 @@
 \begin{frame}[label=m-diseno]{Diseño de la campaña: dos sitios, un detector}
   \botones{\hyperlink{r-altura}{\beamergotobutton{R1}}}
   \begin{block}{Objetivo}
-    Contar las partículas que llegan a dos altitudes con el mismo detector y ver si la
-    diferencia se explica sin la dilatación del tiempo.
+    Contar las partículas que llegan a dos altitudes con el mismo detector, ver si la
+    diferencia se explica sin la dilatación del tiempo y obtener una cota inferior de
+    $\gamma$.
   \end{block}
   \begin{columns}[c]
     \column{0.54\textwidth}
@@ -38,7 +39,7 @@
     \small
     \begin{table}
     \caption{Altitud de cada sitio: la que sale de la presión del detector y la publicada de su cabecera municipal. \fuente{datos de la campaña y~\cite{wikiTacachico,wikiSantaTecla}}}\label{tab:altitudes}
-    \setlength{\tabcolsep}{4pt}
+    \setlength{\tabcolsep}{2pt}
     \begin{tabular}{@{}lcc@{}}
       \toprule
       Sitio & Por la presión [m] & Publicada [m]\\
@@ -59,10 +60,10 @@
 % ----------------------------------------------------------------------------
 \begin{frame}{Dos predicciones para un mismo cociente}
   \[
-    \frac{N_\text{Tacachico}}{N_\text{Santa Tecla}} = e^{-\Delta h/(\gamma c\tau)}
+    R = \frac{\text{tasa en Tacachico}}{\text{tasa en Santa Tecla}} = e^{-\Delta h/(\gamma c\tau)}
   \]
   \begin{table}
-  \caption{Predicciones del cociente con solo el decaimiento y contando solo muones; el frenado en el aire baja algo más el valor relativista. \fuente{elaboración propia}}\label{tab:predicciones}
+  \caption{Predicciones del cociente si solo hubiera decaimiento y se contaran solo muones; el frenado en el aire baja algo más el valor relativista. \fuente{elaboración propia}}\label{tab:predicciones}
   \centering
   \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}lcc@{}}
@@ -86,7 +87,7 @@
 \begin{frame}[label=m-protocolo]{Protocolo de medición}
   \botones{\hyperlink{r-cuentas}{\beamergotobutton{R2}}}
   \small
-  \renewcommand{\arraystretch}{1.25}
+  \renewcommand{\arraystretch}{1.08}
   \begin{table}
   \caption{Protocolo de medición en cada sitio. \fuente{elaboración propia}}\label{tab:protocolo}
   \setlength{\tabcolsep}{4pt}
@@ -99,7 +100,8 @@
     Registro & Continuo, por USB a una computadora & \datTacHoras\,h, con tres
       arranques & \datStHoras\,h, sin el inicio: empieza a los \datStInicioMin\,min\\
     Ambiente & Presión y temperatura de cada evento (BMP280) & & \\
-    Cuentas & Bastan unas \datNUnoPct{} por sitio para un 1\,\% en el cociente & \datTacN & \datStN\\
+    Cuentas & Bastan unas \datNUnoPct{} por sitio para un 1\,\% en el cociente & \datHorasUnoPctTac\,h de medición & \datHorasUnoPctSt\,h de medición\\
+    Usadas & & \datTacN, de las horas 26 a 40 & \datStN\\
     No registrado & Fechas, orientación, techo y ubicación exacta & & \\
     \bottomrule
   \end{tabular}
