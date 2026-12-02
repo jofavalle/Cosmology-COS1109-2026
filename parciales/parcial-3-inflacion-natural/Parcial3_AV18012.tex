@@ -8,6 +8,8 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period,margin=0.5cm]{caption}
+\captionsetup[figure]{name=Gráfica}
 \usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 
@@ -24,7 +26,7 @@
 % Detras de otro titulo no se usa: su punto de corte separaria los dos titulos. \paso es
 % un titulo en linea y se apoya solo en \clubpenalty.
 \makeatletter
-\newcommand{\seccion}[1]{\Needspace{0.32\textheight}\section{#1}}
+\newcommand{\seccion}[1]{\Needspace{0.36\textheight}\section{#1}}
 \newcommand{\pregunta}[1]{\if@nobreak\else\Needspace{0.31\textheight}\fi\subsection*{#1}}
 \makeatother
 \newcommand{\paso}[1]{\paragraph{#1}}
@@ -159,6 +161,12 @@ la periodicidad, $V'(n\pi f) = 0$, la masa y el desarrollo (\ref{eq:cuadratico})
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{figuras/g1_potencial.pdf}
+  \caption{Potencial natural, $V(\phi)/m^4 = 1 + \cos(\phi/f)$, en función de
+    $\phi/f$; con esta variable la curva no depende de $f$. Tiene máximos en $\phi = 2k\pi f$,
+    con $V = 2m^4$, y mínimos en $\phi = (2k+1)\pi f$, con $V = 0$. La franja gris es la región
+    inflacionaria, $0 < \phi < \pi f$, y la flecha, el sentido en que rueda el campo: de la
+    cima hacia el mínimo.}
+  \label{fig:g1}
 \end{figure}
 
 \paso{Resultado.} La región sombreada, $0 < \phi < \pi f$, va de la cima al mínimo. Ahí
@@ -167,7 +175,7 @@ $\phi = \pi f$, en el sentido de la flecha. Por la simetría $V(-\phi) = V(\phi)
 que empiece en $-\pi f < \phi < 0$ hace lo mismo en espejo, hacia $-\pi f$.
 
 \paso{Verificación.} El signo de $V'$ en $(0, \pi f)$ es el de $-\sin(\phi/f) < 0$, y la
-dinámica exacta de VI.2 (Gráfica~8) muestra $\phi$ creciente hasta el final de la
+dinámica exacta de VI.2 (Gráfica~\ref{fig:g8}) muestra $\phi$ creciente hasta el final de la
 inflación.
 
 \pregunta{I.3. Por qué el potencial se llama natural}
@@ -224,6 +232,12 @@ simbólico reduce las dos diferencias a cero.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{figuras/g2_slowroll.pdf}
+  \caption{Parámetros de slow-roll de (\ref{eq:epseta}) en función de
+    $\phi/f$, en escala logarítmica: $\esr$ en línea continua y $|\nsr|$ en discontinua, para
+    $f = 5\Mp$ (azul) y $f = 10\Mp$ (naranja). $|\nsr|$ cae a cero en $\phi = \pi f/2$, donde
+    $\nsr$ cambia de signo. La horizontal gris es $\esr = 1$, y las verticales punteadas, el
+    final de la inflación, $\phi_e$, de cada $f$.}
+  \label{fig:g2}
 \end{figure}
 
 \paso{Resultado.} $\esr$ crece monótonamente desde cero en la cima, porque $\tan x$ va de
@@ -306,11 +320,6 @@ comprobador simbólico da $\esr(\phi_e) - 1 = 0$.
 
 \pregunta{III.2. $\phi_e/f$ en función de $f/\Mp$}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.78\textwidth]{figuras/g3_phi_fin.pdf}
-\end{figure}
-
 \paso{Derivación.} Con $y = \sqrt{2}F$:
 \begin{itemize}
   \item $f \ll \Mp$: $\arctan y \simeq y$, y
@@ -322,7 +331,18 @@ comprobador simbólico da $\esr(\phi_e) - 1 = 0$.
         que da el potencial cuadrático de (\ref{eq:cuadratico}) con $\esr = 1$.
 \end{itemize}
 
-\paso{Resultado y verificación.} En la gráfica, la curva exacta pasa de una asíntota a la
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g3_phi_fin.pdf}
+  \caption{Campo al final de la inflación,
+    $\phi_e/f = 2\arctan(\sqrt{2}\,f/\Mp)$ de (\ref{eq:phie}), en función de $f/\Mp$ en escala
+    logarítmica (línea continua), con sus dos límites: $2\sqrt{2}\,f/\Mp$ para $f \ll \Mp$
+    (discontinua) y $\pi - \sqrt{2}\,\Mp/f$ para $f \gg \Mp$ (de trazo y punto). La horizontal
+    punteada es el mínimo del potencial, $\phi_e/f = \pi$.}
+  \label{fig:g3}
+\end{figure}
+
+\paso{Resultado y verificación.} En la Gráfica~\ref{fig:g3}, la curva exacta pasa de una asíntota a la
 otra en torno a $f \sim \Mp$. En los extremos del intervalo: con $f = 0.1\Mp$ el valor
 exacto es $\phieFdecimo$ y la aproximación da $\phieFdecimoap$; con $f = 30\Mp$, los dos
 dan $\phieFtreinta$ con cuatro decimales. Los dos límites también se obtienen con un
@@ -396,6 +416,12 @@ $\phi_*$ y recupera $-V/(\Mp^2|V'|)$.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{figuras/g4_efolds.pdf}
+  \caption{Número de e-folds entre la salida del horizonte y el final de la
+    inflación, $N(\phi_*)$ de (\ref{eq:N}), en función de $\phi_*/f$ para $f = 5$, 8 y
+    $10\Mp$. Cada curva se anula en su $\phi_e$ y diverge al acercarse a la cima,
+    $\phi_* \to 0$. Los puntos marcan el $\phi_*$ que da $N = 50$ y $N = 60$ (horizontales
+    punteadas).}
+  \label{fig:g4}
 \end{figure}
 
 \paso{Resultado.} $N$ diverge logarítmicamente cuando $\phi_* \to 0$, porque cerca de la
@@ -482,9 +508,17 @@ $\cos^2x_* \simeq (N + \tfrac12)u^2$ y $\tan^2x_* \simeq 1/[(N + \tfrac12)u^2]$.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.95\textwidth]{figuras/g5_ns_r_f.pdf}
+  \caption{Predicciones de slow-roll en función de $f/\Mp$, entre 2 y 30, para
+    $N = 50$, 55, 60 y 65 e-folds, de (\ref{eq:ns}) y (\ref{eq:r}) con (\ref{eq:phistar}).
+    (a)~Índice espectral $n_s$. Las horizontales punteadas de cada color son su límite para
+    $f \to \infty$, $1 - 2/(N + \frac12)$; la banda gris es $n_s = 0.9649 \pm 0.0042$, de
+    Planck al 68~por ciento, y la línea gris, su valor central. (b)~Cociente tensor-escalar
+    $r$ en $k_p$, con las cotas $r_{0.002} < 0.056$ (Planck+BK15) y $r_{0.05} < 0.036$
+    (BICEP/Keck 2018); la primera está dada en otra escala (V.4).}
+  \label{fig:g5}
 \end{figure}
 
-\paso{Resultado.} En la Gráfica~5, $n_s$ crece con $f$ en todo el intervalo y se acerca
+\paso{Resultado.} En la Gráfica~\ref{fig:g5}, $n_s$ crece con $f$ en todo el intervalo y se acerca
 por debajo a (\ref{eq:limite}), las líneas punteadas. El mayor $n_s$ que el modelo puede dar
 a un $N$ dado es ese límite: $\nslimcincuenta$ para $N = 50$ y $\nslimcincuentaycinco$ para
 $N = 55$, los dos por debajo de 0.9649. Por eso el valor central de Planck no se alcanza
@@ -580,16 +614,23 @@ relativa $\resAt$.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.8\textwidth]{figuras/g6_plano_ns_r.pdf}
+  \caption{Plano $n_s$-$r$ con las predicciones del modelo para $N = 50$,
+    55, 60 y 65 e-folds, cada una recorriendo $f/\Mp$ de 1 a 30; $r$ es el de $k_p$. Las
+    bandas verticales son $n_s$ de Planck al 68~por ciento (oscura) y al 95~por ciento (clara);
+    las horizontales, las cotas de Planck+BK15, sobre $r$ en $k = 0.002\,\mathrm{Mpc}^{-1}$, y
+    de BICEP/Keck 2018, sobre $r$ en $k_p$. Los números junto a los puntos de la curva de
+    $N = 60$ dan $f/\Mp$, y la estrella es la solución autoconsistente de V.2, con
+    $N = \Nsol$ y $f = \fsol\Mp$.}
+  \label{fig:g6}
 \end{figure}
 
-Las bandas son las de una gaussiana con $n_s = 0.9649 \pm 0.0042$: la oscura cubre
-$\pm1\sigma$ (68~por ciento) y la clara $\pm1.96\sigma$ (95~por ciento). Las líneas
-discontinuas son las cotas $r_{0.002} < 0.056$ y $r_{0.05} < 0.036$. Las curvas dan el $r$ del
-pivote, así que la primera recta no se compara exactamente con ellas: en
+Las bandas suponen para $n_s$ una gaussiana de media 0.9649 y desviación 0.0042, sin
+correlación con $r$: la oscura cubre $\pm1\sigma$ y la clara $\pm1.96\sigma$. Como las curvas
+dan el $r$ del pivote, la recta de Planck+BK15 no se compara exactamente con ellas: en
 $k = 0.002\,\mathrm{Mpc}^{-1}$ el $r$ del modelo es algo menor (en la solución, $\rcerodos$
-frente a $\rsol$), y la comparación con esa cota se hace en su escala en V.3 y V.5. Cada curva recorre $f/\Mp \in [1, 30]$; para
-$f$ pequeño sale del cuadro por la izquierda, porque $n_s$ cae muy por debajo de 0.94 (VI.3).
-La estrella es la solución de V.2.
+frente a $\rsol$), y la comparación con esa cota se hace en su escala en V.3 y V.5. Para $f$
+pequeño las curvas salen del cuadro por la izquierda, porque $n_s$ cae muy por debajo de
+0.94 (VI.3).
 
 \pregunta{V.5. Discusión}
 
@@ -664,7 +705,7 @@ $\phi_i/f$ & $\phiisesenta$ & $\phiisetenta$ & $\phiicien$ & $\phiidoscientos$ \
 pide $\phi_i/f \le \phiicien$, una fracción $\phiicienfrac$ del camino hasta el mínimo, porque con $f \gg \Mp$
 el número de e-folds crece rápido al alejarse del final. La situación cambia con $f$
 pequeño: como $\sin(\phi_i/2f) \propto e^{-\Mp^2N/2f^2}$, la distancia a la cima necesaria
-decrece exponencialmente con $N/F^2$. Las curvas de $f = 3$ y $2\Mp$ de la Gráfica~7 lo
+decrece exponencialmente con $N/F^2$. Las curvas de $f = 3$ y $2\Mp$ de la Gráfica~\ref{fig:g7} lo
 muestran, y con $f = \Mp$, $N_{\text{tot}} = 100$ exige $\phi_i/f \simeq \phiiunoMP$. Un
 valor así no solo es un ajuste fino de las condiciones iniciales: es mucho menor que las
 fluctuaciones cuánticas del campo durante la inflación, del orden de $H/2\pi$, de modo que la
@@ -675,6 +716,13 @@ reduce $r$ al precio de un ajuste fino exponencial y de un $n_s$ inaceptable (VI
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{figuras/g7_ntot.pdf}
+  \caption{Número total de e-folds de inflación, $N_{\text{tot}}$, en función del
+    campo inicial $\phi_i/f$, en escala logarítmica: (\ref{eq:N}) evaluada desde $\phi_i$, para
+    $f = \fsol\Mp$, la solución de la Parte~V, y para $f = 3$ y $2\Mp$. Los puntos negros
+    marcan $N_{\text{tot}} = 60$, 70, 100 y 200 con $f = \fsol\Mp$, y la horizontal punteada,
+    $N_{\text{tot}} = 100$. Cuanto menor es $f$, más cerca de la cima, $\phi_i \to 0$, hay que
+    empezar para lograr el mismo $N_{\text{tot}}$.}
+  \label{fig:g7}
 \end{figure}
 
 \pregunta{VI.2. Dinámica exacta}
@@ -704,6 +752,15 @@ cinética incluida y $\pi_i = \dot\phi_i/H_i$.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{figuras/g8_dinamica.pdf}
+  \caption{Dinámica exacta del inflatón con $f = \fsol\Mp$, integrada en
+    $N = \ln a$ con (\ref{eq:exacta}) desde $\phi_i = \phiisetenta f$, el campo que da 70
+    e-folds en slow-roll, con tres velocidades iniciales: la de slow-roll, $\dot\phi_{sr}$
+    (azul), y $\pm10\,\dot\phi_{sr}$. (a)~Campo $\phi/f$. (b)~Primer parámetro de Hubble,
+    $\epsilon_H = -\dot H/H^2$, en escala logarítmica; la inflación termina donde
+    $\epsilon_H = 1$ (horizontal gris). La línea de puntos negra es la solución de slow-roll,
+    (\ref{eq:phistar}) con $70 - N$ e-folds restantes, y en (b) su $\esr$. Pasado el
+    transitorio, las tres soluciones recorren la misma trayectoria, desplazadas en $N$.}
+  \label{fig:g8}
 \end{figure}
 
 \paso{Resultado.} Con la velocidad de slow-roll, la inflación exacta dura
@@ -744,7 +801,7 @@ $\phi_* = \sqrt{4N + 2}\,\Mp = \phicaot\Mp$ del mínimo, distancia pequeña fren
 donde el potencial es cuadrático. Numéricamente, con $N = 60$ y $f = 10^3\Mp$, $n_s = \nsmil$ y $r = \rmil$,
 igual en las cifras mostradas que $1 - 2/(N + \frac12) = \nscaot$ y $8/(N + \frac12) =
 \rcaot$; las formas $1 - 2/N = \nscaotN$ y $8/N = \rcaotN$ difieren en el término de orden
-$1/N^2$. En la Gráfica~5 las curvas se aplanan hacia esos valores.
+$1/N^2$. En la Gráfica~\ref{fig:g5} las curvas se aplanan hacia esos valores.
 
 \paso{(b) $f \lesssim \Mp$.} Ahora la inflación ocurre cerca de la cima, donde $\tan x_*$ es
 pequeño. Por (\ref{eq:phistar}), $\tan^2x_* \simeq \sin^2x_* \simeq
