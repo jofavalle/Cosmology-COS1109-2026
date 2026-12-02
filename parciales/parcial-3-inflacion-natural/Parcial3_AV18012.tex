@@ -1,0 +1,912 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\hyphenation{BICEP}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+% Ningun titulo por debajo del 70 por ciento de su plana: se reserva algo mas del 30 por
+% ciento de la altura del texto, porque el titulo deja ademas su espacio por encima. \Needspace salta de plana solo si no queda el espacio pedido. \needspace, en minuscula,
+% anade ademas un estiramiento que abarata cortar antes del titulo y deja planas a medias.
+% Detras de otro titulo no se usa: su punto de corte separaria los dos titulos. \paso es
+% un titulo en linea y se apoya solo en \clubpenalty.
+\makeatletter
+\newcommand{\seccion}[1]{\Needspace{0.32\textheight}\section{#1}}
+\newcommand{\pregunta}[1]{\if@nobreak\else\Needspace{0.31\textheight}\fi\subsection*{#1}}
+\makeatother
+\newcommand{\paso}[1]{\paragraph{#1}}
+\newcommand{\Mp}{M_P}
+\newcommand{\esr}{\epsilon_{sr}}
+\newcommand{\nsr}{\eta_{sr}}
+\newcommand{\GeV}{\,\mathrm{GeV}}
+
+\input{cifras}
+
+\title{Examen parcial 3: inflación natural frente a Planck y BICEP/Keck\\[0.3em]
+\large Cosmología (COS1109), ciclo II de 2026}
+\author{José Francisco Argueta Valle, carné AV18012}
+\date{3 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Resumen}
+
+Se estudia el potencial natural $V(\phi) = m^4[1 + \cos(\phi/f)]$ en la aproximación de
+slow-roll y con la dinámica exacta. Todas las relaciones que el enunciado pide demostrar se
+deducen aquí; cada forma cerrada se comprobó con un comprobador simbólico (29 controles,
+apéndice~\ref{ap:codigo}) y cada número, con el cuaderno \texttt{Parcial3\_AV18012.ipynb},
+del que salen las ocho gráficas y todas las cifras del texto. El resultado central es la
+solución autoconsistente de la Parte~V:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$f/\Mp$ & $m$ [GeV] & $N$ & $n_s$ & $r$ \\
+\midrule
+$\fsol$ & $\msol$ & $\Nsol$ & $\nssol$ & $\rsol$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Cada cota se compara con el $r$ de su escala: el modelo da $\rsobreBKquince$ veces la de
+Planck+BK15, $r_{0.002} < 0.056$, y $\rsobreBK$ veces la de BICEP/Keck 2018,
+$r_{0.05} < 0.036$. Con el $n_s$ central de Planck, entrar bajo esas cotas
+exigiría $N = \NparaBKquince$ y $N = \NparaBK$ e-folds, por encima de los $\Nsol$ que permite
+el recalentamiento instantáneo, que es el caso más favorable salvo una época de ecuación de
+estado rígida. Si $n_s$ recorre su banda, la cota de Planck+BK15 se cumple para
+$n_s \le \nscotaquince$, pero la de BICEP/Keck 2018 no se cumple en ningún punto de la banda
+al 95~por ciento. El modelo queda excluido por BICEP/Keck 2018, de acuerdo con el análisis
+conjunto de Planck~2018~X~\cite{planckX}, que ya con Planck+BK15 lo da por fuertemente
+desfavorecido.
+
+\seccion{Convenciones y ecuaciones de partida}
+
+Se usan unidades naturales y $\Mp = (8\pi G)^{-1/2}$. Para abreviar se escriben
+\begin{equation}
+  F \equiv \frac{f}{\Mp}, \qquad x \equiv \frac{\phi}{2f},
+  \label{eq:abrev}
+\end{equation}
+de modo que $\phi/f = 2x$, y se usan las identidades $1 + \cos 2x = 2\cos^2 x$,
+$\sin 2x = 2\sin x\cos x$ y $\cos 2x = \cos^2 x - \sin^2 x$. En esta notación el
+potencial es
+\begin{equation}
+  V = m^4 (1 + \cos 2x) = 2 m^4 \cos^2 x .
+  \label{eq:Vcos}
+\end{equation}
+
+Un campo escalar homogéneo en un universo plano de Friedmann-Lemaître-Robertson-Walker
+cumple la ecuación de Friedmann y la de Klein-Gordon~\cite{dodelson,baumann},
+\begin{equation}
+  H^2 = \frac{1}{3\Mp^2}\left(\frac{\dot\phi^2}{2} + V\right), \qquad
+  \ddot\phi + 3H\dot\phi + V' = 0 .
+  \label{eq:fondo}
+\end{equation}
+Derivando la primera respecto al tiempo y sustituyendo $\ddot\phi$ de la segunda,
+$2H\dot H = (\dot\phi\ddot\phi + V'\dot\phi)/(3\Mp^2) = -H\dot\phi^2/\Mp^2$, es decir,
+\begin{equation}
+  \dot H = -\frac{\dot\phi^2}{2\Mp^2}, \qquad
+  \epsilon_H \equiv -\frac{\dot H}{H^2} = \frac{\dot\phi^2}{2\Mp^2 H^2} .
+  \label{eq:epsH}
+\end{equation}
+Como $\ddot a/a = \dot H + H^2 = H^2(1 - \epsilon_H)$, hay inflación mientras
+$\epsilon_H < 1$.
+
+\textbf{Slow-roll.} Si $\dot\phi^2 \ll V$ y $|\ddot\phi| \ll |3H\dot\phi|$, las
+ecuaciones~(\ref{eq:fondo}) se reducen a
+\begin{equation}
+  H^2 \simeq \frac{V}{3\Mp^2}, \qquad 3H\dot\phi \simeq -V' .
+  \label{eq:sr}
+\end{equation}
+Sustituyéndolas en (\ref{eq:epsH}), $\epsilon_H \simeq V'^2/(18\Mp^2H^4) =
+\Mp^2 V'^2/(2V^2) = \esr$: el parámetro potencial del enunciado coincide con
+$\epsilon_H$ a primer orden, y por eso $\esr = 1$ marca, en esa aproximación, el final de
+la inflación.
+
+\seccion{Parte I. El potencial}
+
+\pregunta{I.1. Periodicidad, extremos y masa del inflatón}
+
+\paso{Derivación.} Como $\cos$ tiene período $2\pi$,
+$V(\phi + 2\pi f) = m^4[1 + \cos(\phi/f + 2\pi)] = V(\phi)$, y ningún período menor sirve,
+porque el de $\cos(\phi/f)$ en la variable $\phi$ es exactamente $2\pi f$. Las derivadas
+son
+\begin{equation}
+  V' = -\frac{m^4}{f}\sin\frac{\phi}{f}, \qquad V'' = -\frac{m^4}{f^2}\cos\frac{\phi}{f} .
+\end{equation}
+$V' = 0$ exige $\sin(\phi/f) = 0$, es decir, $\phi_n = n\pi f$ con $n$ entero. Ahí
+$V''(\phi_n) = -(m^4/f^2)(-1)^n$:
+\begin{itemize}
+  \item $n$ par, $\phi = 2k\pi f$: $V'' < 0$, son máximos, con $V_{\text{máx}} = 2m^4$;
+  \item $n$ impar, $\phi = (2k+1)\pi f$: $V'' > 0$, son mínimos, con $V_{\text{mín}} = 0$.
+\end{itemize}
+Alrededor del mínimo se escribe $\phi = \pi f + \psi$. Como
+$\cos(\pi + \psi/f) = -\cos(\psi/f)$,
+\begin{equation}
+  V = m^4\left[1 - \cos\frac{\psi}{f}\right]
+    = \frac{m^4}{2f^2}\,\psi^2 - \frac{m^4}{24 f^4}\,\psi^4 + \dots
+    \equiv \frac{1}{2} m_\phi^2 \psi^2 + \mathcal{O}(\psi^4) .
+  \label{eq:cuadratico}
+\end{equation}
+
+\paso{Resultado.}
+\begin{equation}
+  m_\phi^2 = V''(\phi_{\text{mín}}) = \frac{m^4}{f^2}, \qquad m_\phi = \frac{m^2}{f} .
+\end{equation}
+El potencial cerca del mínimo es el de la inflación caótica cuadrática, lo que se usará en
+VI.3.
+
+\paso{Verificación.} En el cuaderno, con $F = 7$: $\max|V(\phi + 2\pi f) - V(\phi)|/m^4
+= \perres$ en $\phi \in [-4\pi f, 4\pi f]$; buscando extremos por comparación con los
+vecinos en una malla fina, sin derivar, aparecen máximos en $\phi/f = 0$ y $2\pi$ con
+$V/m^4 = 2$ y un mínimo en $\phi/f = \pi$ con $V = 0$; y $V''(\pi f)$ por diferencias
+finitas difiere de $m^4/f^2$ en una parte en $\masares$. El comprobador simbólico confirma
+la periodicidad, $V'(n\pi f) = 0$, la masa y el desarrollo (\ref{eq:cuadratico}).
+
+\pregunta{I.2. Gráfica del potencial}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g1_potencial.pdf}
+\end{figure}
+
+\paso{Resultado.} La región sombreada, $0 < \phi < \pi f$, va de la cima al mínimo. Ahí
+$V' < 0$, y por (\ref{eq:sr}) $\dot\phi = -V'/(3H) > 0$: el campo rueda hacia
+$\phi = \pi f$, en el sentido de la flecha. Por la simetría $V(-\phi) = V(\phi)$, un campo
+que empiece en $-\pi f < \phi < 0$ hace lo mismo en espejo, hacia $-\pi f$.
+
+\paso{Verificación.} El signo de $V'$ en $(0, \pi f)$ es el de $-\sin(\phi/f) < 0$, y la
+dinámica exacta de VI.2 (Gráfica~8) muestra $\phi$ creciente hasta el final de la
+inflación.
+
+\pregunta{I.3. Por qué el potencial se llama natural}
+
+Un potencial inflacionario aceptable tiene que ser muy plano: su altura $\Delta V$ ha de
+ser diminuta frente a la cuarta potencia de su anchura $\Delta\phi$. En la solución de la
+Parte~V, $\Delta V/(\Delta\phi)^4 = 2m^4/(\pi f)^4 = \cocientealtura$. Un número así de
+pequeño no es estable, en general, frente a las correcciones radiativas de una teoría de
+campos, que tienden a generar términos de masa del orden de la escala de corte. Freese,
+Frieman y Olinto~\cite{freese1990} propusieron que la planitud fuera \emph{natural} en el
+sentido de 't~Hooft: que el límite $m \to 0$ aumentara la simetría de la teoría. El inflatón
+es entonces un pseudo-bosón de Nambu-Goldstone. Una simetría global $U(1)$ se rompe
+espontáneamente a la escala $f$, y su bosón de Goldstone, $\phi$, solo aparece a través de
+$\phi/f$ y goza de una simetría de desplazamiento continua, $\phi \to \phi + c$, que
+prohíbe cualquier potencial. Una ruptura explícita pequeña, por ejemplo por efectos no
+perturbativos tipo instantón, a una escala $m \ll f$, genera el potencial
+(\ref{eq:Vcos}) y deja solo la simetría discreta $\phi \to \phi + 2\pi f$, que es la
+periodicidad de I.1. Como toda corrección al potencial tiene que ser proporcional al
+parámetro que rompe la simetría, la altura $m^4$ queda protegida y la anchura la fija $f$,
+sin ajuste fino. El prototipo es el axión de Peccei y Quinn~\cite{pecceiquinn}, cuyo
+potencial lo generan los instantones de QCD. Adams y colaboradores~\cite{adams1993}
+construyeron realizaciones de física de partículas del modelo, calcularon su espectro de
+potencias, que es aproximadamente una ley de potencias con $n_s < 1$, y lo confrontaron con
+COBE.
+
+\seccion{Parte II. Parámetros de slow-roll}
+
+\pregunta{II.1. $\esr$ y $\nsr$ en términos de $\tan(\phi/2f)$}
+
+\paso{Derivación.} Con (\ref{eq:Vcos}) y $V' = -(m^4/f)\sin 2x = -(2m^4/f)\sin x\cos x$,
+\begin{equation}
+  \frac{V'}{V} = -\frac{1}{f}\,\frac{2\sin x\cos x}{2\cos^2 x} = -\frac{\tan x}{f},
+  \qquad
+  \frac{V''}{V} = -\frac{1}{f^2}\,\frac{\cos^2 x - \sin^2 x}{2\cos^2 x}
+               = -\frac{1 - \tan^2 x}{2f^2} .
+\end{equation}
+
+\paso{Resultado.}
+\begin{equation}
+  \esr = \frac{\Mp^2}{2f^2}\tan^2\frac{\phi}{2f} = \frac{\tan^2 x}{2F^2}, \qquad
+  \nsr = -\frac{\Mp^2}{2f^2}\left(1 - \tan^2\frac{\phi}{2f}\right)
+       = -\frac{1 - \tan^2 x}{2F^2} .
+  \label{eq:epseta}
+\end{equation}
+
+\paso{Verificación.} El cuaderno evalúa las definiciones (2) del enunciado con derivadas
+numéricas de $V$ en siete puntos de $(0, \pi f)$ para $F = 5$ y $10$: la desviación
+relativa máxima de $\esr$ es $\epsres$, y la de $\nsr$, medida en unidades de su escala
+$1/(2F^2)$ porque cambia de signo en $\phi = \pi f/2$, es $\etares$. El comprobador
+simbólico reduce las dos diferencias a cero.
+
+\pregunta{II.2. Gráfica de $\esr$ y $|\nsr|$}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g2_slowroll.pdf}
+\end{figure}
+
+\paso{Resultado.} $\esr$ crece monótonamente desde cero en la cima, porque $\tan x$ va de
+$0$ a $\infty$ en $(0, \pi f)$. Se cumple $\esr \ll 1$ mientras $\tan^2 x \ll 2F^2$, es
+decir, en todo el intervalo salvo cerca del mínimo: $\esr < 0.1$ hasta
+$\phi/f = \xepscinco$ con $f = 5\Mp$ y hasta $\phi/f = \xepsdiez$ con $f = 10\Mp$, y
+$\esr = 1$ se alcanza en $\phi/f = \phiecinco$ y $\phiediez$ (líneas punteadas). $|\nsr|$
+vale $1/(2F^2)$ en la cima, $1/50$ y $1/200$, se anula en $\phi = \pi f/2$, donde
+$\tan x = 1$, y después crece. Con $f$ mayor las dos curvas bajan como $1/F^2$ y la región
+de slow-roll se acerca al mínimo.
+
+\paso{Verificación.} Los puntos donde $\esr = 1$ coinciden con la forma cerrada de III.1;
+el cuaderno comprueba $\esr(\phi_e) = 1$ con error $\efinres$.
+
+\pregunta{II.3. $n_s$ y $r$ sin conocer $\phi_*$}
+
+\paso{Derivación.} Con (\ref{eq:epseta}) y las ecuaciones (3) del enunciado,
+\begin{equation}
+  n_s - 1 = -6\esr + 2\nsr = -\frac{3\tan^2 x}{F^2} - \frac{1 - \tan^2 x}{F^2}
+          = -\frac{\Mp^2}{f^2}\left(1 + 2\tan^2\frac{\phi_*}{2f}\right),
+  \label{eq:ns}
+\end{equation}
+\begin{equation}
+  r = 16\esr = \frac{8\Mp^2}{f^2}\tan^2\frac{\phi_*}{2f}
+    = 4\left[\frac{\Mp^2}{f^2}\,2\tan^2\frac{\phi_*}{2f}\right]
+    = 4\left(1 - n_s - \frac{\Mp^2}{f^2}\right),
+  \label{eq:r}
+\end{equation}
+donde en el último paso se despejó $2\Mp^2\tan^2(\phi_*/2f)/f^2 = 1 - n_s - \Mp^2/f^2$ de
+(\ref{eq:ns}).
+
+\paso{Resultado.} Como $1 + 2\tan^2 x > 0$, (\ref{eq:ns}) da $n_s < 1$ siempre, y además
+$n_s \le 1 - \Mp^2/f^2$. La relación (\ref{eq:r}) liga $r$ y $n_s$ solo a través de $f$,
+sin $\phi_*$. Con $n_s = 0.9649$~\cite{planckVI}:
+\begin{itemize}
+  \item $r \ge 0$ exige $1 - n_s - \Mp^2/f^2 \ge 0$, es decir,
+        $f/\Mp \ge (1 - n_s)^{-1/2} = \fmin$;
+  \item $r < 0.056$ exige $f/\Mp < (1 - n_s - 0.056/4)^{-1/2} = \fmax$;
+  \item con la cota de BICEP/Keck 2018~\cite{bk18}, $r < 0.036$, el techo baja a $f/\Mp < \fmaxbk$.
+\end{itemize}
+Si $n_s$ es el central de Planck, el modelo solo es compatible con Planck+BK15 en la
+ventana $\fmin \le f/\Mp < \fmax$, y con BK18 en $\fmin \le f/\Mp < \fmaxbk$. La Parte~V
+dirá si el número de e-folds disponible lleva a esa ventana. La cota de Planck+BK15 está
+dada en $k = 0.002\,\mathrm{Mpc}^{-1}$; aquí, como en el enunciado, se aplica al $r$ del
+pivote, y la Parte~V la evalúa en su escala.
+
+\paso{Verificación.} Sobre una rejilla de 225 pares $(N, F)$, con $N$ de 20 a 90 y $F$ de
+1.5 a 40, $\max|r - 4(1 - n_s - 1/F^2)| = \relres$ y $n_s < 1$ en todos los puntos.
+Comprobación simbólica de (\ref{eq:ns}) y (\ref{eq:r}), con un control negativo que cambia
+$1 + 2\tan^2$ por $1 - 2\tan^2$ y falla, como debe.
+
+\pregunta{II.4. Relación de consistencia}
+
+\paso{Derivación y resultado.} Con $n_t = -2\esr$ y $r = 16\esr$, $-8n_t = 16\esr = r$. La
+relación no depende del potencial: es propia de todo modelo de un solo campo con término
+cinético canónico en slow-roll, y aquí da $n_t = -r/8 = \ntsol$ en la solución de la
+Parte~V.
+
+\paso{Verificación.} Es una identidad entre las dos definiciones, así que no hay nada que
+aproximar: el cuaderno la evalúa en 50 puntos de $\phi$ y da $\max|r + 8n_t| = 0$ exacto, y
+el comprobador simbólico la reduce a cero. Lo que se puede contrastar con datos es la
+predicción, no la identidad: una medida de $n_t$ con $n_t \neq -r/8$ descartaría todos los
+modelos de un solo campo canónico a la vez.
+
+\seccion{Parte III. Fin de la inflación}
+
+\pregunta{III.1. El campo al final}
+
+\paso{Derivación y resultado.} Por (\ref{eq:epseta}), $\esr(\phi_e) = 1$ equivale a
+$\tan^2(\phi_e/2f) = 2F^2$. En $0 < \phi_e < \pi f$ se tiene $0 < \phi_e/2f < \pi/2$, donde
+la tangente es positiva, así que
+\begin{equation}
+  \tan\frac{\phi_e}{2f} = \sqrt{2}\,\frac{f}{\Mp}, \qquad
+  \phi_e = 2f\arctan\!\left(\sqrt{2}\,\frac{f}{\Mp}\right) .
+  \label{eq:phie}
+\end{equation}
+
+\paso{Verificación.} $\max|\esr(\phi_e) - 1| = \efinres$ para $f/\Mp$ entre 0.1 y 30, y el
+comprobador simbólico da $\esr(\phi_e) - 1 = 0$.
+
+\pregunta{III.2. $\phi_e/f$ en función de $f/\Mp$}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g3_phi_fin.pdf}
+\end{figure}
+
+\paso{Derivación.} Con $y = \sqrt{2}F$:
+\begin{itemize}
+  \item $f \ll \Mp$: $\arctan y \simeq y$, y
+        $\phi_e/f \simeq 2\sqrt{2}\,f/\Mp \to 0$. La inflación termina muy cerca de la
+        cima, en una fracción pequeña del recorrido hacia el mínimo.
+  \item $f \gg \Mp$: $\arctan y = \pi/2 - \arctan(1/y) \simeq \pi/2 - 1/y$, y
+        $\phi_e/f \simeq \pi - \sqrt{2}\,\Mp/f \to \pi$. La inflación dura hasta muy cerca
+        del mínimo, a una distancia $\pi f - \phi_e \simeq \sqrt{2}\,\Mp$ de él, que es lo
+        que da el potencial cuadrático de (\ref{eq:cuadratico}) con $\esr = 1$.
+\end{itemize}
+
+\paso{Resultado y verificación.} En la gráfica, la curva exacta pasa de una asíntota a la
+otra en torno a $f \sim \Mp$. En los extremos del intervalo: con $f = 0.1\Mp$ el valor
+exacto es $\phieFdecimo$ y la aproximación da $\phieFdecimoap$; con $f = 30\Mp$, los dos
+dan $\phieFtreinta$ con cuatro decimales. Los dos límites también se obtienen con un
+desarrollo en serie en el comprobador simbólico.
+
+\pregunta{III.3. $\nsr(\phi_e)$ y el criterio de fin}
+
+\paso{Derivación.} Sustituyendo $\tan^2(\phi_e/2f) = 2F^2$ en (\ref{eq:epseta}),
+\begin{equation}
+  \nsr(\phi_e) = -\frac{1 - 2F^2}{2F^2} = 1 - \frac{\Mp^2}{2f^2} .
+\end{equation}
+
+\paso{Resultado y comentario.} Para $f \gg \Mp$, $\nsr(\phi_e) \to 1$ (vale $\etaediez$
+con $f = 10\Mp$): $\esr$ y $|\nsr|$ llegan a la unidad a la vez, el slow-roll se rompe
+por los dos lados al mismo tiempo y el criterio $\esr = 1$ es consistente. Para $f$ pequeño
+deja de serlo. Con $f = \Mp$, $\nsr(\phi_e) = \etaeuno$: $|\nsr|$ no pasa de $1/2$ en todo
+el recorrido, pero tampoco es pequeño salvo cerca de $\phi = \pi f/2$, donde cambia de signo.
+Con $f = 0.1\Mp$, $\nsr(\phi_e) = \etaedecimo$: $|\nsr| > 1$ en todo el recorrido, mucho antes
+de que $\esr$ llegue a 1, así que la aproximación ya no vale cuando se aplica el criterio.
+Los umbrales salen de (\ref{eq:epseta}): en la cima $|\nsr| = 1/(2F^2)$, que supera la
+unidad si $f < \Mp/\sqrt{2}$, y en $\phi_e$, $|\nsr| = 1/(2F^2) - 1$, que la supera si
+$f < \Mp/2$. Como $\nsr$ es monótona en $\tan^2 x$, con $f < \Mp/2$ se cumple $|\nsr| > 1$
+en todo el tramo y el modelo no tiene régimen de slow-roll en ningún punto. Aun con $f \gg \Mp$, $\esr = 1$ es solo una
+estimación del final; el final verdadero es $\epsilon_H = 1$, que se calcula en VI.2. Allí,
+un e-fold antes del final de la solución exacta, $\epsilon_H = \epsHuno$ frente a
+$\esr = \epssruno$ en el mismo punto, y la diferencia en el número total de e-folds es de
+$\errsr$ (VI.2).
+
+\paso{Verificación.} $\nsr(\phi_e) = 1 - \Mp^2/(2f^2)$ se comprueba de forma simbólica,
+y los valores numéricos los imprime el cuaderno.
+
+\seccion{Parte IV. Número de e-folds y salida del horizonte}
+
+\pregunta{IV.1. $N(\phi_*)$ en forma cerrada}
+
+\paso{Derivación.} Con $dN = d\ln a = H\,dt = (H/\dot\phi)\,d\phi$ y la ecuación de
+movimiento en slow-roll (\ref{eq:sr}), $\dot\phi = -V'/(3H)$,
+\begin{equation}
+  \frac{H}{\dot\phi} = -\frac{3H^2}{V'} = -\frac{V}{\Mp^2 V'} .
+\end{equation}
+En $(0, \pi f)$, $V' < 0$ y $\phi$ crece, así que
+\begin{equation}
+  N(\phi_*) = \int_{t_*}^{t_e} H\,dt = \frac{1}{\Mp^2}\int_{\phi_*}^{\phi_e}
+  \frac{V}{|V'|}\,d\phi .
+\end{equation}
+Por II.1, $V/|V'| = f/\tan x = f\cot(\phi/2f)$, cuya primitiva es
+$2f^2\ln\sin(\phi/2f)$, pues $\frac{d}{d\phi}\ln\sin(\phi/2f) = \cot(\phi/2f)/(2f)$. Por
+tanto
+\begin{equation}
+  N(\phi_*) = \frac{2f^2}{\Mp^2}\ln\frac{\sin(\phi_e/2f)}{\sin(\phi_*/2f)} .
+  \label{eq:N}
+\end{equation}
+Para despejar $\phi_*$ se exponencia:
+$\sin^2(\phi_*/2f) = \sin^2(\phi_e/2f)\exp(-\Mp^2N/f^2)$. Por (\ref{eq:phie}),
+$\sin^2(\phi_e/2f) = \tan^2/(1 + \tan^2) = 2F^2/(1 + 2F^2)$, y entonces
+
+\paso{Resultado.}
+\begin{equation}
+  \sin^2\frac{\phi_*}{2f} = \frac{2f^2}{\Mp^2 + 2f^2}\,\exp\!\left(-\frac{\Mp^2}{f^2}N\right) .
+  \label{eq:phistar}
+\end{equation}
+
+\paso{Verificación.} El cuaderno integra $V/|V'|$ por cuadratura adaptativa, sin usar la
+primitiva, desde cuatro valores de $\phi_*$ y para $F = 5$, 8 y 10: la discrepancia
+relativa máxima con (\ref{eq:N}) es $\quadres$. Insertar (\ref{eq:phistar}) en (\ref{eq:N})
+devuelve $N$ con error $\idares$. El comprobador simbólico deriva (\ref{eq:N}) respecto a
+$\phi_*$ y recupera $-V/(\Mp^2|V'|)$.
+
+\pregunta{IV.2. Gráfica de $N(\phi_*)$}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g4_efolds.pdf}
+\end{figure}
+
+\paso{Resultado.} $N$ diverge logarítmicamente cuando $\phi_* \to 0$, porque cerca de la
+cima $V' \to 0$ y el campo tarda cada vez más, y se anula en $\phi_e$. Para $N = 60$ hay
+que salir del horizonte en $\phi_*/f = \phisesentacinco$, $\phisesentaocho$ y
+$\phisesentadiez$ con $f = 5$, 8 y $10\Mp$: cuanto mayor es $f$, más lejos de la cima
+basta empezar. Los puntos marcan $N = 50$ y $N = 60$.
+
+\pregunta{IV.3. Relación entre $N$ y la escala observada}
+
+\paso{Derivación.} La escala pivote sale del horizonte cuando $k_p = a_*H_*$. Con la
+hipótesis (i), $H_* \simeq H_e$, y por definición de $N$, $a_* = a_e e^{-N}$; por tanto
+\begin{equation}
+  k_p = a_*H_* = a_eH_e\,e^{-N} \quad\Longrightarrow\quad
+  N = \ln\frac{a_eH_e}{k_p} = \ln\frac{a_0H_0}{k_p} + \ln\frac{a_eH_e}{a_0H_0} .
+\end{equation}
+Con (iii), desde el final de la inflación hasta hoy domina la radiación: $a \propto t^{1/2}$,
+$H \propto a^{-2}$ y $aH \propto a^{-1}$, de modo que $a_eH_e/(a_0H_0) = a_0/a_e$. Con
+(ii) y $g_*$ constante, la entropía por volumen comóvil se conserva y $T \propto a^{-1}$, así
+que $a_0/a_e = T_e/T_0$. Queda
+\begin{equation}
+  N = \ln\frac{a_0H_0}{k_p} + \ln\frac{T_e}{T_0}, \qquad
+  \rho_e \simeq V(\phi_e) = \frac{\pi^2}{30}g_*T_e^4 .
+  \label{eq:Nk}
+\end{equation}
+
+\paso{Resultado.} Con $a_0 = 1$, $H_0/c = 67.4/299792.458\,\mathrm{Mpc}^{-1}$ y
+$k_p = 0.05\,\mathrm{Mpc}^{-1}$, el primer término es
+$\ln(a_0H_0/k_p) = \lnaHk$. De la segunda ecuación,
+$T_e = (30/\pi^2g_*)^{1/4}V(\phi_e)^{1/4} = \coefTe\,V(\phi_e)^{1/4}$, y con
+$T_0 = 2.348\times10^{-13}\GeV$,
+\begin{equation}
+  N = \ctecal + \ln\frac{V(\phi_e)^{1/4}}{1\GeV} .
+  \label{eq:NV}
+\end{equation}
+
+\paso{Verificación y comentario.} El comprobador simbólico rehace la cadena de
+sustituciones. La pista del enunciado, $H_e^2 \simeq V(\phi_e)/3\Mp^2$, permite además medir
+el error de las hipótesis. La (iii) equivale a afirmar $H_e = H_0(T_e/T_0)^2$, que para la
+solución de la Parte~V da $\Himpl\GeV$, frente a $\sqrt{V(\phi_e)/3}/\Mp = \Hfin\GeV$: un
+factor $\facHe$, es decir, $\lnfacHe$ e-folds de más en $N$. Tiene dos causas de signo
+opuesto. La radiación no domina hasta hoy: en las eras de materia y de constante
+cosmológica $H$ decrece más despacio, lo que aporta un factor $1/\sqrt{\Omega_r} = \facmat$
+($\lnfacmat$ e-folds, con $\Omega_rh^2 = \Omegarh$ para $N_{\text{eff}} = 3.046$). Y $g_*$ no
+se mantiene en 106.75: la radiación de hoy tiene $g_* = \gcero$, lo que aporta
+$\sqrt{\gcero/106.75} = \facg$ ($\lnfacg$ e-folds). La hipótesis (i) se equivoca en sentido
+contrario: en la solución, $H_*/H_e = \HestHfin$, es decir, $\lnHestHfin$ e-folds de menos.
+Sin ninguna de las dos, con $k_p = a_*H_*$, $a_* = a_ee^{-N}$, $H_*$ de $V(\phi_*)$ y
+$a_e/a_0 = T_0/T_e$, el sistema de la Parte~V da $N = \Nexacto$ ($f = \Fexacto\Mp$,
+$r = \rexacto$); si además se conserva la entropía con $g_{*s}$, que baja de 106.75 a 3.91,
+$N = \Nexactogs$ ($f = \Fexactogs\Mp$, $r = \rexactogs$). Los dos errores casi se compensan,
+y el $N$ del enunciado queda a menos de dos e-folds del más preciso. El resto del examen
+sigue la relación (\ref{eq:NV}), que es la que pide el enunciado; con las versiones más
+precisas $N$ baja y $r$ sube, así que las conclusiones de la Parte~V se refuerzan.
+
+\pregunta{IV.4. Sensibilidad a la escala de energía}
+
+\paso{Resultado.} Por (\ref{eq:NV}), $N$ depende de $V(\phi_e)^{1/4}$ solo a través de
+su logaritmo: pasar de $10^{15}$ a $10^{16}\GeV$ suma $\ln 10 = \dNdecada$ e-folds, de
+$N = \Nquince$ a $N = \Ndieciseis$. Para inflación a escala de gran unificación, el rango
+razonable de $N$ en este esquema va de $\Nquince$ a $\Ndieciseis$. Es una cota superior, porque el
+recalentamiento instantáneo con $w = 1/3$ es el caso que más e-folds da salvo una época
+de ecuación de estado rígida (VI.4), y con un recalentamiento realista o sin las
+hipótesis (i) y (iii) (IV.3) el valor baja. Liddle y Leach~\cite{liddle2003} llegan a lo mismo
+para la cosmología estándar: un límite superior plausible en torno a 60 e-folds, con el
+valor real hasta unos 10 por debajo. El rango habitual es, pues, $50 \lesssim N \lesssim
+60$.
+
+\paso{Verificación.} La diferencia numérica entre los dos valores de $N$ coincide con
+$\ln 10$ en todas las cifras impresas.
+
+\pregunta{IV.5. $n_s$ y $r$ en función de $f$}
+
+\paso{Derivación del límite.} A $N$ fijo, (\ref{eq:phistar}) con $u \equiv \Mp/f \to 0$
+da $\sin^2x_* = (1 - u^2/2 + \dots)(1 - u^2N + \dots)$, así que
+$\cos^2x_* \simeq (N + \tfrac12)u^2$ y $\tan^2x_* \simeq 1/[(N + \tfrac12)u^2]$. Llevado a
+(\ref{eq:ns}) y (\ref{eq:r}),
+\begin{equation}
+  n_s \to 1 - \frac{2}{N + \frac12}, \qquad r \to \frac{8}{N + \frac12}
+  \qquad (f \to \infty) .
+  \label{eq:limite}
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/g5_ns_r_f.pdf}
+\end{figure}
+
+\paso{Resultado.} En la Gráfica~5, $n_s$ crece con $f$ en todo el intervalo y se acerca
+por debajo a (\ref{eq:limite}), las líneas punteadas. El mayor $n_s$ que el modelo puede dar
+a un $N$ dado es ese límite: $\nslimcincuenta$ para $N = 50$ y $\nslimcincuentaycinco$ para
+$N = 55$, los dos por debajo de 0.9649. Por eso el valor central de Planck no se alcanza
+para ningún $f$: haría falta $1 - 2/(N + \tfrac12) > 0.9649$, es decir,
+$N > 2/(1 - n_s) - \tfrac12 = \Nminimo$. Con $N = 60$ y $65$ el límite es $\nslimsesenta$ y
+$\nslimsesentaycinco$, y sí hay un $f$ finito que da el central. $r$ también crece con $f$
+hacia $8/(N + \tfrac12)$: un $n_s$ más cercano a 1 viene siempre con más ondas
+gravitacionales.
+
+\paso{Verificación.} El límite (\ref{eq:limite}) se obtiene en el comprobador simbólico
+calculando el límite exacto de las expresiones completas, y en VI.3 se contrasta con $f$
+grande.
+
+\seccion{Parte V. Confrontación con Planck}
+
+\pregunta{V.1. La amplitud escalar}
+
+\paso{Derivación.} Con $V = 2m^4\cos^2x$ y $\esr = \Mp^2\tan^2x/(2f^2)$, la ecuación (3) del
+enunciado da
+\begin{equation}
+  A_s = \frac{V}{24\pi^2\Mp^4\esr}
+      = \frac{2m^4\cos^2x_*\cdot 2f^2}{24\pi^2\Mp^6\tan^2x_*}
+      = \frac{m^4f^2\cos^4(\phi_*/2f)}{6\pi^2\Mp^6\sin^2(\phi_*/2f)} .
+  \label{eq:As}
+\end{equation}
+
+\paso{Verificación.} Simbólica, y numérica en la solución de V.2: las dos expresiones de
+$A_s$ coinciden con el valor de Planck con diferencia relativa $\resAs$.
+
+\pregunta{V.2. Solución autoconsistente}
+
+\paso{Método.} Las incógnitas son $f$, $m$ y $N$, y las ecuaciones, $n_s = 0.9649$,
+$A_s = e^{3.044}\times10^{-10}$ y (\ref{eq:NV}). El sistema se desacopla:
+\begin{enumerate}
+  \item Para cada $N$, (\ref{eq:ns}) con (\ref{eq:phistar}) es una ecuación en $F$ sola.
+        Por IV.5 tiene raíz solo si $N > \Nminimo$, y se resuelve con el método de Brent
+        entre $F = (1 - n_s)^{-1/2}$, donde $n_s$ queda por debajo del central, y
+        $F = 10^3$, donde queda por encima. El signo se comprueba antes de buscar la raíz.
+  \item Con $F(N)$, (\ref{eq:As}) da $m$ de forma explícita:
+        $m^4 = 6\pi^2\Mp^6A_s\sin^2x_*/(f^2\cos^4x_*)$.
+  \item Con $m$ y $F$, $V(\phi_e) = 2m^4\cos^2x_e = 2m^4/(1 + 2F^2)$, y (\ref{eq:NV}) da un
+        $N$ de recalentamiento. La solución es el cero de
+        $g(N) = N_{\text{recal}}(N) - N$, que vale $\gNa$ en $N = \Na$ y $\gNb$ en
+        $N = 90$, y se busca también con el método de Brent.
+\end{enumerate}
+
+\paso{Resultado.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Magnitud & Valor & Comentario \\
+\midrule
+$f/\Mp$ & $\fsol$ & fuera de la ventana de II.3, $\fmin \le f/\Mp < \fmax$ \\
+$f$ & $\fGeV\GeV$ & por encima de $\Mp$ \\
+$m$ & $\msol\GeV$ & escala de gran unificación \\
+$N$ & $\Nsol$ & e-folds de $k_p$ al final \\
+$\phi_*/\Mp$ & $\phiest$ & salida del horizonte de $k_p$ \\
+$\phi_e/\Mp$ & $\phifin$ & final, $\esr = 1$ \\
+$\Delta\phi/\Mp$ & $\dphi$ & excursión, $\phi_e - \phi_*$ \\
+$H_*$ & $\Hest\GeV$ & $\sqrt{V(\phi_*)/3}/\Mp$ \\
+$H_e$ & $\Hfin\GeV$ & $\sqrt{V(\phi_e)/3}/\Mp$ \\
+$V(\phi_e)^{1/4}$ & $\Vfin\GeV$ & \\
+$T_e$ & $\Te\GeV$ & recalentamiento instantáneo \\
+$m_\phi$ & $\mphi\GeV$ & $m^2/f$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paso{Verificación.} Sustituida de vuelta, la solución reproduce $n_s = 0.9649$ con
+diferencia $\resns$, $A_s$ por (\ref{eq:As}) y por la ecuación (3) del enunciado con
+diferencia relativa $\resAs$, y (\ref{eq:NV}) con diferencia $\resN$ en $N$.
+
+\pregunta{V.3. Ondas gravitacionales}
+
+\paso{Derivación.} Con $H_*^2 = V_*/3\Mp^2$,
+\begin{equation}
+  A_t = rA_s = 16\esr\,\frac{V_*}{24\pi^2\Mp^4\esr} = \frac{2V_*}{3\pi^2\Mp^4}
+      = \frac{2H_*^2}{\pi^2\Mp^2} .
+\end{equation}
+
+\paso{Resultado.} $r = \rsol$ y $A_t = \Atsol$. Cada cota se compara con el $r$ de su
+propia escala. La de BICEP/Keck 2018~\cite{bk18} es sobre $r$ en $k_p$, y el modelo la supera
+$\rsobreBK$ veces. La de Planck+BK15~\cite{planckX} es sobre $r$ en
+$k = 0.002\,\mathrm{Mpc}^{-1}$, que salió del horizonte $\ln(0.05/0.002)$ e-folds antes que
+$k_p$, con $N = \Ncerodos$; ahí el modelo da $r_{0.002} = \rcerodos$, $\rsobreBKquince$ veces
+la cota. Con el $n_s$ central, el modelo queda excluido por las dos.
+
+\paso{Verificación.} Las dos expresiones de $A_t$ dan el mismo número, con diferencia
+relativa $\resAt$.
+
+\pregunta{V.4. El plano $n_s$-$r$}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/g6_plano_ns_r.pdf}
+\end{figure}
+
+Las bandas son las de una gaussiana con $n_s = 0.9649 \pm 0.0042$: la oscura cubre
+$\pm1\sigma$ (68~por ciento) y la clara $\pm1.96\sigma$ (95~por ciento). Las líneas
+discontinuas son las cotas $r_{0.002} < 0.056$ y $r_{0.05} < 0.036$. Las curvas dan el $r$ del
+pivote, así que la primera recta no se compara exactamente con ellas: en
+$k = 0.002\,\mathrm{Mpc}^{-1}$ el $r$ del modelo es algo menor (en la solución, $\rcerodos$
+frente a $\rsol$), y la comparación con esa cota se hace en su escala en V.3 y V.5. Cada curva recorre $f/\Mp \in [1, 30]$; para
+$f$ pequeño sale del cuadro por la izquierda, porque $n_s$ cae muy por debajo de 0.94 (VI.3).
+La estrella es la solución de V.2.
+
+\pregunta{V.5. Discusión}
+
+\textbf{Compatibilidad.} No. La solución autoconsistente cae en el centro de la banda de
+$n_s$, como se le exigió, pero con $r$ por encima de las dos cotas (V.3). El origen está en
+II.3: a $n_s$ fijo, $r$ solo baja con $f$ menor, y con el $n_s$ central eso exige más
+e-folds. Cumplir la cota de Planck+BK15 exigiría $N = \NparaBKquince$, con
+$f = \NparaBKquincef\Mp$, y la de BICEP/Keck 2018, $N = \NparaBK$, con $f = \NparaBKf\Mp$,
+por encima del $N = \Nsol$ del recalentamiento instantáneo. Si se deja a $n_s$ recorrer su
+banda con $N = \Nsol$, el panorama cambia para la primera cota y no para la segunda. A $N$
+fijo, $r$ crece con $n_s$: $r_{0.002} < 0.056$ se cumple para $n_s \le \nscotaquince$
+($f \le \Fcotaquince\Mp$), un intervalo que toca la franja al 68~por ciento solo en su borde
+inferior, entre 0.9607 y $\nscotaquince$. $r_{0.05} < 0.036$, en cambio, exige
+$n_s \le \nscotabk$, fuera incluso de la banda al 95~por ciento: en su borde,
+$n_s = \nsborde$ con $f = \Fborde\Mp$, el modelo da $r = \rborde$. Con bandas separadas,
+pues, Planck+BK15 deja al modelo una franja estrecha en la cola de $n_s$ bajo, y
+BICEP/Keck 2018 lo excluye. Las versiones más precisas de $N$ de IV.3, $\Nexacto$ y
+$\Nexactogs$, bajan $N$ y suben $r$ con el $n_s$ central ($\rexacto$ y $\rexactogs$): la
+tensión aumenta. Las bandas gaussianas separadas son, además, una aproximación: la región
+permitida real es conjunta en $(n_s, r)$, y el análisis completo de Planck~2018~X,
+sección~4.2, concluye que la inflación natural está \emph{fuertemente desfavorecida} por
+Planck TT,TE,EE+lowE+lensing+BK15, con un factor de Bayes $\ln B = -6.6$ respecto al modelo
+$R^2$ (su tabla~5, que da además $\Delta\chi^2 = 9.9$ y considera fuertemente desfavorecido
+todo modelo con $\ln B < -5$)~\cite{planckX}.
+
+\textbf{Qué $f$ y qué $N$.} El ajuste a $n_s$ y $A_s$ pide $f = \fsol\Mp$ y $N = \Nsol$.
+Para cumplir las cotas de $r$ con el $n_s$ central haría falta $N \ge \NparaBKquince$, es
+decir, $f \le \NparaBKquincef\Mp$ (Planck+BK15), o $N \ge \NparaBK$ y $f \le \NparaBKf\Mp$
+(BICEP/Keck 2018), siempre con $f \ge \fmin\Mp$ para que $r \ge 0$: más e-folds de los que
+da cualquier historia estándar de recalentamiento (VI.4).
+
+\textbf{Qué tan natural es ese $f$.} El atractivo del modelo era la naturalidad de su
+planitud, pero exige $f > \Mp$, y en eso no es natural. La simetría que protege el potencial
+es global, y se espera que la gravedad cuántica no respete simetrías globales: los
+operadores que la rompen están suprimidos por potencias de $f/\Mp$, que aquí no es pequeño, y
+la teoría efectiva con una sola cosenoide deja de estar bajo control. La conjetura de
+gravedad débil lo cuantifica. Arkani-Hamed, Motl, Nicolis y Vafa~\cite{wgc} la extienden a
+los axiones como $S_{\text{inst}} \lesssim \Mp/f$, donde $S_{\text{inst}}$ es la acción del
+instantón que genera el potencial, y la apoyan en el resultado de Banks, Dine, Fox y
+Gorbatov sobre compactificaciones de cuerdas: o $f$ no puede superar $\Mp$, o aparece un
+instantón de acción anómalamente pequeña. Con $f = \fsol\Mp$, la cota exige
+$S_{\text{inst}} \lesssim \Sinst$ si la masa de Planck que aparece en ella es la reducida, y
+$S_{\text{inst}} \lesssim \Sinstnr$ si es la no reducida, $\sqrt{8\pi}\Mp$. En los dos casos los armónicos superiores, de tamaño relativo
+$e^{-nS_{\text{inst}}}$, no están suprimidos: el potencial deja de ser un solo coseno y las
+predicciones de este examen pierden validez. El propio artículo señala que los modelos de
+inflación con escalares periódicos de constante de decaimiento super-planckiana se han
+resistido a una realización en teoría de cuerdas. Es la misma tensión que Planck registra
+desde el lado de los datos: el modelo solo se acerca a los observables con
+$f > \fmin\Mp$, y al crecer $f$ tiende a la inflación caótica cuadrática, también excluida
+por $r$ (VI.3).
+
+\seccion{Parte VI. Preguntas complementarias}
+
+\pregunta{VI.1. El campo al inicio de la inflación}
+
+\paso{Derivación.} (\ref{eq:phistar}) vale para cualquier número de e-folds hasta el
+final; con $N_{\text{tot}}$ da el campo inicial,
+$\phi_i = 2f\arcsin[\sin(\phi_e/2f)\,e^{-\Mp^2N_{\text{tot}}/2f^2}]$.
+
+\paso{Resultado.} Con $f = \fsol\Mp$:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$N_{\text{tot}}$ & 60 & 70 & 100 & 200 \\
+\midrule
+$\phi_i/f$ & $\phiisesenta$ & $\phiisetenta$ & $\phiicien$ & $\phiidoscientos$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paso{Discusión.} Con el $f$ de la Parte~V no hay ajuste fino: $N_{\text{tot}} \ge 100$
+pide $\phi_i/f \le \phiicien$, una fracción $\phiicienfrac$ del camino hasta el mínimo, porque con $f \gg \Mp$
+el número de e-folds crece rápido al alejarse del final. La situación cambia con $f$
+pequeño: como $\sin(\phi_i/2f) \propto e^{-\Mp^2N/2f^2}$, la distancia a la cima necesaria
+decrece exponencialmente con $N/F^2$. Las curvas de $f = 3$ y $2\Mp$ de la Gráfica~7 lo
+muestran, y con $f = \Mp$, $N_{\text{tot}} = 100$ exige $\phi_i/f \simeq \phiiunoMP$. Un
+valor así no solo es un ajuste fino de las condiciones iniciales: es mucho menor que las
+fluctuaciones cuánticas del campo durante la inflación, del orden de $H/2\pi$, de modo que la
+descripción clásica deja de valer cerca de la cima. Por tanto, el modelo con $f$ grande
+resuelve el problema de las condiciones iniciales pero falla con $r$, y con $f$ pequeño
+reduce $r$ al precio de un ajuste fino exponencial y de un $n_s$ inaceptable (VI.3).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figuras/g7_ntot.pdf}
+\end{figure}
+
+\pregunta{VI.2. Dinámica exacta}
+
+\paso{Derivación.} Con $N = \ln a$ como variable, $\pi \equiv d\phi/dN = \dot\phi/H$ y
+$\Mp = 1$. Por (\ref{eq:epsH}), $\epsilon_H = \pi^2/2$, y la ecuación de Friedmann se
+escribe $H^2 = (H^2\pi^2/2 + V)/3$, es decir,
+\begin{equation}
+  H^2 = \frac{V}{3 - \pi^2/2} .
+\end{equation}
+Como $\ddot\phi = H\frac{d}{dN}(H\pi) = H^2(\pi' - \epsilon_H\pi)$, con
+$H'/H = \dot H/H^2 = -\epsilon_H$, la ecuación de Klein-Gordon queda
+$H^2(\pi' - \pi^3/2) + 3H^2\pi + V' = 0$, y con la anterior,
+\begin{equation}
+  \frac{d\phi}{dN} = \pi, \qquad
+  \frac{d\pi}{dN} = -\left(3 - \frac{\pi^2}{2}\right)\left(\pi + \frac{V'}{V}\right) .
+  \label{eq:exacta}
+\end{equation}
+$m$ desaparece, porque solo entra $V'/V$: la trayectoria en función de $N$ no depende de
+$m$, que solo fija la escala de tiempo y de $H$. Se integra con un Runge-Kutta de orden 8
+(DOP853, tolerancia relativa $10^{-11}$) hasta $\epsilon_H = 1$, con $f = \fsol\Mp$ y
+$\phi_i = \phiisetenta f$, el valor de VI.1 para $N_{\text{tot}} = 70$. La velocidad
+inicial de slow-roll es $\dot\phi_{sr} = -V'/\sqrt{3V}$, y para
+$\dot\phi_i = k\,\dot\phi_{sr}$, con $k = 1$ y $\pm10$, se calcula $H_i$ con la energía
+cinética incluida y $\pi_i = \dot\phi_i/H_i$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figuras/g8_dinamica.pdf}
+\end{figure}
+
+\paso{Resultado.} Con la velocidad de slow-roll, la inflación exacta dura
+$N_{\text{tot}} = \Ntotnum$ e-folds, frente a los 70 de la aproximación: el slow-roll se
+queda corto en $\errsr$ e-folds, un $\errsrpct$~por ciento. La diferencia se acumula sobre
+todo al final: a 60 e-folds del final exacto, $\epsilon_H = \epsHsesenta$ y
+$\esr = \epssrsesenta$; a 10, $\epsHdiez$ y $\epssrdiez$; a uno, $\epsHuno$ y $\epssruno$.
+Como $\esr$ adelanta la llegada a 1, la aproximación termina la inflación antes de
+tiempo. Con $\dot\phi_i = +10\,\dot\phi_{sr}$ la inflación dura $\Ntotmas$ e-folds, porque el
+campo avanza de más durante el transitorio, y con $-10\,\dot\phi_{sr}$, $\Ntotmenos$,
+porque primero sube hacia la cima. En el panel de $\epsilon_H$ se ve el transitorio: con
+$-10\,\dot\phi_{sr}$, $\epsilon_H$ cae a cero cuando el campo se detiene y cambia de
+sentido.
+
+\textbf{La solución es un atractor.} Pasado el transitorio, las tres soluciones tienen la
+misma velocidad a un mismo valor del campo: en $\phi_*$ de $N = 60$ sus $\pi$ difieren en
+una parte en $\atractor$. En el espacio de fases recorren la misma curva, desplazadas solo en
+el tiempo, y por eso las tres curvas de $\epsilon_H$ son la misma corrida en $N$. La fricción
+de Hubble borra la velocidad inicial: la energía cinética sobrante decae como $a^{-6}$, y la
+velocidad queda a menos del 1~por ciento de la de slow-roll, al mismo $\phi$, a los
+$\Ntrans$ e-folds como mucho.
+
+\paso{Verificación.} Con tolerancia relativa $10^{-8}$ en vez de $10^{-11}$, $N_{\text{tot}}$
+cambia en $\convNtot$. La ecuación (\ref{eq:exacta}) se deduce también en el comprobador
+simbólico, que además verifica que $H^2 = V/(3 - \pi^2/2)$ satisface la ecuación de
+Friedmann.
+
+\pregunta{VI.3. Límites}
+
+\paso{(a) $f \gg \Mp$.} Es el límite (\ref{eq:limite}) de IV.5:
+$n_s \to 1 - 2/(N + \frac12)$ y $r \to 8/(N + \frac12)$, que para $N \gg 1$ son
+$1 - 2/N$ y $8/N$. Son exactamente las predicciones de $V = \frac12 m_\phi^2\phi^2$: ahí
+$\esr = 2\Mp^2/\phi^2$, $\nsr = \esr$, el final está en $\phi_e = \sqrt2\Mp$ y
+$N = (\phi_*^2 - \phi_e^2)/4\Mp^2$, así que $\esr(\phi_*) = 1/(2N + 1)$,
+$n_s - 1 = -4\esr = -2/(N + \frac12)$ y $r = 16\esr = 8/(N + \frac12)$. La razón física es
+(\ref{eq:cuadratico}): con $f \gg \Mp$, los últimos 60 e-folds ocurren a
+$\phi_* = \sqrt{4N + 2}\,\Mp = \phicaot\Mp$ del mínimo, distancia pequeña frente a $\pi f$,
+donde el potencial es cuadrático. Numéricamente, con $N = 60$ y $f = 10^3\Mp$, $n_s = \nsmil$ y $r = \rmil$,
+igual en las cifras mostradas que $1 - 2/(N + \frac12) = \nscaot$ y $8/(N + \frac12) =
+\rcaot$; las formas $1 - 2/N = \nscaotN$ y $8/N = \rcaotN$ difieren en el término de orden
+$1/N^2$. En la Gráfica~5 las curvas se aplanan hacia esos valores.
+
+\paso{(b) $f \lesssim \Mp$.} Ahora la inflación ocurre cerca de la cima, donde $\tan x_*$ es
+pequeño. Por (\ref{eq:phistar}), $\tan^2x_* \simeq \sin^2x_* \simeq
+[2F^2/(1 + 2F^2)]e^{-N/F^2}$, de modo que $r = 8\tan^2x_*/F^2$ está suprimido
+exponencialmente, como $e^{-N\Mp^2/f^2}$. En cambio, $n_s - 1 = -(1 + 2\tan^2x_*)/F^2 \to
+-\Mp^2/f^2$: lo domina $\nsr \simeq -1/(2F^2)$, la curvatura negativa de la cima, que no
+depende de $N$ y se hace grande al bajar $f$. Con $N = 60$: $f = 2\Mp$ da $n_s = \nsFdos$ y
+$r = \rFdos$, y $f = \Mp$ da $n_s = \nsFuno$ y $r = \rFuno$.
+
+\paso{Verificación.} Límites exactos con sympy de las expresiones completas, y los valores
+numéricos citados, impresos por el cuaderno.
+
+\pregunta{VI.4. Recalentamiento}
+
+\paso{Derivación.} Entre $a_e$ y el comienzo de la radiación, $a_{rh} = a_e e^{N_{rh}}$, la
+densidad evoluciona como $\rho \propto a^{-3(1+w)}$, así que
+$\rho_{rh} = \rho_e e^{-3(1+w)N_{rh}}$ y $T_{rh} = T_e e^{-3(1+w)N_{rh}/4}$, donde $T_e$ es la
+temperatura que se tendría con recalentamiento instantáneo, $\rho_e = \frac{\pi^2}{30}g_*T_e^4$.
+Desde $a_{rh}$, con radiación y $g_*$ constante, $a_{rh}/a_0 = T_0/T_{rh}$. Entonces
+\begin{equation}
+  \ln\frac{a_e}{a_0} = -N_{rh} + \ln\frac{T_0}{T_{rh}}
+  = \ln\frac{T_0}{T_e} - N_{rh} + \frac{3(1+w)}{4}N_{rh} .
+\end{equation}
+Con $H_e$ fijo, $N = \ln(a_eH_e/k_p)$ cambia lo mismo que $\ln a_e$:
+\begin{equation}
+  \Delta N = -N_{rh} + \frac{3(1+w)}{4}N_{rh} = -\frac{(1 - 3w)}{4}N_{rh} .
+\end{equation}
+
+\paso{Resultado.} Con $w = 0$, $\Delta N = -2.5$ para $N_{rh} = 10$ y $-5$ para
+$N_{rh} = 20$. A $f = \fsol\Mp$ fijo:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Caso & $N$ & $n_s$ & $r$ \\
+\midrule
+instantáneo & $\Nsol$ & $\nssol$ & $\rsol$ \\
+$w = 0$, $N_{rh} = 10$ & $\Nrhdiez$ & $\nsrhdiez$ & $\rrhdiez$ \\
+$w = 0$, $N_{rh} = 20$ & $\Nrhveinte$ & $\nsrhveinte$ & $\rrhveinte$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Una época de materia antes de la radiación baja $N$, y con él $n_s$, y sube $r$: el modelo
+se aleja aún más de Planck. Solo $w > 1/3$, una ecuación de estado rígida, aumentaría $N$, y
+$w = 1/3$ no lo cambia. Es lo que discuten Liddle y Leach~\cite{liddle2003}: el número de
+e-folds de la escala observada depende de la historia entre el final de la inflación y la
+nucleosíntesis, y con historias estándar su límite superior plausible ronda los 60, con el
+valor real hasta unos 10 por debajo. El valor de IV.3 está en ese límite superior.
+
+\paso{Verificación.} El comprobador simbólico rehace el cálculo de $\Delta N$, y un control
+negativo con el signo de $(1 - 3w)$ cambiado falla, como debe.
+
+\pregunta{VI.5. Excursión del campo}
+
+\paso{Resultado.} Con la expresión exacta del modelo, $\Delta\phi = \phi_e - \phi_* =
+\dphi\Mp$. La estimación de Lyth~\cite{lyth1997}, integrada con el $r(N')$ del propio
+modelo, da $\int_0^N\sqrt{r(N')/8}\,dN' = \lyth\Mp$, el mismo número. No es casualidad: en
+slow-roll, $\sqrt{r/8} = \sqrt{2\esr}$, y por (\ref{eq:sr}),
+$|d\phi/dN| = |\dot\phi|/H = \Mp^2|V'|/V = \sqrt{2\esr}\,\Mp$, de modo que la integral es la
+excursión exacta en esa aproximación. Si se toma $r$ constante e igual a $r_*$, como en la
+forma habitual de la cota, $N\sqrt{r_*/8} = \cruda\Mp$, una fracción $\crudafrac$ del valor
+real, porque
+$\esr$ crece hacia el final. En cualquier caso $\Delta\phi \gg \Mp$: es un modelo de campo
+grande, como exige la cota de Lyth para un $r$ observable.
+
+\paso{Verificación.} La cuadratura y la expresión exacta difieren en una parte en
+$\reslyth$, y la identidad $|d\phi/dN| = \Mp\sqrt{2\esr}$ se comprueba de forma
+simbólica.
+
+\pregunta{VI.6. Corrimiento del índice espectral}
+
+\paso{Derivación.} De (\ref{eq:phistar}), $2\sin x_*\cos x_*\,dx_*/dN = -\sin^2x_*/F^2$,
+es decir, $dx_*/dN = -\tan x_*/(2F^2)$, y
+$d\tan^2x_*/dN = 2\tan x_*\sec^2x_*\,dx_*/dN = -\tan^2x_*(1 + \tan^2x_*)/F^2$. Derivando
+(\ref{eq:ns}) y con $d/d\ln k \simeq -d/dN$:
+\begin{equation}
+  \alpha_s = \frac{dn_s}{d\ln k} \simeq -\frac{dn_s}{dN}
+  = -\frac{2\Mp^4}{f^4}\tan^2\frac{\phi_*}{2f}\left(1 + \tan^2\frac{\phi_*}{2f}\right) .
+\end{equation}
+
+\paso{Resultado.} En la solución de la Parte~V, $\alpha_s = \alphas$, negativo y pequeño,
+del orden de $(1 - n_s)^2$. Planck mide $-0.0045 \pm 0.0067$: el modelo queda a
+$\alphasig\sigma$, sin tensión. La medida de $\alpha_s$ no discrimina este modelo; lo hace
+$r$.
+
+\paso{Verificación.} Una derivada numérica centrada de $n_s(N)$ con paso $10^{-3}$ coincide
+con la expresión analítica en una parte en $\resalpha$, y la expresión se deduce también en
+el comprobador simbólico.
+
+\pregunta{VI.7. Perspectivas}
+
+La solución de V.3 predice $r = \rsol$, que ya está excluido por BICEP/Keck 2018: si el
+modelo fuera correcto, el experimento habría detectado la señal. Para LiteBIRD, con meta
+$\sigma(r) \sim 10^{-3}$~\cite{litebird}:
+\begin{itemize}
+  \item Una detección cerca de $r \simeq 0.09$ contradiría las cotas actuales; no es un
+        escenario realista.
+  \item El valor más pequeño que el modelo admite con $N = \Nsol$ y $n_s$ dentro de la
+        banda al 95~por ciento es $r = \rborde$, en el borde $n_s = \nsborde$, así que el
+        modelo predice una detección segura. El cociente con la meta, $\rborde/10^{-3} =
+        \sigLB$, es solo una cota superior de la significancia: la meta es para $r = 0$, y
+        con $r \approx 0.04$ la varianza cósmica de los modos B aumenta $\sigma(r)$. Aunque
+        fuera varias veces mayor, la detección seguiría siendo clara. Una detección con $r$
+        entre $10^{-3}$ y $0.04$ no lo salvaría: con $N = \Nsol$, el modelo no baja de
+        $\rborde$ dentro de la banda de $n_s$, y con el $n_s$ central $r = 10^{-2}$ ya exige
+        $N = \NparaLBdos$.
+  \item Una no detección, $r \lesssim 10^{-3}$, lo descartaría para cualquier $f$: con
+        $n_s = 0.9649$, $r = 10^{-3}$ exige $N = \NparaLB$, imposible con cualquier historia
+        razonable de recalentamiento.
+\end{itemize}
+Por tanto, el potencial natural en su forma mínima queda ya fuera, y LiteBIRD cerraría el
+caso en las dos direcciones. Lo que sobreviviría serían variantes que bajan $r$ cambiando
+la forma del potencial, por ejemplo con varios axiones o con armónicos superiores, que no
+son el modelo de este examen.
+
+\appendix
+\seccion{Código y verificación}
+\label{ap:codigo}
+
+El código es el cuaderno \texttt{Parcial3\_AV18012.ipynb}, que corre en Python 3 con
+numpy, scipy y matplotlib, también en Google Colab. Su núcleo son funciones puras y
+vectorizadas del modelo (en unidades de $\Mp$, con $F = f/\Mp$); cada celda posterior
+resuelve una pregunta, imprime lo que este informe cita y dibuja su gráfica. Al terminar
+escribe las ocho gráficas en \texttt{figuras/} y todas las cifras del texto en
+\texttt{cifras.tex}, que este documento carga: ningún número de los resultados está escrito a
+mano. Ejecutado en un directorio vacío produce el mismo cuaderno, las mismas cifras y las
+mismas figuras, byte a byte.
+
+El comprobador simbólico, \texttt{comprobar\_derivaciones.py} (sympy), parte de las
+definiciones del enunciado y verifica 29 resultados por un camino distinto del de este
+informe: derivando, sustituyendo o calculando límites, nunca copiando la fórmula que se
+comprueba. Dos de los controles son negativos, con un error introducido a propósito, y fallan
+como deben; si pasaran, el comprobador no estaría mirando nada.
+
+\begin{thebibliography}{99}
+\bibitem{dodelson} S.~Dodelson y F.~Schmidt, \emph{Modern Cosmology}, 2.ª ed., Academic
+  Press (2021). La inflación, en el cap.~7; los modos tensoriales y la polarización del CMB,
+  en el cap.~10.
+\bibitem{planckVI} Planck Collaboration, Planck 2018 results. VI. Cosmological parameters,
+  A\&A 641, A6 (2020), arXiv:1807.06209.
+\bibitem{planckX} Planck Collaboration, Planck 2018 results. X. Constraints on inflation,
+  A\&A 641, A10 (2020), arXiv:1807.06211. Sección~4.2 y tabla~5.
+\bibitem{bk18} BICEP/Keck Collaboration, Improved constraints on primordial gravitational
+  waves using Planck, WMAP, and BICEP/Keck observations through the 2018 observing season,
+  Phys.\ Rev.\ Lett.\ 127, 151301 (2021), arXiv:2110.00483.
+\bibitem{freese1990} K.~Freese, J.~A.~Frieman y A.~V.~Olinto, Natural inflation with pseudo
+  Nambu-Goldstone bosons, Phys.\ Rev.\ Lett.\ 65, 3233 (1990).
+\bibitem{adams1993} F.~C.~Adams, J.~R.~Bond, K.~Freese, J.~A.~Frieman y A.~V.~Olinto,
+  Natural inflation: particle physics models, power-law spectra for large-scale structure,
+  and constraints from COBE, Phys.\ Rev.\ D 47, 426 (1993), arXiv:hep-ph/9207245.
+\bibitem{liddle2003} A.~R.~Liddle y S.~M.~Leach, How long before the end of inflation were
+  observable perturbations produced?, Phys.\ Rev.\ D 68, 103503 (2003),
+  arXiv:astro-ph/0305263.
+\bibitem{lyth1997} D.~H.~Lyth, What would we learn by detecting a gravitational wave signal
+  in the CMB anisotropy?, Phys.\ Rev.\ Lett.\ 78, 1861 (1997), arXiv:hep-ph/9606387.
+\bibitem{baumann} D.~Baumann, TASI Lectures on Inflation, arXiv:0907.5424.
+\bibitem{litebird} LiteBIRD Collaboration, Probing cosmic inflation with the LiteBIRD cosmic
+  microwave background polarization survey, PTEP 2023, 042F01, arXiv:2202.02773.
+\bibitem{wgc} N.~Arkani-Hamed, L.~Motl, A.~Nicolis y C.~Vafa, The string landscape, black
+  holes and gravity as the weakest force, JHEP 06 (2007) 060, arXiv:hep-th/0601001.
+  Sección~2.4, ec.~(18).
+\bibitem{pecceiquinn} R.~D.~Peccei y H.~R.~Quinn, CP conservation in the presence of
+  pseudoparticles, Phys.\ Rev.\ Lett.\ 38, 1440 (1977).
+\end{thebibliography}
+
+\end{document}
