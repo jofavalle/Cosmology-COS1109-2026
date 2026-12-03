@@ -157,9 +157,82 @@ alpha = -sp.diff(ns_N, N)
 alpha_t = -2 * MP**4 / f**4 * t2 * (1 + t2)
 control("alpha_s = -2 (M_P/f)^4 tan^2 (1 + tan^2)", alpha - alpha_t)
 
+# VI.7 (extra): Mukhanov-Sasaki en tiempo conforme y su forma exacta en N = ln a.
+Nvar, ks = sp.symbols("N_var k", positive=True)
+a_f = sp.exp(Nvar)
+H_f = sp.Function("H")(Nvar)
+e1_f = sp.Function("eps1")(Nvar)
+e2_f = sp.Function("eps2")(Nvar)
+R_f = sp.Function("R")(Nvar)
+h_f = sp.Function("h")(Nvar)
+e1, e2, e3, Hs = sp.symbols("e1 e2 e3 H_s", positive=True)
+sust_hf = {
+    sp.diff(H_f, Nvar): -e1_f * H_f,
+    sp.diff(e1_f, Nvar): e1_f * e2_f,
+    sp.diff(e2_f, Nvar): e2_f * e3,
+}
+sust_val = {e1_f: e1, e2_f: e2, H_f: Hs}
+
+
+def dtau(expr):
+    """d/dtau = a H d/dN, aplicando las definiciones de los parametros de flujo de Hubble."""
+    d = a_f * H_f * sp.diff(expr, Nvar)
+    return sp.simplify(d.subs(sust_hf).subs(sust_val))
+
+
+def dtau2(expr):
+    d1 = (a_f * H_f * sp.diff(expr, Nvar)).subs(sust_hf)
+    d2 = (a_f * H_f * sp.diff(d1, Nvar)).subs(sust_hf)
+    return sp.simplify(d2.subs(sust_val))
+
+
+app_a = sp.simplify(dtau2(a_f) / a_f)
+control("a''/a = (aH)^2 (2 - eps_1)", app_a - (a_f * Hs)**2 * (2 - e1))
+
+z_f = a_f * MP * sp.sqrt(2 * e1_f)
+zpp_z = sp.simplify(dtau2(z_f) / z_f.subs(sust_val))
+zpp_z_esp = (a_f * Hs)**2 * (2 - e1 + sp.Rational(3, 2) * e2 + sp.Rational(1, 4) * e2**2
+                             - sp.Rational(1, 2) * e1 * e2 + sp.Rational(1, 2) * e2 * e3)
+control("z''/z en terminos de (eps_1, eps_2, eps_3)", zpp_z - zpp_z_esp)
+
+# Equivalencia entre v'' + (k^2 - z''/z) v = 0 (v = z R) y la EDO en N para R.
+v_f = z_f * R_f
+ms_v = sp.simplify((dtau2(v_f) + (ks**2 - zpp_z) * v_f.subs(sust_val))
+                   / (z_f.subs(sust_val) * (a_f * Hs)**2))
+edo_R = (sp.diff(R_f, Nvar, 2) + (3 - e1 + e2) * sp.diff(R_f, Nvar)
+         + (ks / (a_f * Hs))**2 * R_f)
+control("v'' + (k^2 - z''/z)v = 0  <=>  R_NN + (3 - eps_1 + eps_2) R_N + (k/aH)^2 R = 0",
+        ms_v - edo_R)
+Rp_sym = sp.symbols("R_p", positive=True)
+control("CONTROL NEGATIVO: amortiguamiento con -eps_2 en vez de +eps_2",
+        (ms_v - (edo_R - 2 * e2 * sp.diff(R_f, Nvar))).subs(sp.diff(R_f, Nvar), Rp_sym),
+        negativo=True)
+
+# Tensorial: u'' + (k^2 - a''/a) u = 0 (u = a M_P h / 2) <=> EDO en N para h.
+u_f = a_f * MP * h_f / 2
+ms_u = sp.simplify((dtau2(u_f) + (ks**2 - app_a) * u_f) / ((a_f * MP / 2) * (a_f * Hs)**2))
+edo_h = sp.diff(h_f, Nvar, 2) + (3 - e1) * sp.diff(h_f, Nvar) + (ks / (a_f * Hs))**2 * h_f
+control("u'' + (k^2 - a''/a)u = 0  <=>  h_NN + (3 - eps_1) h_N + (k/aH)^2 h = 0",
+        ms_u - edo_h)
+
+# Condicion inicial de Bunch-Davies: v' = -i k v => R_N = -(1 + eps_2/2 + i k/(aH)) R.
+bd_v = sp.simplify((dtau(v_f) + sp.I * ks * v_f.subs(sust_val)) / (z_f.subs(sust_val) * a_f * Hs))
+bd_R = sp.diff(R_f, Nvar) + (1 + e2 / 2 + sp.I * ks / (a_f * Hs)) * R_f
+control("Bunch-Davies: v' = -i k v  <=>  R_N = -(1 + eps_2/2 + i k/(aH)) R", bd_v - bd_R)
+
+# Conservacion del Wronskiano en N: d/dN [a^3 H eps_1 (R1 R2_N - R2 R1_N)] = 0.
+R1, R2 = sp.Function("R1")(Nvar), sp.Function("R2")(Nvar)
+W = a_f**3 * H_f * e1_f * (R1 * sp.diff(R2, Nvar) - R2 * sp.diff(R1, Nvar))
+dW = sp.diff(W, Nvar).subs(sust_hf)
+dW = dW.subs({
+    sp.diff(R1, Nvar, 2): -(3 - e1_f + e2_f) * sp.diff(R1, Nvar) - (ks / (a_f * H_f))**2 * R1,
+    sp.diff(R2, Nvar, 2): -(3 - e1_f + e2_f) * sp.diff(R2, Nvar) - (ks / (a_f * H_f))**2 * R2,
+})
+control("dW/dN = 0 para W = a^3 H eps_1 (R1 R2_N - R2 R1_N)", dW.subs(sust_val))
+
 malos = RESULTADOS.count(False)
 print()
 if malos:
     print(f"{malos} de {len(RESULTADOS)} controles NO dan lo esperado")
     raise SystemExit(1)
-print(f"TODO CORRECTO: {len(RESULTADOS)} controles, dos de ellos negativos que fallan como deben")
+print(f"TODO CORRECTO: {len(RESULTADOS)} controles, tres de ellos negativos que fallan como deben")

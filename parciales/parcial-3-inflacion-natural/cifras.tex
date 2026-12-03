@@ -1,5 +1,13 @@
 % Generado por Parcial3_AV18012.ipynb: no se edita a mano.
+\newcommand{\AsMS}{2.068\times 10^{-9}}
+\newcommand{\AsObs}{2.099\times 10^{-9}}
+\newcommand{\AsSL}{2.067\times 10^{-9}}
+\newcommand{\AsSRbg}{2.018\times 10^{-9}}
+\newcommand{\AtMS}{1.871\times 10^{-10}}
+\newcommand{\AtSL}{1.872\times 10^{-10}}
+\newcommand{\AtSRbg}{1.874\times 10^{-10}}
 \newcommand{\Atsol}{1.898\times 10^{-10}}
+\newcommand{\BKsesentaycinco}{0.23}
 \newcommand{\Fborde}{5.57}
 \newcommand{\Fcotaquince}{6.54}
 \newcommand{\Fexacto}{9.59}
@@ -11,6 +19,7 @@
 \newcommand{\Na}{56.53}
 \newcommand{\Ncerodos}{62.31}
 \newcommand{\Ndieciseis}{59.63}
+\newcommand{\NentraBK}{69.2}
 \newcommand{\Nexacto}{58.4}
 \newcommand{\Nexactogs}{57.4}
 \newcommand{\Nminimo}{56.48}
@@ -33,25 +42,51 @@
 \newcommand{\Sinstnr}{0.56}
 \newcommand{\Te}{2.40\times 10^{15}}
 \newcommand{\Vfin}{5.85\times 10^{15}}
+\newcommand{\alphaMS}{-5.56\times 10^{-4}}
 \newcommand{\alphas}{-5.38\times 10^{-4}}
 \newcommand{\alphasig}{0.59}
 \newcommand{\atractor}{4\times 10^{-9}}
 \newcommand{\cocientealtura}{8.6\times 10^{-15}}
 \newcommand{\coefTe}{0.4108}
+\newcommand{\consMS}{-2.97}
+\newcommand{\convMSpost}{1.2\times 10^{-7}}
+\newcommand{\convMSq}{1.9\times 10^{-5}}
+\newcommand{\convMSrtol}{2.4\times 10^{-10}}
 \newcommand{\convNtot}{2\times 10^{-9}}
+\newcommand{\credBKdieciocho}{100.00}
+\newcommand{\credP}{81.4}
+\newcommand{\credPBK}{98.7}
+\newcommand{\credPBKcinco}{98.7}
+\newcommand{\credPcinco}{80.9}
 \newcommand{\cruda}{6.28}
 \newcommand{\crudafrac}{0.48}
 \newcommand{\ctecal}{22.79}
 \newcommand{\dNdecada}{2.303}
+\newcommand{\difAsMSSL}{+0.032}
+\newcommand{\difAsMSbg}{+2.47}
+\newcommand{\difAsMSobs}{-1.47}
+\newcommand{\difAsbgsr}{-3.85}
+\newcommand{\difAsfacSL}{+1.43}
+\newcommand{\difAshub}{+0.99}
+\newcommand{\difAtMSbg}{-0.12}
+\newcommand{\difnsFD}{2.9\times 10^{-7}}
+\newcommand{\difnsMS}{-0.0004}
+\newcommand{\difrMS}{+0.00008}
 \newcommand{\dphi}{13.090}
 \newcommand{\efinres}{2\times 10^{-14}}
 \newcommand{\epsHdiez}{0.0466}
 \newcommand{\epsHsesenta}{0.0056}
 \newcommand{\epsHuno}{0.3623}
+\newcommand{\epsdosMS}{0.0239}
 \newcommand{\epsres}{1\times 10^{-8}}
 \newcommand{\epssrdiez}{0.0483}
 \newcommand{\epssrsesenta}{0.0057}
 \newcommand{\epssruno}{0.4602}
+\newcommand{\epsunoMS}{0.0058}
+\newcommand{\errPLs}{1.7\times 10^{-6}}
+\newcommand{\errPLt}{1.7\times 10^{-6}}
+\newcommand{\errWronskS}{9.0\times 10^{-9}}
+\newcommand{\errWronskT}{8.4\times 10^{-9}}
 \newcommand{\errsr}{1.15}
 \newcommand{\errsrpct}{1.6}
 \newcommand{\etaedecimo}{-49.000}
@@ -81,6 +116,9 @@
 \newcommand{\msol}{1.75\times 10^{16}}
 \newcommand{\nsFdos}{0.750}
 \newcommand{\nsFuno}{0.000}
+\newcommand{\nsMS}{0.9645}
+\newcommand{\nsSL}{0.9645}
+\newcommand{\nsSRbg}{0.9643}
 \newcommand{\nsborde}{0.9567}
 \newcommand{\nscaot}{0.96694}
 \newcommand{\nscaotN}{0.96667}
@@ -94,6 +132,9 @@
 \newcommand{\nsrhdiez}{0.9635}
 \newcommand{\nsrhveinte}{0.9620}
 \newcommand{\nssol}{0.9649}
+\newcommand{\ntMS}{-0.0117}
+\newcommand{\ntSL}{-0.0117}
+\newcommand{\ntSRbg}{-0.0116}
 \newcommand{\ntsol}{-0.0113}
 \newcommand{\perres}{2\times 10^{-15}}
 \newcommand{\phicaot}{15.6}
@@ -114,9 +155,16 @@
 \newcommand{\phisesentacinco}{0.61}
 \newcommand{\phisesentadiez}{1.66}
 \newcommand{\phisesentaocho}{1.35}
+\newcommand{\plkbkrcerodos}{0.057}
+\newcommand{\plkbkrcinco}{0.062}
+\newcommand{\plkrcerodos}{0.101}
+\newcommand{\plkrcinco}{0.107}
 \newcommand{\quadres}{1\times 10^{-15}}
 \newcommand{\rFdos}{5.4\times 10^{-7}}
 \newcommand{\rFuno}{4.7\times 10^{-26}}
+\newcommand{\rMS}{0.0905}
+\newcommand{\rSL}{0.0905}
+\newcommand{\rSRbg}{0.0928}
 \newcommand{\rborde}{0.0442}
 \newcommand{\rcaot}{0.13223}
 \newcommand{\rcaotN}{0.13333}

@@ -48,11 +48,13 @@
 \section*{Resumen}
 
 Se estudia el potencial natural $V(\phi) = m^4[1 + \cos(\phi/f)]$ en la aproximación de
-slow-roll y con la dinámica exacta. Todas las relaciones que el enunciado pide demostrar se
-deducen aquí; cada forma cerrada se comprobó con un comprobador simbólico (29 controles,
-apéndice~\ref{ap:codigo}) y cada número, con el cuaderno \texttt{Parcial3\_AV18012.ipynb},
-del que salen las ocho gráficas y todas las cifras del texto. El resultado central es la
-solución autoconsistente de la Parte~V:
+slow-roll y con la dinámica exacta, incluyendo los dos extras opcionales del enunciado: los
+contornos reales de Planck~2018 y BICEP/Keck en el plano $n_s$-$r$ (V.4) y el espectro
+primordial exacto integrando la ecuación de Mukhanov-Sasaki (VI.7). Todas las relaciones que
+el enunciado pide demostrar se deducen aquí; cada forma cerrada se comprobó con un comprobador
+simbólico (36 controles, apéndice~\ref{ap:codigo}) y cada número, con el cuaderno
+\texttt{Parcial3\_AV18012.ipynb}, del que salen todas las gráficas y todas las cifras del
+texto. El resultado central es la solución autoconsistente de la Parte~V:
 \begin{center}
 \begin{tabular}{ccccc}
 \toprule
@@ -632,6 +634,52 @@ frente a $\rsol$), y la comparación con esa cota se hace en su escala en V.3 y 
 pequeño las curvas salen del cuadro por la izquierda, porque $n_s$ cae muy por debajo de
 0.94 (VI.3).
 
+\paso{Opcional: los contornos reales.} La banda y las rectas tratan $n_s$ y $r$ como
+independientes. La Gráfica~\ref{fig:g6b} confronta las mismas curvas con la distribución
+posterior conjunta, en las dos escalas de $r$.
+
+\begin{figure}[H]
+  \centering
+  % Va como 6b para no mover la numeración de las gráficas que fija el enunciado.
+  \addtocounter{figure}{-1}%
+  \renewcommand{\thefigure}{\arabic{figure}b}%
+  \renewcommand{\theHfigure}{\arabic{figure}b}%
+  \includegraphics[width=\textwidth]{figuras/g6b_contornos.pdf}
+  \caption{Plano $n_s$-$r$ con los contornos reales al 68~por ciento (oscuro) y al 95~por
+    ciento (claro): Planck~2018 TT,TE,EE+lowE+lensing (verde) y Planck+BK15 (azul), de las
+    cadenas del Planck Legacy Archive, y en (b) también Planck+BK18+BAO (rojo oscuro,
+    densidad publicada por BICEP/Keck~XIII~\cite{bk18}). (a) $r$ en $k_p$, con la cota
+    $r_{0.05} < 0.036$ de BICEP/Keck~2018 (punteada). (b) $r$ en
+    $k = 0.002\,\mathrm{Mpc}^{-1}$, con el modelo evaluado $\ln(0.05/0.002)$ e-folds antes.
+    Las curvas son $N = 50$, 55, 60 y 65 con $f/\Mp$ de 1 a 30, y los números sobre la de
+    $N = 60$ dan $f/\Mp$; la estrella es la solución de V.2; el segmento rojo, el límite
+    cuadrático $\phi^2$ ($f \to \infty$) con $N$ de 50 a 60; y la línea negra, el potencial
+    lineal, separa los potenciales convexos de los cóncavos.}
+  \label{fig:g6b}
+\end{figure}
+
+{\setlength{\emergencystretch}{2em}%
+Para los contornos se usaron las cadenas MCMC oficiales de Planck~2018 (PR3, Planck Legacy
+Archive) para TT,TE,EE+lowE+lensing y para la misma combinación con BK15, que allí se llaman
+\path{base_r_plikHM_TTTEEE_lowl_lowE_lensing} y
+\path{base_r_plikHM_TTTEEE_lowl_lowE_BK15_lensing}. Se descartó el 30~por ciento inicial
+como \emph{burn-in} y las densidades 2D al 68 y 95~por ciento se estimaron con
+\texttt{getdist}. Las cotas marginalizadas al 95~por ciento que dan esas cadenas son
+$r_{0.05} < \plkrcinco$ y $r_{0.002} < \plkrcerodos$ para Planck solo, y
+$r_{0.05} < \plkbkrcinco$ y $r_{0.002} < \plkbkrcerodos$ para Planck+BK15; esta última queda a
+una milésima de la del enunciado, 0.056. A ellas se añade la densidad 2D que publica
+BICEP/Keck~XIII~\cite{bk18} para Planck+BK18+BAO, que está en el plano $(n_s, r_{0.002})$.\par}
+
+Los contornos conjuntos confirman y precisan el resultado de V.3. En la distribución 2D de
+Planck solo, la solución autoconsistente de V.2 cae en el contorno de credibilidad del
+$\credPcinco$~por ciento en $r_{0.05}$ ($\credP$~por ciento en $r_{0.002}$): todavía dentro de
+la región al 95~por ciento. Al añadir BK15, la solución pasa al $\credPBKcinco$~por ciento en
+$r_{0.05}$ ($\credPBK$~por ciento en $r_{0.002}$), ya fuera del contorno al 95~por ciento. Con
+Planck+BK18+BAO la densidad posterior en el punto de V.2 es prácticamente nula, y ninguna
+curva con $N \le 65$ entra en la región al 95~por ciento: la de $N = 65$ llega a
+$\BKsesentaycinco$ veces el nivel de ese contorno, y la primera que lo toca es la de
+$N = \NentraBK$, muy por encima de los $\Nsol$ del recalentamiento instantáneo.
+
 \pregunta{V.5. Discusión}
 
 \textbf{Compatibilidad.} No. La solución autoconsistente cae en el centro de la banda de
@@ -916,6 +964,161 @@ caso en las dos direcciones. Lo que sobreviviría serían variantes que bajan $r
 la forma del potencial, por ejemplo con varios axiones o con armónicos superiores, que no
 son el modelo de este examen.
 
+\pregunta{VI.7 (reto opcional). Espectro exacto de Mukhanov-Sasaki}
+
+\paso{Derivación.} Para calcular los espectros primordiales sin recurrir a la aproximación de
+slow-roll de la ecuación (3) del enunciado, se cuantizan las perturbaciones lineales del sistema inflatón-métrica en tiempo
+conforme $d\tau = dt/a$ (denotando $' \equiv d/d\tau$)~\cite{baumann,mukhanov}. En términos de
+la perturbación de curvatura comóvil $\mathcal{R}_k$ y de las dos polarizaciones tensoriales
+$h_k$ ($+,\times$), las variables canónicas de Mukhanov-Sasaki son
+\begin{equation}
+  v_k \equiv z\,\mathcal{R}_k, \qquad z \equiv \frac{a\dot\phi}{H} = a\Mp\sqrt{2\epsilon_1},
+  \qquad u_k \equiv \frac{1}{2}\,a\Mp h_k ,
+  \label{eq:ms_vars}
+\end{equation}
+que satisfacen las ecuaciones de modo exactas
+\begin{equation}
+  v_k'' + \left(k^2 - \frac{z''}{z}\right) v_k = 0, \qquad
+  u_k'' + \left(k^2 - \frac{a''}{a}\right) u_k = 0 .
+  \label{eq:ms_tau}
+\end{equation}
+Usando los parámetros exactos de flujo de Hubble $\epsilon_1 \equiv -\dot H/H^2 =
+\pi^2/(2\Mp^2)$ (con $\pi \equiv d\phi/dN$), $\epsilon_2 \equiv d\ln\epsilon_1/dN =
+2\pi_N/\pi$ y $\epsilon_3 \equiv d\ln\epsilon_2/dN$, y la relación $d/d\tau = aH\,d/dN$, las
+masas efectivas en (\ref{eq:ms_tau}) se escriben sin aproximación como
+\begin{equation}
+  \frac{a''}{a} = (aH)^2(2 - \epsilon_1), \qquad
+  \frac{z''}{z} = (aH)^2\left(2 - \epsilon_1 + \frac{3}{2}\epsilon_2
+    + \frac{1}{4}\epsilon_2^2 - \frac{1}{2}\epsilon_1\epsilon_2
+    + \frac{1}{2}\epsilon_2\epsilon_3\right) .
+  \label{eq:zpp}
+\end{equation}
+Sustituyendo $v_k = z\mathcal{R}_k$ y $u_k = \frac{1}{2}a\Mp h_k$ en (\ref{eq:ms_tau}) y
+pasando a $N = \ln a$ como variable independiente, los términos con $\epsilon_3$ se cancelan y
+se obtienen directamente las ecuaciones exactas para $\mathcal{R}_k$ y $h_k$:
+\begin{equation}
+  \frac{d^2\mathcal{R}_k}{dN^2} + (3 - \epsilon_1 + \epsilon_2)\frac{d\mathcal{R}_k}{dN}
+    + \left(\frac{k}{aH}\right)^2\mathcal{R}_k = 0, \qquad
+  \frac{d^2 h_k}{dN^2} + (3 - \epsilon_1)\frac{dh_k}{dN}
+    + \left(\frac{k}{aH}\right)^2 h_k = 0 .
+  \label{eq:ms_N}
+\end{equation}
+Esta forma solo requiere $\epsilon_1$ y $\epsilon_2 = 2\pi_N/\pi$, que vienen directamente de
+la dinámica exacta del fondo de VI.2, y hace manifiesto el congelamiento superhorizonte: para
+$k \ll aH$, $\mathcal{R}_k = \text{const}$ y $h_k = \text{const}$ son soluciones exactas,
+y el otro modo se apaga, con $d\mathcal{R}_k/dN \propto (a^3H\epsilon_1)^{-1}$ y
+$dh_k/dN \propto (a^3H)^{-1}$.
+
+En el régimen subhorizonte profundo ($q_0 \equiv k/(a_i H_i) \gg 1$), el vacío de
+Bunch-Davies fija $v_k(\tau_i) = (2k)^{-1/2} e^{-ik\tau_i}$ y $v_k'(\tau_i) = -ik v_k(\tau_i)$
+(y análogamente para $u_k$). Descartando la fase global irrelevante y pasando a $N$,
+\begin{equation}
+  \mathcal{R}_k(N_i) = \frac{1}{z_i\sqrt{2k}}, \qquad
+  \left.\frac{d\mathcal{R}_k}{dN}\right|_{N_i} =
+    -\left(1 + \frac{\epsilon_{2,i}}{2} + i q_0\right)\mathcal{R}_k(N_i),
+  \label{eq:bd}
+\end{equation}
+y para $h_k$, $h_k(N_i) = 2/(a_i\Mp\sqrt{2k})$ con $dh_k/dN|_{N_i} = -(1 + iq_0)h_k(N_i)$.
+La condición de cuantización canónica $W[v_k, v_k^*] = v_k v_k'^* - v_k^* v_k' = i$, que
+con $v_k = z\mathcal{R}_k$ y $d/d\tau = aH\,d/dN$ se escribe en $\mathcal{R}_k$, implica la
+conservación exacta en $N$ del Wronskiano
+\begin{equation}
+  \mathcal{W}_s(N) \equiv 2aH z^2\,\mathrm{Im}(\mathcal{R}_k^*\partial_N\mathcal{R}_k) = -1
+  \label{eq:wronsk}
+\end{equation}
+(y análogamente para $h_k$ con $z^2 \to a^2\Mp^2/4$). Integrando (\ref{eq:ms_N}) desde $q_0 = 400$
+hasta 8 e-folds después del cruce del horizonte ($k = a_*H_*$), los espectros de potencias
+adimensionales quedan determinados por los valores congelados:
+\begin{equation}
+  \mathcal{P}_{\mathcal{R}}(k) = \frac{k^3}{2\pi^2}|\mathcal{R}_k|^2, \qquad
+  \mathcal{P}_t(k) = 2\cdot\frac{k^3}{2\pi^2}|h_k|^2 .
+  \label{eq:espectros}
+\end{equation}
+
+\paso{Resultado.} Se integró el fondo exacto de VI.2 con los parámetros $(f, m)$ de V.2
+partiendo de 85 e-folds antes del final ($\epsilon_1 = 1$), fijando el pivote
+$k_p = 0.05\,\mathrm{Mpc}^{-1}$ a $N = \Nsol$ e-folds del final, y se resolvieron 49 modos en
+$\ln(k/k_p) \in [-7, 7]$. Para aislar el origen de las desviaciones respecto a la ecuación (3)
+del enunciado, la tabla compara cuatro niveles de aproximación en $k_p$: (i) el slow-roll de
+V.2; (ii) esa misma ecuación evaluada en el campo del fondo exacto; (iii) la aproximación de
+Stewart-Lyth~\cite{stewartlyth}, que añade al orden dominante los términos de orden siguiente
+en los parámetros de flujo,
+$\mathcal{P}_{\mathcal{R}}^{\mathrm{SL}} = \frac{H^2}{8\pi^2\Mp^2\epsilon_1}[1 - 2(C+1)\epsilon_1 - C\epsilon_2]$
+y $\mathcal{P}_t^{\mathrm{SL}} = \frac{2H^2}{\pi^2\Mp^2}[1 - 2(C+1)\epsilon_1]$,
+con $C = \gamma_E + \ln 2 - 2 \simeq -0.7296$; y (iv) la solución exacta de Mukhanov-Sasaki.
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Aproximación en $k_p$ & $A_s$ & $A_t$ & $r$ & $n_s$ & $n_t$ \\
+\midrule
+(i) Slow-roll de V.2 & $\AsObs$ & $\Atsol$ & $\rsol$ & $\nssol$ & $\ntsol$ \\
+(ii) Ec.~(3), fondo exacto & $\AsSRbg$ & $\AtSRbg$ & $\rSRbg$ & $\nsSRbg$ & $\ntSRbg$ \\
+(iii) Stewart-Lyth & $\AsSL$ & $\AtSL$ & $\rSL$ & $\nsSL$ & $\ntSL$ \\
+(iv) Mukhanov-Sasaki & $\AsMS$ & $\AtMS$ & $\rMS$ & $\nsMS$ & $\ntMS$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/g9_modo_ms.pdf}
+  \caption{Evolución del modo pivote $k_p = 0.05\,\mathrm{Mpc}^{-1}$ integrado con
+    (\ref{eq:ms_N}) desde $q_0 = 400$ hasta 8 e-folds después del cruce del horizonte
+    ($N = N_*$, línea punteada). (a) Amplitudes adimensionales $\sqrt{\mathcal{P}_{\mathcal{R}}}$
+    y $\sqrt{\mathcal{P}_t}$ en escala logarítmica. (b) Partes real e imaginaria y módulo de
+    $\mathcal{R}_{k_p}$ normalizados a su valor congelado alrededor del cruce.}
+  \label{fig:g9}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/g10_espectro_ms.pdf}
+  \caption{Espectros primordiales exactos de Mukhanov-Sasaki frente a la ecuación (3) del
+    enunciado (slow-roll, en los rótulos) evaluada en el fondo exacto, para
+    $\ln(k/k_p) \in [-7, 7]$. (a) Espectros
+    escalar (azul) y tensorial (naranja): continuos, los exactos; discontinuos, la ecuación
+    (3). (b) Desviación porcentual de los exactos respecto a la ecuación (3), comparada con
+    la que predice Stewart-Lyth (curvas punteada y de trazo y punto).}
+  \label{fig:g10}
+\end{figure}
+
+La comparación separa las dos fuentes de error de la ecuación (3):
+\begin{itemize}
+  \item En amplitud escalar, $A_s^{\mathrm{MS}}$ difiere en $\difAsMSbg$~por ciento de la
+        ecuación (3) evaluada en el fondo exacto, y en $\difAsMSobs$~por ciento del $A_s$ de
+        Planck que fija V.2. La diferencia con V.2 tiene dos partes de signo contrario. El
+        fondo exacto desplaza $\phi_*$ (el mismo efecto que en VI.2, donde el slow-roll se
+        queda corto en $\errsr$ e-folds), y eso cambia la ecuación (3) en un
+        $\difAsbgsr$~por ciento. Las correcciones de orden siguiente la suben después: un
+        $\difAshub$~por ciento al pasar de $V$ y $\esr$ a $H^2$ y $\epsilon_1$ exactos en el
+        mismo punto, y un $\difAsfacSL$~por ciento por el corchete de Stewart-Lyth, que es
+        positivo porque, con $\epsilon_1 = \epsunoMS$ y $\epsilon_2 = \epsdosMS$, el término
+        $-C\epsilon_2$ pesa más que $-2(C+1)\epsilon_1$. Entre Stewart-Lyth y
+        Mukhanov-Sasaki la discrepancia es solo de $\difAsMSSL$~por ciento, del orden de
+        $\epsilon_2^2$.
+  \item En el sector tensorial la corrección es mucho menor ($\difAtMSbg$~por ciento frente a
+        la ecuación (3) en el fondo exacto), porque $a''/a$ no depende de $\epsilon_2$, que es
+        aquí el mayor de los parámetros de flujo.
+  \item Los observables espectrales cambian muy poco: $\Delta n_s = \difnsMS$,
+        $\Delta r = \difrMS$ y $\alpha_s^{\mathrm{MS}} = \alphaMS$ (frente a $\alphas$ en VI.6).
+        La relación de consistencia $r = -8n_t$ se cumple con una desviación de $\consMS$~por
+        ciento, debida al término de orden siguiente en $r/(-8n_t) = 1 + \mathcal{O}(\epsilon_1, \epsilon_2)$.
+        En consecuencia, la exclusión del modelo por BICEP/Keck~2018 obtenida en la Parte~V
+        se mantiene intacta al resolver las perturbaciones de forma exacta.
+\end{itemize}
+
+\paso{Verificación.} Las identidades (\ref{eq:zpp}) a (\ref{eq:bd}) y la conservación de
+(\ref{eq:wronsk}) se comprobaron simbólicamente con \path{comprobar_derivaciones.py}: seis
+controles positivos y uno negativo, que cambia el signo de $\epsilon_2$ en el amortiguamiento. Numéricamente:
+(i)~validado contra inflación de ley de potencias $V \propto e^{-\lambda\phi/\Mp}$ ($\lambda = 0.3$),
+donde existe solución exacta en funciones de Hankel, el integrador reproduce $\mathcal{P}_{\mathcal{R}}$
+y $\mathcal{P}_t$ con error relativo $\errPLs$ y $\errPLt$; (ii)~en $k_p$ del potencial natural,
+variar $q_0$ de 200 a 400 cambia $\mathcal{P}_{\mathcal{R}}$ en $\convMSq$, prolongar el
+congelamiento de 8 a 10 e-folds la cambia en $\convMSpost$, y refinar \texttt{rtol} de $10^{-10}$
+a $10^{-11}$ en $\convMSrtol$; (iii)~el Wronskiano (\ref{eq:wronsk}) se conserva a través del
+cruce del horizonte con error $\errWronskS$ (escalar) y $\errWronskT$ (tensorial); y (iv)~$n_s$
+extraído por ajuste cúbico local y por diferencias finitas centradas coincide en $\difnsFD$.
+
 \appendix
 \seccion{Código y verificación}
 \label{ap:codigo}
@@ -923,17 +1126,24 @@ son el modelo de este examen.
 El código es el cuaderno \texttt{Parcial3\_AV18012.ipynb}, que corre en Python 3 con
 numpy, scipy y matplotlib, también en Google Colab. Su núcleo son funciones puras y
 vectorizadas del modelo (en unidades de $\Mp$, con $F = f/\Mp$); cada celda posterior
-resuelve una pregunta, imprime lo que este informe cita y dibuja su gráfica. Al terminar
-escribe las ocho gráficas en \texttt{figuras/} y todas las cifras del texto en
-\texttt{cifras.tex}, que este documento carga: ningún número de los resultados está escrito a
-mano. Ejecutado en un directorio vacío produce el mismo cuaderno, las mismas cifras y las
-mismas figuras, byte a byte.
+resuelve una pregunta, imprime lo que este informe cita y dibuja su gráfica. Para los
+contornos reales de V.4, el script auxiliar \path{preparar_contornos_planck.py} procesa con
+\texttt{getdist} las cadenas oficiales PR3 del Planck Legacy Archive y la densidad 2D de
+BICEP/Keck~XIII, y genera el archivo compacto \path{datos/contornos_planck.npz}, que el
+cuaderno lee solo con numpy y scipy; en Colab basta subirlo junto al cuaderno, dentro de una
+carpeta \path{datos/}. Al terminar, el cuaderno escribe todas las gráficas en
+\texttt{figuras/} y todas las cifras del texto en \texttt{cifras.tex}, que este documento
+carga: ningún número de los resultados está escrito a mano. Ejecutado en un directorio vacío,
+con solo \path{datos/} al lado, produce el mismo cuaderno, las mismas cifras y las mismas
+figuras, byte a byte.
 
 El comprobador simbólico, \texttt{comprobar\_derivaciones.py} (sympy), parte de las
-definiciones del enunciado y verifica 29 resultados por un camino distinto del de este
+definiciones del enunciado y verifica 36 resultados por un camino distinto del de este
 informe: derivando, sustituyendo o calculando límites, nunca copiando la fórmula que se
-comprueba. Dos de los controles son negativos, con un error introducido a propósito, y fallan
-como deben; si pasaran, el comprobador no estaría mirando nada.
+comprueba (incluidas las ecuaciones de Mukhanov-Sasaki en $\tau$ y en $N$, la condición de
+Bunch-Davies y la conservación del Wronskiano). Tres de los controles son negativos, con un
+error introducido a propósito, y fallan como deben; si pasaran, el comprobador no estaría
+mirando nada.
 
 \begin{thebibliography}{99}
 \bibitem{dodelson} S.~Dodelson y F.~Schmidt, \emph{Modern Cosmology}, 2.ª ed., Academic
@@ -964,6 +1174,11 @@ como deben; si pasaran, el comprobador no estaría mirando nada.
   Sección~2.4, ec.~(18).
 \bibitem{pecceiquinn} R.~D.~Peccei y H.~R.~Quinn, CP conservation in the presence of
   pseudoparticles, Phys.\ Rev.\ Lett.\ 38, 1440 (1977).
+\bibitem{mukhanov} V.~F.~Mukhanov, H.~A.~Feldman y R.~H.~Brandenberger, Theory of
+  cosmological perturbations, Phys.\ Rep.\ 215, 203 (1992).
+\bibitem{stewartlyth} E.~D.~Stewart y D.~H.~Lyth, A more accurate analytic calculation of
+  the spectrum of cosmological perturbations produced during inflation, Phys.\ Lett.\ B
+  302, 171 (1993), arXiv:gr-qc/9302019.
 \end{thebibliography}
 
 \end{document}
