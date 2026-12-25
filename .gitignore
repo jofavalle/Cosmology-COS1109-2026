@@ -1,16 +1,26 @@
 .venv/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+
+# Auxiliares de LaTeX
 *.aux
-*.log
-*.out
-*.toc
 *.bbl
 *.bcf
 *.blg
-*.run.xml
-*.synctex.gz
 *.fdb_latexmk
 *.fls
+*.lof
+*.log
+*.lot
 *.nav
+*.out
+*.run.xml
 *.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Datos crudos de la Tarea 3: se descargan de muon-flux-analysis (33 MB)
+/tareas/tarea-3-muones-atmosfericos-icd-2026/analisis/tacachico
+/tareas/tarea-3-muones-atmosfericos-icd-2026/analisis/santa-tecla.txt
