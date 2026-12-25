@@ -1,0 +1,433 @@
+% Apuntes de Cosmología: ecuación de Boltzmann para la materia oscura fría, pasos 44 a 52.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm,microtype,xcolor,needspace}
+\usepackage[hidelinks,pdfauthor={José Francisco Argueta Valle},pdftitle={Ecuación de Boltzmann para la materia oscura fría}]{hyperref}
+\definecolor{desarrollo}{HTML}{1A4A9C}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 2pt}
+\allowdisplaybreaks
+% \paso{numero}{titulo}: los pasos se numeran de corrido en todos los apuntes de Boltzmann.
+\newcommand{\paso}[2]{\Needspace{5\baselineskip}\medskip{\bfseries\boldmath #1. #2}\par\nopagebreak}
+% En negro, lo que se vio en clase; en azul, el desarrollo.
+\newenvironment{clase}{\color{black}}{\par}
+\newenvironment{desarrollo}{\color{desarrollo}}{\par}
+
+\title{Ecuación de Boltzmann para la materia oscura fría}
+\author{José Francisco Argueta Valle}
+\date{Cosmología (COS1109), Universidad de El Salvador\\Clase del 23 de septiembre de 2026}
+
+\begin{document}
+\maketitle
+
+En negro va lo que se vio en la clase del Dr. Raúl Henríquez Ortiz; en azul, dos notas y el
+desarrollo completo. Los pasos y las ecuaciones siguen la numeración de los apuntes de los
+fotones (pasos 0 a 43, ecuaciones 1 a 55). Los resultados se comprueban en
+\texttt{comprobar\_materia\_oscura.py}, también contra CLASS.
+
+\begin{clase}
+
+\Needspace{12\baselineskip}
+\section*{Ecuación de Boltzmann para la materia oscura}
+
+¿Qué cambia y qué se simplifica cuando la especie es
+materia oscura fría?
+
+Perturbaciones de materia oscura\;$\longrightarrow$\;aglomeraciones de materia
+oscura que atraen a la materia bariónica (en el original, un esquema).
+
+Cuando transcurre el tiempo, esas aglomeraciones forman galaxias
+y cúmulos de galaxias.
+
+Dos diferencias fundamentales respecto a los fotones:
+
+\begin{itemize}
+\item Por definición, no interactúa con nada después de producirse.
+
+\item $v \ll c$\ (``fría''): no relativista en $\Lambda$CDM.
+\end{itemize}
+
+Por tanto usamos la ecuación de Boltzmann sin colisiones
+para partículas masivas.
+
+Para materia oscura $p/E \ll 1$. Estos factores suprimen el \textit{free streaming}:
+las partículas no se alejan libremente como los fotones.
+
+Conteo de potencias en $p/m$: conservamos únicamente $(p/m)^0$ y $(p/m)^1$,
+y despreciamos $(p/m)^2$ y órdenes superiores.
+
+$\longrightarrow$\ \textit{Bulk motion}, no dispersión de velocidades.
+
+$\longrightarrow$\ Tomar momentos de la ecuación.
+
+\[
+  \text{Ec. de Boltzmann para } f_c(x, p, t) \;\longrightarrow\; \text{multiplicar por } \frac{d^3p}{(2\pi)^3}\,p^\ell
+\]
+
+\[
+  \longrightarrow\; \text{integrar sobre } p
+\]
+
+\begin{itemize}
+\item Dos cantidades nuevas: densidad y velocidad del fluido.
+
+\[
+  n_c \equiv \int\!\frac{d^3p}{(2\pi)^3}\, f_c
+\]
+
+\[
+  v_c^i \equiv \frac{1}{n_c}\int\!\frac{d^3p}{(2\pi)^3}\,\frac{p\,\hat{p}^i}{E(p)}\, f_c
+\]
+\end{itemize}
+
+\end{clase}
+
+\begin{desarrollo}
+
+En el original faltaba $f_c$ dentro de la integral, y el denominador
+decía $E(c)$: es la energía $E(p) = \sqrt{p^2 + m^2}$ de cada partícula.
+
+\end{desarrollo}
+
+\begin{clase}
+
+Integrando el momento cero, el tercer término requiere integrar
+por partes:
+
+\[
+  \int\!\frac{d^3p}{(2\pi)^3}\, p\,\frac{\partial f_c}{\partial p} = -3\,n_c
+\]
+
+El cuarto término se anula idénticamente.
+
+\[
+  \frac{\partial n_c}{\partial t} + \frac{1}{a}\,\frac{\partial (n_c v_c^i)}{\partial x^i} + 3\bigl(H + \dot{\phi}\bigr)\,n_c = 0
+\]
+
+La ecuación de continuidad cosmológica.
+
+\end{clase}
+
+\begin{desarrollo}
+
+El cuarto término se anula a primer orden, no exactamente: lleva
+$\partial\psi$, que ya es de primer orden, por una integral angular
+que es cero para la $f$ isótropa de orden cero (paso 45).
+
+\end{desarrollo}
+
+\begin{clase}
+
+El último término viene de la métrica FLRW y sus perturbaciones:
+la dilución por la expansión del espacio.
+
+A orden cero:
+
+\[
+  \frac{\partial \bar{n}_c}{\partial t} + 3H\,\bar{n}_c = 0 \;\longrightarrow\;\bar{n}_c \propto a^{-3}
+\]
+
+``Exactamente lo que ya sabíamos por conservación de
+energía-momento.''
+
+\begin{itemize}
+\item Extrayendo la parte de primer orden. Perturbación de densidad:
+
+\[
+  n_c(x, t) = \bar{n}_c(t)\,\bigl[1 + \delta_c(x, t)\bigr]
+\]
+\end{itemize}
+
+Como $v_c$ y $\delta_c$ son de primer orden, podemos reemplazar $n_c \to \bar{n}_c$
+donde esa multiplique a una cantidad ya de primer orden.
+Dividiendo por $\bar{n}_c$, obtenemos la ecuación de continuidad linealizada:
+
+\[
+  \frac{\partial \delta_c}{\partial t} + \frac{1}{a}\,\frac{\partial v_c^i}{\partial x^i} + 3\dot{\phi} = 0
+\]
+
+``Necesitamos una segunda ecuación.''
+
+Tomando el primer momento: ahora multiplicamos por
+
+\[
+  \frac{d^3p}{(2\pi)^3}\,\frac{p\,\hat{p}^j}{E} \quad \text{e integramos.}
+\]
+
+Resultado, ecuación de momento (Euler):
+
+\[
+  \frac{\partial (n_c v_c^j)}{\partial t} + 4H\,n_c v_c^j + \frac{n_c}{a}\,\frac{\partial\psi}{\partial x^j} = 0
+\]
+
+Como $v_c$ ya es de primer orden, $n_c \to \bar{n}_c$ en todas partes, y usando $\bar{n}_c \propto a^{-3}$:
+
+\[
+  \frac{\partial v_c^j}{\partial t} + H\,v_c^j + \frac{1}{a}\,\frac{\partial\psi}{\partial x^j} = 0
+\]
+
+Un detalle importante: no aparece el término convectivo $(v\cdot\nabla)\,v$,
+habitual en la ecuación de Euler.
+
+\[
+  \left\{\begin{aligned} &\delta_c' + ik\,v_c + 3\phi' = 0 \\ &v_c' + \frac{a'}{a}\,v_c + ik\,\psi = 0 \end{aligned}\right.
+\]
+
+\end{clase}
+
+\begin{desarrollo}
+
+Continúa los apuntes del 21 y el 22 de septiembre
+(pasos 0 a 43, ecuaciones 1 a 55).
+
+\paso{44}{Planteamiento}
+
+La métrica es la de toda la serie, la del paso 0:
+
+\[
+  ds^2 = -(1 + 2\psi)\,dt^2 + a^2(1 + 2\phi)\,\delta_{ij}\,dx^i dx^j
+\]
+
+Para una partícula de masa $m$, con $E = \sqrt{p^2 + m^2}$, la velocidad es
+
+\[
+  \frac{dx^i}{dt} = \frac{p}{E}\,\frac{\hat{p}^i}{a}
+\]
+
+y el momento cambia por la expansión, por $\dot{\phi}$ y por el gradiente de $\psi$:
+
+\[
+  \frac{1}{p}\frac{dp}{dt} = -H - \dot{\phi} - \frac{E}{p}\,\frac{\hat{p}^i}{a}\,\frac{\partial\psi}{\partial x^i}
+\]
+
+Sin colisiones, $df_c/dt = 0$. Para $E = p$ es la (1) de los fotones:
+
+\[
+  \frac{\partial f_c}{\partial t} + \frac{p}{E}\,\frac{\hat{p}^i}{a}\,\frac{\partial f_c}{\partial x^i} - p\,\frac{\partial f_c}{\partial p}\left[H + \dot{\phi} + \frac{E}{p}\,\frac{\hat{p}^i}{a}\,\frac{\partial\psi}{\partial x^i}\right] = 0 \tag{56}
+\]
+
+Las dos diferencias con los fotones son dos simplificaciones:
+
+\begin{itemize}
+\item sin colisiones, el lado derecho de (56) es cero;
+
+\item con $p/E \ll 1$, cada momento de $f_c$ cuesta un orden más en $p/m$.
+\end{itemize}
+
+Las dos cantidades del apunte son los momentos cero y uno de $f_c$:
+
+\[
+  n_c \equiv \int\!\frac{d^3p}{(2\pi)^3}\, f_c \tag{57}
+\]
+
+\[
+  n_c\, v_c^i \equiv \int\!\frac{d^3p}{(2\pi)^3}\,\frac{p\,\hat{p}^i}{E}\, f_c \tag{58}
+\]
+
+\paso{45}{Momento cero: la ecuación de continuidad}
+
+Se integra (56) con $\displaystyle \int d^3p/(2\pi)^3$, término a término.
+
+(i) Primero: $\displaystyle \int\!\frac{d^3p}{(2\pi)^3}\,\dfrac{\partial f_c}{\partial t} = \dfrac{\partial n_c}{\partial t}$.
+
+(ii) Transporte, por (58):
+
+\[
+  \frac{1}{a}\frac{\partial}{\partial x^i}\int\!\frac{d^3p}{(2\pi)^3}\,\frac{p\,\hat{p}^i}{E}\, f_c = \frac{1}{a}\,\frac{\partial (n_c v_c^i)}{\partial x^i}
+\]
+
+(iii) Expansión y $\dot{\phi}$: en esféricas, $d^3p = p^2\,dp\,d\Omega$, y por partes en $p$:
+
+\[
+  \int\!\frac{d^3p}{(2\pi)^3}\, p\,\frac{\partial f_c}{\partial p} = \int\!\frac{d\Omega}{(2\pi)^3}\Bigl\{\bigl[p^3 f_c\bigr]_0^\infty - 3\!\int_0^\infty\! p^2 f_c\, dp\Bigr\} = -3\,n_c \tag{59}
+\]
+
+porque $p^3 f_c \to 0$ en los dos extremos. Con el signo menos de (56),
+el término es $+3\bigl(H + \dot{\phi}\bigr)\,n_c$.
+
+(iv) Gradiente de $\psi$:
+
+\[
+  -\frac{1}{a}\,\frac{\partial\psi}{\partial x^i}\int\!\frac{d^3p}{(2\pi)^3}\, E\,\hat{p}^i\,\frac{\partial f_c}{\partial p}
+\]
+
+Como $\partial\psi/\partial x^i$ ya es de primer orden, basta la $f_c$ de orden cero,
+que es isótropa: solo depende de $p$. Y la integral angular es
+
+\[
+  \int\! d\Omega\,\hat{p}^i = 0
+\]
+
+El término se anula a primer orden; con la parte perturbada de $f_c$
+sería de segundo orden.
+
+Juntando los cuatro términos:
+
+\[
+  \boxed{\frac{\partial n_c}{\partial t} + \frac{1}{a}\,\frac{\partial (n_c v_c^i)}{\partial x^i} + 3\bigl(H + \dot{\phi}\bigr)\,n_c = 0} \tag{60}
+\]
+
+Es la conservación del número de partículas: lo que sale de un
+volumen por el flujo $n_c v_c$, más la dilución por la expansión $(H)$
+y por la perturbación del volumen espacial $(\dot{\phi})$.
+
+\paso{46}{Orden cero}
+
+Con $n_c = \bar{n}_c(t)$, sin gradientes ni potenciales:
+
+\[
+  \frac{d\bar{n}_c}{dt} = -3H\,\bar{n}_c \;\Longrightarrow\; \frac{d\ln \bar{n}_c}{dt} = -3\,\frac{d\ln a}{dt} \;\Longrightarrow\; \boxed{\bar{n}_c \propto a^{-3}} \tag{61}
+\]
+
+El número de partículas por volumen comóvil se conserva. Es lo
+mismo que da la conservación de energía-momento para un fluido
+sin presión, $\rho \propto a^{-3}$.
+
+\paso{47}{Primer orden: la continuidad linealizada}
+
+Se sustituye $n_c = \bar{n}_c\,(1 + \delta_c)$ en (60), con $\delta_c$, $v_c^i$ y $\dot{\phi}$ de primer orden:
+
+\[
+  \Bigl[\frac{d\bar{n}_c}{dt} + 3H\,\bar{n}_c\Bigr](1 + \delta_c) + \bar{n}_c\,\frac{\partial \delta_c}{\partial t} + \frac{\bar{n}_c}{a}\,\frac{\partial v_c^i}{\partial x^i} + 3\dot{\phi}\,\bar{n}_c + \mathcal{O}(2) = 0
+\]
+
+El corchete es cero por (61), y en el flujo y en el término de $\dot{\phi}$ el factor $1 + \delta_c$
+solo añadiría productos de dos cantidades de primer orden. Dividiendo por $\bar{n}_c$:
+
+\[
+  \boxed{\frac{\partial \delta_c}{\partial t} + \frac{1}{a}\,\frac{\partial v_c^i}{\partial x^i} + 3\dot{\phi} = 0} \tag{62}
+\]
+
+\paso{48}{Primer momento: la ecuación de Euler}
+
+Se multiplica (56) por $\dfrac{p\,\hat{p}^j}{E}$ y se integra. Término a término, a orden $(p/m)^1$:
+
+(i) $\displaystyle \int\!\frac{d^3p}{(2\pi)^3}\,\dfrac{p\,\hat{p}^j}{E}\,\dfrac{\partial f_c}{\partial t} = \dfrac{\partial (n_c v_c^j)}{\partial t}$, por (58).
+
+(ii) $\displaystyle \dfrac{1}{a}\dfrac{\partial}{\partial x^i}\int\!\frac{d^3p}{(2\pi)^3}\,\dfrac{p^2\,\hat{p}^i\hat{p}^j}{E^2}\, f_c$: es de orden $(p/m)^2$ y se desprecia.
+Es la presión del fluido, la dispersión de velocidades: lo que el apunte llama
+``no dispersión de velocidades''. Para la materia oscura fría es despreciable.
+
+(iii) Expansión y $\dot{\phi}$: con $p/E \simeq p/m$, y por partes como en (59),
+
+\[
+  \int_0^\infty\! p^4\,\frac{\partial f_c}{\partial p}\,dp = -4\!\int_0^\infty\! p^3 f_c\,dp
+\]
+
+de modo que
+
+\[
+  -\bigl(H + \dot{\phi}\bigr)\int\!\frac{d^3p}{(2\pi)^3}\,\frac{p\,\hat{p}^j}{E}\,p\,\frac{\partial f_c}{\partial p} = 4\bigl(H + \dot{\phi}\bigr)\,n_c v_c^j \simeq 4H\,n_c v_c^j
+\]
+
+porque $\dot{\phi}\, n_c v_c^j$ es producto de dos cantidades de primer orden.
+El 4, y no el 3 de (59), sale de la potencia extra de $p$:
+el momento por partícula también decae como $1/a$.
+
+(iv) Gradiente de $\psi$, con la $f_c$ isótropa de orden cero:
+
+\[
+  -\frac{1}{a}\,\frac{\partial\psi}{\partial x^i}\int\!\frac{d^3p}{(2\pi)^3}\,\hat{p}^i\hat{p}^j\,p\,\frac{\partial f_c}{\partial p}
+\]
+
+y con el promedio angular de $\hat{p}^i\hat{p}^j$:
+
+\[
+  \int\! d\Omega\,\hat{p}^i\hat{p}^j = \frac{4\pi}{3}\,\delta^{ij} \;\Longrightarrow\; \int\!\frac{d^3p}{(2\pi)^3}\,\hat{p}^i\hat{p}^j\,p\,\frac{\partial f_c}{\partial p} = -\delta^{ij}\,\bar{n}_c \tag{63}
+\]
+
+por la misma integral por partes de (59). El término queda
+
+\[
+  +\frac{\bar{n}_c}{a}\,\frac{\partial\psi}{\partial x^j}
+\]
+
+Juntando los cuatro:
+
+\[
+  \boxed{\frac{\partial (n_c v_c^j)}{\partial t} + 4H\,n_c v_c^j + \frac{n_c}{a}\,\frac{\partial\psi}{\partial x^j} = 0} \tag{64}
+\]
+
+\paso{49}{Linealización: de $4H$ a $H$}
+
+Como $v_c^j$ es de primer orden, $n_c \to \bar{n}_c$, y por (61) $d\bar{n}_c/dt = -3H\,\bar{n}_c$:
+
+\[
+  \frac{\partial (\bar{n}_c\, v_c^j)}{\partial t} = \bar{n}_c\,\frac{\partial v_c^j}{\partial t} - 3H\,\bar{n}_c\, v_c^j \;\Longrightarrow\; \bar{n}_c\Bigl[\frac{\partial v_c^j}{\partial t} + (4 - 3)\,H\, v_c^j + \frac{1}{a}\,\frac{\partial\psi}{\partial x^j}\Bigr] = 0
+\]
+
+\[
+  \boxed{\frac{\partial v_c^j}{\partial t} + H\, v_c^j + \frac{1}{a}\,\frac{\partial\psi}{\partial x^j} = 0} \tag{65}
+\]
+
+Sin el término convectivo $(v_c\cdot\nabla)\,v_c$: es de segundo orden en la velocidad, y la
+linealización lo descarta. En la ecuación de Euler completa sí está.
+
+\paso{50}{Fourier y tiempo conforme}
+
+Con $d\eta = dt/a$: $\partial_t = a^{-1}\partial_\eta$ y $H = a'/a^2$. Se multiplican (62) y (65) por $a$:
+
+\[
+  \delta_c' + \frac{\partial v_c^i}{\partial x^i} + 3\phi' = 0, \qquad v_c^{j\,\prime} + \frac{a'}{a}\, v_c^j + \frac{\partial\psi}{\partial x^j} = 0
+\]
+
+En Fourier, $\partial/\partial x^j \to ik_j$. La velocidad de un modo escalar va en la
+dirección de $\vec{k}$: $\tilde{v}_c^j = \hat{k}^j\,\tilde{v}_c$, así que $ik_j\tilde{v}_c^j = ik\,\tilde{v}_c$.
+
+Contrayendo la segunda con $\hat{k}_j$:
+
+\[
+  \boxed{\tilde{\delta}_c' + ik\,\tilde{v}_c + 3\tilde{\phi}' = 0} \tag{66}
+\]
+
+\[
+  \boxed{\tilde{v}_c' + \frac{a'}{a}\,\tilde{v}_c + ik\,\tilde{\psi} = 0} \tag{67}
+\]
+
+Es el sistema del final del apunte, ya en Fourier: dos ecuaciones cerradas.
+
+\paso{51}{Enlace con Dodelson y Schmidt y con la práctica 1}
+
+Con $\Phi = \phi$, $\Psi = \psi$ y $u_c = \tilde{v}_c$, (66) y (67) son sus ecuaciones (5.69) y (5.70):
+
+\[
+  \delta_c' + ik\,u_c = -3\Phi', \qquad u_c' + \frac{a'}{a}\,u_c = -ik\Psi
+\]
+
+La velocidad es imaginaria pura. En el ejercicio 2 de la práctica 1
+se usó la real $V_c \equiv i\,u_c$, y el sistema queda:
+
+\[
+  \delta_c' = -k V_c - 3\Phi', \qquad V_c' = -\frac{a'}{a}\,V_c + k\Psi
+\]
+
+Integrado con los potenciales de CLASS, reproduce su $\delta_c$ en toda la evolución
+con un error relativo menor que $10^{-5}$ para $k = 0.001$, $0.05$ y $0.2\ \mathrm{Mpc^{-1}}$.
+
+Con el spline cúbico de la práctica el error sube a $10^{-2}$:
+CLASS deja racimos de puntos casi coincidentes donde cambia de
+aproximación, y el spline oscila alrededor de ellos.
+
+\paso{52}{Resumen}
+
+\begin{itemize}
+\item A la materia oscura fría le bastan dos momentos de $f_c$:
+    densidad (66) y velocidad (67).
+
+\item El sistema se cierra solo, porque los momentos siguientes
+    son de orden $(p/m)^2$. Los fotones, con $p = E$, necesitan
+    la jerarquía completa de $\tilde{\Theta}_\ell$.
+
+\item A orden cero, $\bar{n}_c \propto a^{-3}$; a primer orden, el contraste $\delta_c$ responde a $\phi'$ y a $\psi$.
+
+\item Sin presión no hay oscilaciones: $\delta_c$ solo crece, al revés que el plasma
+    fotón-barión de los pasos 29 a 43.
+\end{itemize}
+
+\end{desarrollo}
+
+\end{document}

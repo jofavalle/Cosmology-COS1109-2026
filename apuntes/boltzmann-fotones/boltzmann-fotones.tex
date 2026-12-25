@@ -1,0 +1,1420 @@
+% Apuntes de Cosmología: ecuación de Boltzmann para los fotones, pasos 0 a 43.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm,microtype,xcolor,needspace}
+\usepackage[hidelinks,pdfauthor={José Francisco Argueta Valle},pdftitle={Ecuación de Boltzmann para los fotones}]{hyperref}
+\definecolor{desarrollo}{HTML}{1A4A9C}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 2pt}
+\allowdisplaybreaks
+% \paso{numero}{titulo}: los pasos se numeran de corrido en todos los apuntes de Boltzmann.
+\newcommand{\paso}[2]{\Needspace{5\baselineskip}\medskip{\bfseries\boldmath #1. #2}\par\nopagebreak}
+% En negro, lo que se vio en clase; en azul, el desarrollo.
+\newenvironment{clase}{\color{black}}{\par}
+\newenvironment{desarrollo}{\color{desarrollo}}{\par}
+
+\title{Ecuación de Boltzmann para los fotones}
+\author{José Francisco Argueta Valle}
+\date{Cosmología (COS1109), Universidad de El Salvador\\Clases del 21 y 22 de septiembre de 2026}
+
+\begin{document}
+\maketitle
+
+En negro va lo que se vio en las clases del Dr. Raúl Henríquez Ortiz; en azul, el desarrollo
+completo, paso a paso. La convención es la de Dodelson y Schmidt, \emph{Modern Cosmology}
+(2.ª ed., Academic Press, 2020). Los resultados se comprueban numéricamente en
+\texttt{comprobar\_solucion.py} (pasos 0 a 10), \texttt{comprobar\_colisiones.py} (11 a 28) y
+\texttt{comprobar\_oscilador.py} (29 a 43).
+
+\begin{clase}
+
+\Needspace{12\baselineskip}
+\section*{Ecuación de Boltzmann sin colisiones}
+
+Distribución homogénea + pequeñas perturbaciones.
+
+\[
+  \frac{df}{dt} = \frac{\partial f}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial f}{\partial x^i} - p\left[H + \dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f}{\partial p}
+\]
+
+Ecuación de Boltzmann para la función de distribución $f.$
+$f(x, p, \hat{p}, t)$ describe la distribución de los fotones.
+
+Distribución de Bose-Einstein:
+
+\[
+  f^{(0)}(p, t) = \frac{1}{e^{p/T(t)} - 1}
+\]
+
+Perturbación de temperatura:\quad $\displaystyle \Theta(x, \hat{p}, t) \equiv \frac{\delta T}{T}$
+
+Entonces:\quad $\displaystyle f(x, p, \hat{p}, t) = \frac{1}{\exp\left[\dfrac{p}{T(t)\,(1 + \Theta)}\right] - 1}$
+
+\end{clase}
+
+\begin{desarrollo}
+
+\Needspace{12\baselineskip}
+\section*{Solución a primer orden en $\Theta$}
+
+\paso{0}{Planteamiento}
+
+Convención de la métrica, la que corresponde a la ecuación de arriba:
+
+\[
+  ds^2 = -(1 + 2\psi)\,dt^2 + a^2(1 + 2\phi)\,\delta_{ij}\,dx^i dx^j
+\]
+
+$\Theta$, $\phi$ y $\psi$ son pequeñas (de primer orden): se conservan los
+términos lineales en ellas y se descartan los productos de dos.
+
+Sin colisiones, la ecuación a resolver es $df/dt = 0$:
+
+\[
+  \frac{\partial f}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial f}{\partial x^i} - p\left[H + \dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f}{\partial p} = 0 \tag{1}
+\]
+
+\paso{1}{Derivadas de la distribución de orden cero}
+
+Sea $F(y) \equiv \dfrac{1}{e^{y} - 1}$, de modo que $f^{(0)}(p, t) = F\bigl(p/T(t)\bigr)$.
+
+Por la regla de la cadena:
+
+\[
+  \frac{\partial f^{(0)}}{\partial p} = \frac{1}{T}\,F'\!\left(\frac{p}{T}\right), \qquad \frac{\partial f^{(0)}}{\partial T} = -\frac{p}{T^2}\,F'\!\left(\frac{p}{T}\right)
+\]
+
+Comparando las dos:
+
+\[
+  \frac{\partial f^{(0)}}{\partial T} = -\frac{p}{T}\,\frac{\partial f^{(0)}}{\partial p} \tag{2}
+\]
+
+Y con $F'(y) = -\dfrac{e^{y}}{(e^{y} - 1)^2}$:
+
+\[
+  \frac{\partial f^{(0)}}{\partial p} = -\frac{1}{T}\,\frac{e^{p/T}}{\left(e^{p/T} - 1\right)^2} < 0 \quad\text{para todo } p > 0 \tag{3}
+\]
+
+\paso{2}{Desarrollo de $f$ a primer orden en $\Theta$}
+
+En el argumento de la exponencial, con $\dfrac{1}{1 + \Theta} = 1 - \Theta + \mathcal{O}(\Theta^2)$:
+
+\[
+  \frac{p}{T(1 + \Theta)} = \frac{p}{T}\,(1 - \Theta) + \mathcal{O}(\Theta^2) = \frac{p}{T} - \frac{p}{T}\,\Theta + \mathcal{O}(\Theta^2)
+\]
+
+Taylor de $F$ alrededor de $p/T$, con incremento ${-}(p/T)\,\Theta$:
+
+\[
+  f = F\!\left(\frac{p}{T} - \frac{p}{T}\,\Theta\right) = F\!\left(\frac{p}{T}\right) - \frac{p}{T}\,\Theta\,F'\!\left(\frac{p}{T}\right) + \mathcal{O}(\Theta^2)
+\]
+
+Como $F'(p/T)/T = \partial f^{(0)}/\partial p$ por el paso 1:
+
+\[
+  f = f^{(0)} + f^{(1)}, \qquad f^{(1)} \equiv -p\,\Theta\,\frac{\partial f^{(0)}}{\partial p} \tag{4}
+\]
+
+Es lo mismo que $f^{(0)}(p, T + \delta T) \simeq f^{(0)} + \delta T\,\partial f^{(0)}/\partial T$
+con $\delta T = T\Theta$ y la identidad (2).
+
+\paso{3}{Sustitución en (1) y separación por órdenes}
+
+Término a término, con $f = f^{(0)} + f^{(1)}$:
+
+\[
+  \frac{\partial f}{\partial t} = \frac{\partial f^{(0)}}{\partial t} + \frac{\partial f^{(1)}}{\partial t}
+\]
+
+\[
+  \frac{\hat{p}^i}{a}\frac{\partial f}{\partial x^i} = \frac{\hat{p}^i}{a}\frac{\partial f^{(1)}}{\partial x^i} \qquad \bigl(f^{(0)} \text{ no depende de } x\bigr)
+\]
+
+\[
+  -pH\,\frac{\partial f}{\partial p} = -pH\,\frac{\partial f^{(0)}}{\partial p} - pH\,\frac{\partial f^{(1)}}{\partial p}
+\]
+
+\[
+  -p\,\left[\dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f}{\partial p} = -p\,\left[\dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f^{(0)}}{\partial p} + \mathcal{O}(2)
+\]
+
+El producto de $\phi$ o $\psi$ por $f^{(1)}$ es de segundo orden y se descarta.
+
+La ecuación vale para perturbaciones de cualquier amplitud pequeña,
+así que cada orden se anula por separado:
+
+\[
+  \text{Orden 0:}\quad \frac{\partial f^{(0)}}{\partial t} - pH\,\frac{\partial f^{(0)}}{\partial p} = 0 \tag{5}
+\]
+
+\[
+  \text{Orden 1:}\quad \begin{aligned}[t] &\frac{\partial f^{(1)}}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial f^{(1)}}{\partial x^i} - pH\,\frac{\partial f^{(1)}}{\partial p}\\ &- p\,\left[\dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f^{(0)}}{\partial p} = 0\end{aligned} \tag{6}
+\]
+
+\paso{4}{Orden cero: evolución de $T$}
+
+$f^{(0)}$ depende de $t$ solo a través de $T(t)$; con (2):
+
+\[
+  \frac{\partial f^{(0)}}{\partial t} = \frac{\partial f^{(0)}}{\partial T}\,\dot{T} = -\frac{p\,\dot{T}}{T}\,\frac{\partial f^{(0)}}{\partial p}
+\]
+
+Sustituyendo en (5) y sacando factor común:
+
+\[
+  -\frac{p\,\dot{T}}{T}\,\frac{\partial f^{(0)}}{\partial p} - pH\,\frac{\partial f^{(0)}}{\partial p} = -p\,\frac{\partial f^{(0)}}{\partial p}\left[\frac{\dot{T}}{T} + H\right] = 0
+\]
+
+Por (3), $p\,\partial f^{(0)}/\partial p \neq 0$: se anula el corchete. Con $H = \dot{a}/a$:
+
+\[
+  \frac{\dot{T}}{T} = -\frac{\dot{a}}{a} \;\Longrightarrow\; \frac{d}{dt}\ln T = -\frac{d}{dt}\ln a
+\]
+
+\[
+  \;\Longrightarrow\; \frac{d}{dt}\ln(aT) = 0 \;\Longrightarrow\; aT = \text{cte.} \;\Longrightarrow\; \boxed{T \propto \frac{1}{a}} \tag{7}
+\]
+
+Además, (5) despejada es una identidad que se usa en el paso 5:
+
+\[
+  \frac{\partial f^{(0)}}{\partial t} = pH\,\frac{\partial f^{(0)}}{\partial p} \tag{8}
+\]
+
+\paso{5}{Orden uno: cada término de (6)}
+
+Se usa (4). $\Theta$ no depende de $p$ (así se definió), y $p$ es variable
+independiente: no depende de $t$ ni de $x$.
+
+(a) Derivada temporal, por la regla del producto:
+
+\[
+  \frac{\partial f^{(1)}}{\partial t} = -p\,\frac{\partial \Theta}{\partial t}\,\frac{\partial f^{(0)}}{\partial p} - p\,\Theta\,\frac{\partial}{\partial t}\!\left(\frac{\partial f^{(0)}}{\partial p}\right)
+\]
+
+Las derivadas parciales conmutan y $H$ solo depende de $t$; con (8):
+
+\[
+  \frac{\partial}{\partial t}\!\left(\frac{\partial f^{(0)}}{\partial p}\right) = \frac{\partial}{\partial p}\!\left(\frac{\partial f^{(0)}}{\partial t}\right) = \frac{\partial}{\partial p}\!\left(pH\,\frac{\partial f^{(0)}}{\partial p}\right) = H\,\frac{\partial}{\partial p}\!\left(p\,\frac{\partial f^{(0)}}{\partial p}\right)
+\]
+
+de modo que
+
+\[
+  \frac{\partial f^{(1)}}{\partial t} = -p\,\frac{\partial \Theta}{\partial t}\,\frac{\partial f^{(0)}}{\partial p} - pH\,\Theta\,\frac{\partial}{\partial p}\!\left(p\,\frac{\partial f^{(0)}}{\partial p}\right) \tag{9}
+\]
+
+(b) Término espacial; $f^{(0)}$ no depende de $x$:
+
+\[
+  \frac{\hat{p}^i}{a}\frac{\partial f^{(1)}}{\partial x^i} = -p\,\frac{\hat{p}^i}{a}\frac{\partial \Theta}{\partial x^i}\,\frac{\partial f^{(0)}}{\partial p} \tag{10}
+\]
+
+(c) Término de expansión; $\Theta$ sale de la derivada en $p$:
+
+\[
+  -pH\,\frac{\partial f^{(1)}}{\partial p} = -pH\,\frac{\partial}{\partial p}\!\left(-p\,\Theta\,\frac{\partial f^{(0)}}{\partial p}\right) = +pH\,\Theta\,\frac{\partial}{\partial p}\!\left(p\,\frac{\partial f^{(0)}}{\partial p}\right) \tag{11}
+\]
+
+(d) Término de los potenciales, que queda igual:
+
+\[
+  -p\,\left[\dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right]\frac{\partial f^{(0)}}{\partial p} \tag{12}
+\]
+
+\paso{6}{Suma de (9) a (12)}
+
+Los términos con $\Theta$ sin derivar, el segundo de (9) y el de (11),
+se cancelan:
+
+\[
+  -pH\,\Theta\,\frac{\partial}{\partial p}\!\left(p\,\frac{\partial f^{(0)}}{\partial p}\right) + pH\,\Theta\,\frac{\partial}{\partial p}\!\left(p\,\frac{\partial f^{(0)}}{\partial p}\right) = 0
+\]
+
+Lo que queda tiene el factor común ${-}p\,\partial f^{(0)}/\partial p$:
+
+\[
+  -p\,\frac{\partial f^{(0)}}{\partial p}\left[\frac{\partial \Theta}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial \Theta}{\partial x^i} + \dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i}\right] = 0
+\]
+
+Por (3) el factor no se anula, así que se anula el corchete:
+
+\[
+  \boxed{\frac{\partial \Theta}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial \Theta}{\partial x^i} + \frac{\partial \phi}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial \psi}{\partial x^i} = 0} \tag{13}
+\]
+
+En (13) no aparece $p$: la hipótesis de que $\Theta$ no depende de $p$ es consistente.
+
+\paso{7}{Tiempo conforme}
+
+Con $d\eta = dt/a$, la regla de la cadena a $x$ fijo da $\dfrac{\partial}{\partial t} = \dfrac{1}{a}\,\dfrac{\partial}{\partial \eta}$.
+
+Se escribe ${}' \equiv \partial/\partial\eta$. Multiplicando (13) por $a$:
+
+\[
+  \Theta' + \hat{p}^i\,\frac{\partial \Theta}{\partial x^i} + \phi' + \hat{p}^i\,\frac{\partial \psi}{\partial x^i} = 0 \tag{14}
+\]
+
+\paso{8}{Transformada de Fourier}
+
+Para $\Theta$, y de la misma forma para $\phi$ y $\psi$:
+
+\[
+  \Theta(\vec{x}, \hat{p}, \eta) = \int \frac{d^3k}{(2\pi)^3}\, e^{i\vec{k}\cdot\vec{x}}\,\tilde{\Theta}(\vec{k}, \hat{p}, \eta)
+\]
+
+La derivada espacial solo actúa sobre la exponencial:
+
+\[
+  \hat{p}^i\,\frac{\partial}{\partial x^i}\,e^{i\vec{k}\cdot\vec{x}} = i\,\hat{p}^i k_i\,e^{i\vec{k}\cdot\vec{x}} = ik\mu\,e^{i\vec{k}\cdot\vec{x}}, \qquad \mu \equiv \hat{k}\cdot\hat{p}
+\]
+
+Sustituyendo en (14); la derivada en $\eta$ entra en la integral:
+
+\[
+  \int \frac{d^3k}{(2\pi)^3}\, e^{i\vec{k}\cdot\vec{x}}\left[\tilde{\Theta}' + ik\mu\,\tilde{\Theta} + \tilde{\phi}' + ik\mu\,\tilde{\psi}\right] = 0
+\]
+
+Vale para todo $\vec{x}$ y la transformada es única: se anula cada modo:
+
+\[
+  \tilde{\Theta}' + ik\mu\,\tilde{\Theta} + \tilde{\phi}' + ik\mu\,\tilde{\psi} = 0 \tag{15}
+\]
+
+Cada $\vec{k}$ evoluciona por separado: es una EDO en $\eta$ con $k$ y $\mu$ fijos.
+
+\paso{9}{Solución de la EDO}
+
+Agrupando en (15) los dos términos con $ik\mu$:
+
+\[
+  \tilde{\Theta}' + ik\mu\,(\tilde{\Theta} + \tilde{\psi}) = -\tilde{\phi}'
+\]
+
+Sumando $\tilde{\psi}'$ a los dos lados:
+
+\[
+  \tilde{\Theta}' + \tilde{\psi}' + ik\mu\,(\tilde{\Theta} + \tilde{\psi}) = \tilde{\psi}' - \tilde{\phi}'
+\]
+
+Con $S \equiv \tilde{\Theta} + \tilde{\psi}$ y $G \equiv \tilde{\psi}' - \tilde{\phi}'$, es una EDO lineal de primer orden:
+
+\[
+  S' + ik\mu\,S = G \tag{16}
+\]
+
+Se multiplica por el factor integrante $e^{ik\mu\eta}$. Por la regla del producto:
+
+\[
+  \frac{d}{d\eta}\left(e^{ik\mu\eta}\,S\right) = e^{ik\mu\eta}\,S' + ik\mu\,e^{ik\mu\eta}\,S = e^{ik\mu\eta}\left(S' + ik\mu\,S\right)
+\]
+
+y por (16) el lado derecho es $e^{ik\mu\eta}\,G$. Integrando entre $\eta_i$ y $\eta$:
+
+\[
+  e^{ik\mu\eta}\,S(\eta) - e^{ik\mu\eta_i}\,S(\eta_i) = \int_{\eta_i}^{\eta} d\eta'\, e^{ik\mu\eta'}\,G(\eta')
+\]
+
+Multiplicando por $e^{-ik\mu\eta}$:
+
+\[
+  S(\eta) = S(\eta_i)\,e^{-ik\mu(\eta - \eta_i)} + \int_{\eta_i}^{\eta} d\eta'\, G(\eta')\,e^{-ik\mu(\eta - \eta')}
+\]
+
+Deshaciendo el cambio de variables:
+
+\[
+  \boxed{\begin{aligned}(\tilde{\Theta} + \tilde{\psi})(\eta) &= (\tilde{\Theta} + \tilde{\psi})(\eta_i)\, e^{-ik\mu(\eta - \eta_i)}\\ &\quad + \int_{\eta_i}^{\eta} d\eta'\,\bigl[\tilde{\psi}' - \tilde{\phi}'\bigr](\eta')\, e^{-ik\mu(\eta - \eta')}\end{aligned}} \tag{17}
+\]
+
+Comprobación: derivando con la regla de Leibniz,
+
+\[
+  \begin{aligned} S'(\eta) &= -ik\mu\,S(\eta_i)\,e^{-ik\mu(\eta - \eta_i)} + G(\eta) - ik\mu \int_{\eta_i}^{\eta} d\eta'\, G(\eta')\,e^{-ik\mu(\eta - \eta')}\\ &= G(\eta) - ik\mu\,S(\eta) \quad \checkmark \end{aligned}
+\]
+
+\paso{10}{Interpretación en el espacio de posiciones}
+
+A orden cero el fotón viaja en línea recta: $dx^i/dt = \hat{p}^i/a$,
+es decir, $dx^i/d\eta = \hat{p}^i$. La derivada total en su trayectoria es
+
+\[
+  \frac{d\Theta}{d\eta} = \frac{\partial \Theta}{\partial \eta} + \frac{dx^i}{d\eta}\,\frac{\partial \Theta}{\partial x^i} = \Theta' + \hat{p}^i\,\frac{\partial \Theta}{\partial x^i}
+\]
+
+También cambia $\hat{p}$, pero solo a primer orden; multiplicado por $\partial\Theta/\partial\hat{p}$,
+que ya es de primer orden, da un término de segundo orden que se descarta.
+
+Lo mismo para $\psi$, despejando el término espacial:
+
+\[
+  \hat{p}^i\,\frac{\partial \psi}{\partial x^i} = \frac{d\psi}{d\eta} - \psi'
+\]
+
+Sustituyendo las dos en (14):
+
+\[
+  \frac{d\Theta}{d\eta} + \phi' + \frac{d\psi}{d\eta} - \psi' = 0 \;\Longrightarrow\; \boxed{\frac{d}{d\eta}\left(\Theta + \psi\right) = \psi' - \phi'} \tag{18}
+\]
+
+Integrando desde la emisión $\eta_*$ hasta la observación $\eta_0$:
+
+\[
+  (\Theta + \psi)(\eta_0) = (\Theta + \psi)(\eta_*) + \int_{\eta_*}^{\eta_0} d\eta\,\left(\psi' - \phi'\right)
+\]
+
+Tres casos:
+
+\begin{itemize}
+\item Sin potenciales: $d\Theta/d\eta = 0$, $\Theta$ se conserva en el camino (free streaming);
+    en (17) solo queda la fase $e^{-ik\mu(\eta - \eta_i)}$.
+
+\item Potenciales estáticos, $\psi' = \phi' = 0$: $\Theta_0 = \Theta_* + \psi_* - \psi_0$. En un pozo
+    $\psi_* < 0$: el fotón llega más frío porque pierde energía al salir
+    (efecto Sachs-Wolfe).
+
+\item Potenciales que evolucionan: se suma la integral de $\psi' - \phi'$
+    (efecto Sachs-Wolfe integrado).
+\end{itemize}
+
+\Needspace{12\baselineskip}
+\section*{Boltzmann con colisiones: dispersión de Compton}
+
+\paso{11}{Planteamiento}
+
+Ahora $df/dt = C[f]$, con $C[f]$ el término de colisiones del proceso
+
+\[
+  e^-(\vec{q}) + \gamma(\vec{p}) \;\longleftrightarrow\; e^-(\vec{q}^{\,\prime}) + \gamma(\vec{p}^{\,\prime})
+\]
+
+Aproximaciones, todas válidas antes de la recombinación:
+
+\begin{itemize}
+\item electrones no relativistas: $E_e(q) = m_e + q^2/(2m_e)$, con $T_e \ll m_e$;
+
+\item fotones con $p \ll m_e$ (límite de Thomson): sin retroceso;
+
+\item sección eficaz isótropa, $d\sigma/d\Omega = \sigma_T/(4\pi)$, sin el factor $1 + \cos^2\theta$
+    ni la polarización (con ellos aparece además un término cuadrupolar);
+
+\item primer orden en $\Theta$, en $\vec{v}_b$ y en $q/m_e$: sin intercambio de energía
+    entre fotones y electrones (Kompaneets, de orden $T/m_e$).
+\end{itemize}
+
+\paso{12}{El término de colisiones}
+
+Sin factores cuánticos (se justifica en el paso 13):
+
+\[
+  \begin{aligned} C[f(\vec{p})] = \frac{1}{2p}&\int\frac{d^3q}{(2\pi)^3\,2E_e(q)}\int\frac{d^3q'}{(2\pi)^3\,2E_e(q')}\int\frac{d^3p'}{(2\pi)^3\,2p'}\,|\mathcal{M}|^2\\&\times(2\pi)^4\,\delta^3(\vec{p} + \vec{q} - \vec{p}^{\,\prime} - \vec{q}^{\,\prime})\,\delta\bigl(p + E_e(q) - p' - E_e(q')\bigr)\\&\times\bigl[f_e(\vec{q}^{\,\prime})\,f(\vec{p}^{\,\prime}) - f_e(\vec{q})\,f(\vec{p})\bigr]\end{aligned} \tag{19}
+\]
+
+El primer término del corchete es la ganancia (fotones que llegan a $\vec{p}$)
+y el segundo la pérdida (fotones que salen de $\vec{p}$).
+
+Normalización. Con los electrones en reposo, $E_e = m_e$, la sección eficaz es
+
+\[
+  \sigma = \frac{1}{4pm_e}\int\frac{d^3q'}{(2\pi)^3\,2E_e(q')}\int\frac{d^3p'}{(2\pi)^3\,2p'}\,|\mathcal{M}|^2\,(2\pi)^4\,\delta^4(\ldots)
+\]
+
+Con $\displaystyle n_e \equiv \int d^3q\,f_e/(2\pi)^3$, el término de pérdida de (19) es entonces
+
+\[
+  -\frac{f(\vec{p})}{2p}\int\frac{d^3q}{(2\pi)^3\,2m_e}\,f_e(\vec{q})\,\bigl(4pm_e\,\sigma\bigr) = -n_e\,\sigma\,f(\vec{p})
+\]
+
+es decir, la tasa a la que se dispersa un fotón: la normalización es la correcta.
+
+\paso{13}{Factores cuánticos y distribución de los electrones}
+
+Los electrones no están degenerados: el factor de Pauli es $1 - f_e \simeq 1$.
+
+Siguen una Maxwell-Boltzmann con velocidad global $\vec{v}_b$:
+
+\[
+  f_e(\vec{q}) = n_e\left(\frac{2\pi}{m_eT_e}\right)^{3/2}\exp\left[-\frac{(\vec{q} - m_e\vec{v}_b)^2}{2m_eT_e}\right] \tag{20}
+\]
+
+Sus dos primeros momentos (integrales gaussianas):
+
+\[
+  \int\frac{d^3q}{(2\pi)^3}\,f_e = n_e, \qquad \int\frac{d^3q}{(2\pi)^3}\,\vec{q}\,f_e = n_e\,m_e\vec{v}_b \tag{21}
+\]
+
+La $\delta^3$ impone $\vec{q}^{\,\prime} = \vec{q} + \vec{p} - \vec{p}^{\,\prime}$. Como $|\vec{p} - \vec{p}^{\,\prime}| \sim T \ll \sqrt{m_eT_e}$:
+
+\[
+  f_e(\vec{q}^{\,\prime}) - f_e(\vec{q}) \simeq \nabla_q f_e\cdot(\vec{p} - \vec{p}^{\,\prime}) = -\frac{(\vec{q} - m_e\vec{v}_b)\cdot(\vec{p} - \vec{p}^{\,\prime})}{m_eT_e}\,f_e(\vec{q})
+\]
+
+Integrada en $\vec{q}$ se anula, porque $\displaystyle \int d^3q\,(\vec{q} - m_e\vec{v}_b)\,f_e = 0$ por (21).
+Lo que sobrevive, con la corrección de la $\delta$ de energía, es de orden $T/m_e$.
+
+Dos consecuencias. El factor de Bose de los fotones, $1 + f$, añade a (19)
+
+\[
+  f(\vec{p})\,f(\vec{p}^{\,\prime})\,\bigl[f_e(\vec{q}^{\,\prime}) - f_e(\vec{q})\bigr]
+\]
+
+que por lo anterior se anula a este orden.
+
+Y el corchete de (19) se descompone así:
+
+\[
+  f_e(\vec{q}^{\,\prime})\,f(\vec{p}^{\,\prime}) - f_e(\vec{q})\,f(\vec{p}) = f_e(\vec{q})\bigl[f(\vec{p}^{\,\prime}) - f(\vec{p})\bigr] + \bigl[f_e(\vec{q}^{\,\prime}) - f_e(\vec{q})\bigr]f(\vec{p}^{\,\prime})
+\]
+
+donde el último término también se anula. Queda $f_e(\vec{q})\bigl[f(\vec{p}^{\,\prime}) - f(\vec{p})\bigr]$.
+
+\paso{14}{Integral en $\vec{q}^{\,\prime}$}
+
+La $\delta^3$ fija $\vec{q}^{\,\prime} = \vec{q} + \vec{p} - \vec{p}^{\,\prime}$ y deja un factor $2\pi$:
+
+\[
+  \int\frac{d^3q'}{(2\pi)^3}\,(2\pi)^4\,\delta^3(\vec{p} + \vec{q} - \vec{p}^{\,\prime} - \vec{q}^{\,\prime})\,(\ldots) = 2\pi\,(\ldots)\Bigr|_{\vec{q}^{\,\prime} = \vec{q} + \vec{p} - \vec{p}^{\,\prime}}
+\]
+
+En los denominadores $E_e \simeq m_e$ (las correcciones son de orden $q^2/m_e^2$):
+
+\[
+  \frac{1}{2p}\cdot 2\pi\cdot\frac{1}{2E_e(q)\,2E_e(q')}\cdot\frac{1}{2p'} \simeq \frac{2\pi}{16\,m_e^2\,p\,p'} = \frac{\pi}{8m_e^2\,p}\cdot\frac{1}{p'}
+\]
+
+de modo que
+
+\[
+  \begin{aligned} C[f(\vec{p})] = \frac{\pi}{8m_e^2\,p}&\int\frac{d^3q}{(2\pi)^3}\,f_e(\vec{q})\int\frac{d^3p'}{(2\pi)^3\,p'}\,|\mathcal{M}|^2\\ &\times\delta\bigl(p + E_e(q) - p' - E_e(|\vec{q} + \vec{p} - \vec{p}^{\,\prime}|)\bigr)\,\bigl[f(\vec{p}^{\,\prime}) - f(\vec{p})\bigr]\end{aligned} \tag{22}
+\]
+
+\paso{15}{La delta de energía}
+
+Con $E_e(q) = m_e + q^2/(2m_e)$:
+
+\[
+  E_e(|\vec{q} + \vec{p} - \vec{p}^{\,\prime}|) - E_e(q) = \frac{(\vec{q} + \vec{p} - \vec{p}^{\,\prime})^2 - q^2}{2m_e} = \frac{(\vec{p} - \vec{p}^{\,\prime})\cdot\vec{q}}{m_e} + \frac{(\vec{p} - \vec{p}^{\,\prime})^2}{2m_e}
+\]
+
+El segundo término (retroceso) es ${\sim}\,T^2/m_e$; el primero, ${\sim}\,T\sqrt{T_e/m_e}$.
+Su cociente es ${\sim}\sqrt{T/m_e} \ll 1$: el retroceso se desprecia.
+Con $\varepsilon \equiv (\vec{p} - \vec{p}^{\,\prime})\cdot\vec{q}/m_e$,
+
+\[
+  \delta\bigl(p + E_e(q) - p' - E_e(|\vec{q} + \vec{p} - \vec{p}^{\,\prime}|)\bigr) \simeq \delta(p - p' - \varepsilon) = \delta(p' - p + \varepsilon)
+\]
+
+(la $\delta$ es par). Desarrollo de Taylor en $\varepsilon$, que es pequeño:
+
+\[
+  \delta(p' - p + \varepsilon) \simeq \delta(p' - p) + \varepsilon\,\frac{\partial\,\delta(p' - p)}{\partial p'} \tag{23}
+\]
+
+\paso{16}{Integral sobre los electrones}
+
+En (22) solo $\varepsilon$ depende de $\vec{q}$. Con (21):
+
+\[
+  \int\frac{d^3q}{(2\pi)^3}\,f_e\,\varepsilon = \frac{(\vec{p} - \vec{p}^{\,\prime})}{m_e}\cdot\int\frac{d^3q}{(2\pi)^3}\,\vec{q}\,f_e = \frac{(\vec{p} - \vec{p}^{\,\prime})\cdot n_e m_e\vec{v}_b}{m_e} = n_e\,(\vec{p} - \vec{p}^{\,\prime})\cdot\vec{v}_b
+\]
+
+y por tanto
+
+\[
+  \int\frac{d^3q}{(2\pi)^3}\,f_e(\vec{q})\,\delta(p' - p + \varepsilon) \simeq n_e\left[\delta(p' - p) + (\vec{p} - \vec{p}^{\,\prime})\cdot\vec{v}_b\,\frac{\partial\,\delta(p' - p)}{\partial p'}\right] \tag{24}
+\]
+
+El movimiento térmico se promedia a cero: solo queda la velocidad global.
+
+\paso{17}{Elemento de matriz y medida en $\vec{p}^{\,\prime}$}
+
+En el reposo del electrón y sin retroceso, $d\sigma/d\Omega = |\mathcal{M}|^2/(64\pi^2m_e^2)$. Isótropa:
+
+\[
+  \frac{|\mathcal{M}|^2}{64\pi^2m_e^2} = \frac{\sigma_T}{4\pi} \;\Longrightarrow\; |\mathcal{M}|^2 = 16\pi\,\sigma_T\,m_e^2
+\]
+
+Con $d^3p' = p'^2\,dp'\,d\Omega'$, el prefactor de (22) por la medida da
+
+\[
+  \frac{\pi}{8m_e^2\,p}\cdot 16\pi\,\sigma_T m_e^2\cdot\frac{1}{(2\pi)^3}\cdot\frac{p'^2}{p'} = \frac{2\pi^2}{8\pi^3}\,\frac{\sigma_T\,p'}{p} = \frac{\sigma_T}{4\pi p}\,p'
+\]
+
+Juntando (22), (24) y esto:
+
+\[
+  \begin{aligned} C[f(\vec{p})] = \frac{n_e\sigma_T}{4\pi p}\int d\Omega'\int_0^\infty dp'\,p'&\left[\delta(p' - p) + (\vec{p} - \vec{p}^{\,\prime})\cdot\vec{v}_b\,\frac{\partial\,\delta(p' - p)}{\partial p'}\right]\\ &\times\bigl[f(\vec{p}^{\,\prime}) - f(\vec{p})\bigr]\end{aligned} \tag{25}
+\]
+
+(Hay textos que ponen $1/p$ delante de (19) y $|\mathcal{M}|^2 = 8\pi\sigma_T m_e^2$:
+el producto es el mismo.)
+
+\paso{18}{El término sin Doppler}
+
+Con $\delta(p' - p)$, la integral en $p'$ pone $\vec{p}^{\,\prime} = p\,\hat{p}^{\,\prime}$:
+
+\[
+  C_0 = \frac{n_e\sigma_T}{4\pi p}\int d\Omega'\,p\,\bigl[f(p,\hat{p}^{\,\prime}) - f(p,\hat{p})\bigr] = n_e\sigma_T\left[\frac{1}{4\pi}\int d\Omega'\,f(p,\hat{p}^{\,\prime}) - f(p,\hat{p})\right]
+\]
+
+Su segundo término, ${-}n_e\sigma_T f$, es la pérdida del paso 12.
+
+Con (4), $f = f^{(0)} - p\,\Theta\,\partial f^{(0)}/\partial p$; $f^{(0)}$ es isótropa y se cancela:
+
+\[
+  C_0 = n_e\sigma_T\left[\frac{1}{4\pi}\int d\Omega'\left(-p\,\frac{\partial f^{(0)}}{\partial p}\,\Theta(\hat{p}^{\,\prime})\right) + p\,\frac{\partial f^{(0)}}{\partial p}\,\Theta(\hat{p})\right]
+\]
+
+\[
+  = -p\,\frac{\partial f^{(0)}}{\partial p}\,n_e\sigma_T\,\bigl[\Theta_0 - \Theta(\hat{p})\bigr], \qquad \Theta_0 \equiv \frac{1}{4\pi}\int d\Omega'\,\Theta(\hat{p}^{\,\prime}) \tag{26}
+\]
+
+\paso{19}{El término Doppler}
+
+$\vec{v}_b$ es de primer orden: en este término basta $f \to f^{(0)}$,
+que no depende de la dirección.
+
+Con $\vec{p} = p\,\hat{p}$ y $\vec{p}^{\,\prime} = p'\,\hat{p}^{\,\prime}$:
+
+\[
+  C_1 = \frac{n_e\sigma_T}{4\pi p}\int d\Omega'\int_0^\infty dp'\,\frac{\partial\,\delta(p' - p)}{\partial p'}\,h(p')
+\]
+
+\[
+  h(p') \equiv p'\,\bigl(p\,\hat{p} - p'\,\hat{p}^{\,\prime}\bigr)\cdot\vec{v}_b\,\bigl[f^{(0)}(p') - f^{(0)}(p)\bigr]
+\]
+
+Por partes; los bordes no contribuyen, porque $h(0) = 0$ y $h \to 0$ si $p' \to \infty$:
+
+\[
+  \begin{aligned}\int_0^\infty dp'\,\frac{\partial\,\delta(p' - p)}{\partial p'}\,h(p') &= \Bigl[\delta(p' - p)\,h(p')\Bigr]_0^\infty - \int_0^\infty dp'\,\delta(p' - p)\,\frac{\partial h}{\partial p'}\\ &= -\frac{\partial h}{\partial p'}\bigg|_{p' = p}\end{aligned}
+\]
+
+Por la regla del producto:
+
+\[
+  \begin{aligned}\frac{\partial h}{\partial p'} &= \bigl[f^{(0)}(p') - f^{(0)}(p)\bigr]\frac{\partial}{\partial p'}\Bigl[p'\bigl(p\,\hat{p} - p'\,\hat{p}^{\,\prime}\bigr)\cdot\vec{v}_b\Bigr]\\ &\quad + p'\bigl(p\,\hat{p} - p'\,\hat{p}^{\,\prime}\bigr)\cdot\vec{v}_b\,\frac{\partial f^{(0)}(p')}{\partial p'}\end{aligned}
+\]
+
+En $p' = p$ el primer término se anula, porque su corchete es
+$f^{(0)}(p) - f^{(0)}(p) = 0$:
+
+\[
+  \frac{\partial h}{\partial p'}\bigg|_{p' = p} = p^2\,\bigl(\hat{p} - \hat{p}^{\,\prime}\bigr)\cdot\vec{v}_b\,\frac{\partial f^{(0)}}{\partial p}
+\]
+
+Integral angular: $\displaystyle \int d\Omega'\,\hat{p}\cdot\vec{v}_b = 4\pi\,\hat{p}\cdot\vec{v}_b$, y $\displaystyle \int d\Omega'\,\hat{p}^{\,\prime}\cdot\vec{v}_b = 0$ porque $\hat{p}^{\,\prime}$ recorre
+la esfera entera. Entonces
+
+\[
+  C_1 = -\frac{n_e\sigma_T}{4\pi p}\,p^2\,\frac{\partial f^{(0)}}{\partial p}\int d\Omega'\,\bigl(\hat{p} - \hat{p}^{\,\prime}\bigr)\cdot\vec{v}_b = -p\,\frac{\partial f^{(0)}}{\partial p}\,n_e\sigma_T\,\hat{p}\cdot\vec{v}_b \tag{27}
+\]
+
+\paso{20}{Término de colisiones}
+
+Sumando (26) y (27):
+
+\[
+  \boxed{C[f] = -p\,\frac{\partial f^{(0)}}{\partial p}\,n_e\sigma_T\,\bigl[\Theta_0 - \Theta(\hat{p}) + \hat{p}\cdot\vec{v}_b\bigr]} \tag{28}
+\]
+
+Comprobaciones físicas:
+
+\begin{itemize}
+\item si $\Theta = \Theta_0 + \hat{p}\cdot\vec{v}_b$, el corchete se anula: la dispersión deja de actuar
+    cuando la radiación es isótropa en el reposo de los electrones;
+
+\item a orden cero $C[f^{(0)}] = 0$ ($f^{(0)}$ es isótropa y $\vec{v}_b$ es de primer orden):
+    (7), $T \propto 1/a$, sigue valiendo.
+\end{itemize}
+
+\paso{21}{Ecuación de Boltzmann con colisiones}
+
+El lado izquierdo, $df/dt$, es el del caso sin colisiones.
+A primer orden, por los pasos 5 y 6,
+
+\[
+  \frac{df}{dt}\bigg|_{\text{orden } 1} = -p\,\frac{\partial f^{(0)}}{\partial p}\left[\frac{\partial\Theta}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial\Theta}{\partial x^i} + \dot{\phi} + \frac{\hat{p}^i}{a}\frac{\partial\psi}{\partial x^i}\right]
+\]
+
+Igualando con (28) y dividiendo por ${-}p\,\partial f^{(0)}/\partial p \neq 0$ (por (3)):
+
+\[
+  \boxed{\frac{\partial\Theta}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial\Theta}{\partial x^i} + \frac{\partial\phi}{\partial t} + \frac{\hat{p}^i}{a}\frac{\partial\psi}{\partial x^i} = n_e\sigma_T\bigl[\Theta_0 - \Theta + \hat{p}\cdot\vec{v}_b\bigr]} \tag{29}
+\]
+
+Tampoco aparece $p$: sigue siendo consistente que $\Theta$ no dependa de $p$.
+
+A la derecha basta $n_e$ de fondo, $\bar{n}_e(t)$: su perturbación multiplica un corchete
+que ya es de primer orden, y daría un término de segundo orden.
+
+\paso{22}{Tiempo conforme y profundidad óptica}
+
+Multiplicando (29) por $a$, como en el paso 7:
+
+\[
+  \Theta' + \hat{p}^i\frac{\partial\Theta}{\partial x^i} + \phi' + \hat{p}^i\frac{\partial\psi}{\partial x^i} = \bar{n}_e\sigma_T a\,\bigl[\Theta_0 - \Theta + \hat{p}\cdot\vec{v}_b\bigr]
+\]
+
+Profundidad óptica entre $\eta$ y hoy, $\eta_0$:
+
+\[
+  \tau(\eta) \equiv \int_\eta^{\eta_0} d\eta''\,\bar{n}_e\sigma_T a \;\Longrightarrow\; \tau' = -\bar{n}_e\sigma_T a < 0, \qquad \tau(\eta_0) = 0 \tag{30}
+\]
+
+(el signo sale de que $\eta$ es el límite inferior de la integral).
+
+\paso{23}{Transformada de Fourier}
+
+Como en el paso 8. La velocidad es irrotacional, paralela a $\vec{k}$: $\tilde{\vec{v}}_b = \hat{k}\,\tilde{v}_b$,
+así que $\hat{p}\cdot\tilde{\vec{v}}_b = \mu\,\tilde{v}_b$:
+
+\[
+  \boxed{\tilde{\Theta}' + ik\mu\,\tilde{\Theta} + \tilde{\phi}' + ik\mu\,\tilde{\psi} = -\tau'\bigl[\tilde{\Theta}_0 - \tilde{\Theta} + \mu\,\tilde{v}_b\bigr]} \tag{31}
+\]
+
+Nada en (31) distingue otra dirección que $\hat{k}$: $\tilde{\Theta}$ depende de $\hat{p}$ solo por $\mu$. Con
+$d\Omega' = d\varphi'\,d\mu'$, el monopolo es
+
+\[
+  \tilde{\Theta}_0(k, \eta) = \frac{1}{4\pi}\int_0^{2\pi} d\varphi'\int_{-1}^{1} d\mu'\,\tilde{\Theta}(k, \mu', \eta) = \frac{1}{2}\int_{-1}^{1} d\mu'\,\tilde{\Theta}(k, \mu', \eta)
+\]
+
+Con $\tau' = 0$ (sin electrones libres) se recupera (15).
+
+\paso{24}{Solución con factor integrante}
+
+En (31), el término $-\tau'(-\tilde{\Theta}) = \tau'\tilde{\Theta}$ pasa a la izquierda y el resto a la derecha:
+
+\[
+  \tilde{\Theta}' + (ik\mu - \tau')\,\tilde{\Theta} = -\tilde{\phi}' - ik\mu\,\tilde{\psi} - \tau'\bigl(\tilde{\Theta}_0 + \mu\,\tilde{v}_b\bigr) \equiv Q(\eta) \tag{32}
+\]
+
+$\tilde{\Theta}_0$ depende de $\tilde{\Theta}$: la solución es formal y trata $Q$ como conocida.
+Factor integrante $e^{ik\mu\eta - \tau}$, por la regla del producto:
+
+\[
+  \frac{d}{d\eta}\Bigl(\tilde{\Theta}\,e^{ik\mu\eta - \tau}\Bigr) = e^{ik\mu\eta - \tau}\bigl[\tilde{\Theta}' + (ik\mu - \tau')\,\tilde{\Theta}\bigr] = e^{ik\mu\eta - \tau}\,Q
+\]
+
+Se integra desde $\eta_{\rm ini}$, muy temprano, hasta $\eta_0$. En $\eta_{\rm ini}$, $\tau \to \infty$ y $e^{-\tau} \to 0$:
+las colisiones borran la condición inicial. En $\eta_0$, $\tau = 0$:
+
+\[
+  \tilde{\Theta}(\eta_0)\,e^{ik\mu\eta_0} - 0 = \int_{\eta_{\rm ini}}^{\eta_0} d\eta\,e^{ik\mu\eta - \tau(\eta)}\,Q(\eta)
+\]
+
+Multiplicando por $e^{-ik\mu\eta_0}$:
+
+\[
+  \begin{aligned}\tilde{\Theta}(k, \mu, \eta_0) = \int_{\eta_{\rm ini}}^{\eta_0} d\eta\,&e^{ik\mu(\eta - \eta_0) - \tau(\eta)}\\ &\times\Bigl[-\tilde{\phi}' - ik\mu\,\tilde{\psi} - \tau'\bigl(\tilde{\Theta}_0 + \mu\,\tilde{v}_b\bigr)\Bigr]\end{aligned} \tag{33}
+\]
+
+\paso{25}{Función de visibilidad e integración por partes}
+
+Probabilidad de que la última dispersión ocurra en $\eta$:
+
+\[
+  g(\eta) \equiv -\tau'\,e^{-\tau} = \frac{d}{d\eta}e^{-\tau}, \qquad \int_{\eta_{\rm ini}}^{\eta_0} g\,d\eta = \bigl[e^{-\tau}\bigr]_{\eta_{\rm ini}}^{\eta_0} = 1 - 0 = 1 \tag{34}
+\]
+
+Para quitar $\mu$ de la fuente de (33) se usa $\displaystyle ik\mu\,e^{ik\mu(\eta - \eta_0)} = \frac{d}{d\eta}e^{ik\mu(\eta - \eta_0)}$
+y se integra por partes.
+
+Término de $\tilde{\psi}$:
+
+\[
+  \begin{aligned}&\int d\eta\,(-ik\mu\,\tilde{\psi})\,e^{-\tau}e^{ik\mu(\eta - \eta_0)}\\ &\quad = -\int d\eta\,\tilde{\psi}\,e^{-\tau}\,\frac{d}{d\eta}e^{ik\mu(\eta - \eta_0)}\\ &\quad = -\Bigl[\tilde{\psi}\,e^{-\tau}e^{ik\mu(\eta - \eta_0)}\Bigr]_{\eta_{\rm ini}}^{\eta_0} + \int d\eta\,e^{ik\mu(\eta - \eta_0)}\,\frac{d}{d\eta}\bigl(\tilde{\psi}\,e^{-\tau}\bigr)\\ &\quad = -\tilde{\psi}(\eta_0) + \int d\eta\,e^{ik\mu(\eta - \eta_0)}\bigl[e^{-\tau}\,\tilde{\psi}' + g\,\tilde{\psi}\bigr]\end{aligned}
+\]
+
+usando $\tfrac{d}{d\eta}(\tilde{\psi}e^{-\tau}) = e^{-\tau}\tilde{\psi}' - \tau'\tilde{\psi}e^{-\tau} = e^{-\tau}\tilde{\psi}' + g\,\tilde{\psi}$.
+
+Término de $\tilde{v}_b$, con $-\tau' e^{-\tau} = g$:
+
+\[
+  \begin{aligned}\int d\eta\,g\,\tilde{v}_b\,\mu\,e^{ik\mu(\eta - \eta_0)} &= \frac{1}{ik}\int d\eta\,g\,\tilde{v}_b\,\frac{d}{d\eta}e^{ik\mu(\eta - \eta_0)}\\ &= \frac{1}{ik}\Bigl[g\,\tilde{v}_b\,e^{ik\mu(\eta - \eta_0)}\Bigr]_{\eta_{\rm ini}}^{\eta_0} + \frac{i}{k}\int d\eta\,e^{ik\mu(\eta - \eta_0)}\,\frac{d}{d\eta}\bigl(g\,\tilde{v}_b\bigr)\end{aligned}
+\]
+
+con $-1/(ik) = i/k$. El corchete se anula: $g(\eta_{\rm ini}) = 0$, y $g(\eta_0) = \bar{n}_e\sigma_T a(\eta_0)$
+es despreciable porque hoy el universo es transparente.
+
+Los otros dos términos de (33) no llevan $\mu$: $-\tau'\tilde{\Theta}_0\,e^{-\tau} = g\,\tilde{\Theta}_0$ y $-\tilde{\phi}'\,e^{-\tau}$.
+
+\paso{26}{Solución de línea de visión}
+
+Sumando los cuatro términos:
+
+\[
+  \boxed{\tilde{\Theta}(k, \mu, \eta_0) = \int_{\eta_{\rm ini}}^{\eta_0} d\eta\;\tilde{S}(k, \eta)\,e^{ik\mu(\eta - \eta_0)} - \tilde{\psi}(k, \eta_0)} \tag{35}
+\]
+
+\[
+  \boxed{\tilde{S}(k, \eta) \equiv g\,\bigl(\tilde{\Theta}_0 + \tilde{\psi}\bigr) + \frac{i}{k}\frac{d}{d\eta}\bigl(g\,\tilde{v}_b\bigr) + e^{-\tau}\bigl(\tilde{\psi}' - \tilde{\phi}'\bigr)} \tag{36}
+\]
+
+$\tilde{S}$ ya no depende de $\mu$: toda la dependencia en la dirección está en la fase.
+
+$-\tilde{\psi}(\eta_0)$ tampoco depende de $\mu$: solo cambia el monopolo que se observa
+hoy, que no se puede medir, y se descarta.
+
+\paso{27}{Multipolos}
+
+Con $\displaystyle \Theta_\ell \equiv \frac{1}{(-i)^\ell}\int_{-1}^{1}\frac{d\mu}{2}\,P_\ell(\mu)\,\Theta(\mu)$ y la identidad de Rayleigh
+
+\[
+  \int_{-1}^{1}\frac{d\mu}{2}\,P_\ell(\mu)\,e^{-ix\mu} = (-i)^\ell\,j_\ell(x)
+\]
+
+aplicada a (35), con $e^{ik\mu(\eta - \eta_0)} = e^{-ik(\eta_0 - \eta)\mu}$ y $x = k(\eta_0 - \eta)$:
+
+\[
+  \tilde{\Theta}_\ell = \frac{1}{(-i)^\ell}\int d\eta\,\tilde{S}\int_{-1}^{1}\frac{d\mu}{2}\,P_\ell(\mu)\,e^{-ik(\eta_0 - \eta)\mu} = \frac{(-i)^\ell}{(-i)^\ell}\int d\eta\,\tilde{S}\,j_\ell\bigl[k(\eta_0 - \eta)\bigr]
+\]
+
+\[
+  \boxed{\tilde{\Theta}_\ell(k, \eta_0) = \int_{\eta_{\rm ini}}^{\eta_0} d\eta\;\tilde{S}(k, \eta)\,j_\ell\bigl[k(\eta_0 - \eta)\bigr]} \qquad (\ell \geq 1) \tag{37}
+\]
+
+($\ell \geq 1$ porque el monopolo descartado solo afecta a $\ell = 0$.)
+
+Es la integral de línea de visión: la fuente se calcula una vez
+y cada $\ell$ es solo una proyección.
+
+\paso{28}{Interpretación}
+
+Recombinación instantánea: $g \simeq \delta(\eta - \eta_*)$, con $e^{-\tau} \simeq 0$ antes de $\eta_*$
+y $e^{-\tau} \simeq 1$ después. El término de $\tilde{v}_b$, integrando otra vez por partes:
+
+\[
+  \begin{aligned}\frac{i}{k}\int d\eta\,e^{ik\mu(\eta - \eta_0)}\,\frac{d}{d\eta}\bigl(g\,\tilde{v}_b\bigr) &= -\frac{i}{k}\int d\eta\,g\,\tilde{v}_b\,\frac{d}{d\eta}e^{ik\mu(\eta - \eta_0)}\\ &= -\frac{i}{k}\int d\eta\,g\,\tilde{v}_b\,ik\mu\,e^{ik\mu(\eta - \eta_0)}\\ &= -\frac{i}{k}\,ik\mu\,\tilde{v}_b(\eta_*)\,e^{ik\mu(\eta_* - \eta_0)} = \mu\,\tilde{v}_b(\eta_*)\,e^{ik\mu(\eta_* - \eta_0)}\end{aligned}
+\]
+
+(los bordes no contribuyen porque $g$ se anula en los dos extremos,
+y $-\tfrac{i}{k}\,ik = -i^2 = 1$)
+
+y (35), sin el monopolo, queda
+
+\[
+  \boxed{\begin{aligned}\tilde{\Theta}(\eta_0) \simeq\;&\bigl[\tilde{\Theta}_0 + \tilde{\psi} + \mu\,\tilde{v}_b\bigr](\eta_*)\,e^{ik\mu(\eta_* - \eta_0)}\\ &+ \int_{\eta_*}^{\eta_0} d\eta\,\bigl(\tilde{\psi}' - \tilde{\phi}'\bigr)\,e^{ik\mu(\eta - \eta_0)}\end{aligned}} \tag{38}
+\]
+
+\begin{itemize}
+\item $\tilde{\Theta}_0 + \tilde{\psi}$ en $\eta_*$: temperatura en la última dispersión más la pérdida
+    de energía al salir del pozo de potencial (Sachs-Wolfe);
+
+\item $\mu\,\tilde{v}_b$: efecto Doppler de los electrones que dispersaron por última vez;
+
+\item la integral: Sachs-Wolfe integrado, igual que sin colisiones.
+\end{itemize}
+
+Frente a (17), las colisiones fijan la condición inicial en $\eta_*$ y no en $\eta_i$.
+
+Acoplamiento fuerte, $|\tau'| \gg k$ y $|\tau'| \gg 1/\eta$: en (31) el lado izquierdo es finito,
+así que el corchete de la derecha es de orden $1/|\tau'|$:
+
+\[
+  \tilde{\Theta} = \tilde{\Theta}_0 + \mu\,\tilde{v}_b + \mathcal{O}(1/\tau')
+\]
+
+Solo sobreviven monopolo y dipolo:
+fotones y bariones se mueven como un solo fluido.
+
+Los multipolos altos aparecen después de $\eta_*$, por la proyección con $j_\ell$ de (37).
+
+\end{desarrollo}
+
+\begin{clase}
+
+\Needspace{12\baselineskip}
+\section*{Oscilaciones acústicas del plasma fotón-barión}
+
+Se combina la ecuación de Boltzmann de los fotones con la ecuación
+de Euler del fluido bariónico. Idea central:
+
+El plasma primordial fotón-barión oscila como ondas de sonido. Esas
+oscilaciones, congeladas en el momento del desacoplamiento, son lo que
+Planck observa como los picos acústicos del CMB.
+
+\end{clase}
+
+\begin{desarrollo}
+
+Continúa los apuntes del 21 de septiembre (pasos 1 a 28, ecuaciones 1 a 38).
+
+\paso{29}{Planteamiento}
+
+La ecuación (31) de los fotones contiene $\tilde{v}_b$, la velocidad de los bariones:
+
+\[
+  \tilde{\Theta}' + ik\mu\,\tilde{\Theta} + \tilde{\phi}' + ik\mu\,\tilde{\psi} = -\tau'\bigl[\tilde{\Theta}_0 - \tilde{\Theta} + \mu\,\tilde{v}_b\bigr] \tag{31}
+\]
+
+Hace falta una ecuación para $\tilde{v}_b$: la de Euler de los bariones. El camino:
+(a) monopolo y dipolo de (31); (b) ecuación de Euler, con el momento que
+los fotones ceden a los bariones; (c) acoplamiento fuerte; (d) se elimina
+todo salvo $\tilde{\Theta}_0$, y queda una sola ecuación de segundo orden.
+
+\paso{30}{Monopolo y dipolo de (31)}
+
+Promedio en $\mu$: $\displaystyle \langle\,\cdot\,\rangle \equiv \int_{-1}^{1}\frac{d\mu}{2}\,(\,\cdot\,)$. Con $P_0 = 1$, $P_1 = \mu$, $P_2 = \tfrac{1}{2}(3\mu^2 - 1)$
+
+y la definición del paso 27, $\tilde{\Theta}_\ell = \langle P_\ell\,\tilde{\Theta}\rangle/(-i)^\ell$:
+
+\[
+  \tilde{\Theta}_0 = \langle \tilde{\Theta}\rangle, \qquad \tilde{\Theta}_1 = i\,\langle\mu\,\tilde{\Theta}\rangle, \qquad \tilde{\Theta}_2 = -\langle P_2\,\tilde{\Theta}\rangle
+\]
+
+porque $1/(-i) = i$ y $1/(-i)^2 = -1$. Despejando, y con $\mu^2 = \tfrac{1}{3}(2P_2 + 1)$:
+
+\[
+  \langle\mu\,\tilde{\Theta}\rangle = -i\,\tilde{\Theta}_1, \qquad \langle\mu^2\,\tilde{\Theta}\rangle = \tfrac{2}{3}\langle P_2\,\tilde{\Theta}\rangle + \tfrac{1}{3}\langle\tilde{\Theta}\rangle = \tfrac{1}{3}\tilde{\Theta}_0 - \tfrac{2}{3}\tilde{\Theta}_2
+\]
+
+Los potenciales y $\tilde{v}_b$ no dependen de $\mu$, y $\langle 1\rangle = 1$, $\langle\mu\rangle = 0$, $\langle\mu^2\rangle = \tfrac{1}{3}$.
+
+Monopolo: se aplica $\langle\,\cdot\,\rangle$ a (31), término a término:
+
+\[
+  \langle \tilde{\Theta}'\rangle = \tilde{\Theta}_0', \quad \langle ik\mu\,\tilde{\Theta}\rangle = ik(-i\tilde{\Theta}_1) = k\,\tilde{\Theta}_1, \quad \langle \tilde{\phi}'\rangle = \tilde{\phi}', \quad \langle ik\mu\,\tilde{\psi}\rangle = 0
+\]
+
+\[
+  -\tau'\bigl\langle \tilde{\Theta}_0 - \tilde{\Theta} + \mu\,\tilde{v}_b\bigr\rangle = -\tau'\bigl[\tilde{\Theta}_0 - \tilde{\Theta}_0 + 0\bigr] = 0
+\]
+
+\[
+  \boxed{\tilde{\Theta}_0' + k\,\tilde{\Theta}_1 = -\tilde{\phi}'} \tag{39}
+\]
+
+Es la ecuación de continuidad de los fotones. Las colisiones no aportan:
+la dispersión de Thomson no crea ni destruye fotones.
+
+Dipolo: se multiplica (31) por $\mu$ y se aplica $\langle\,\cdot\,\rangle$:
+
+\[
+  \langle\mu\,\tilde{\Theta}'\rangle = -i\,\tilde{\Theta}_1', \quad \langle ik\mu^2\,\tilde{\Theta}\rangle = \tfrac{ik}{3}\bigl(\tilde{\Theta}_0 - 2\tilde{\Theta}_2\bigr), \quad \langle\mu\,\tilde{\phi}'\rangle = 0, \quad \langle ik\mu^2\,\tilde{\psi}\rangle = \tfrac{ik}{3}\,\tilde{\psi}
+\]
+
+\[
+  -\tau'\bigl\langle\mu\,\tilde{\Theta}_0 - \mu\,\tilde{\Theta} + \mu^2\,\tilde{v}_b\bigr\rangle = -\tau'\bigl[0 + i\,\tilde{\Theta}_1 + \tfrac{1}{3}\tilde{v}_b\bigr]
+\]
+
+Sumando:
+
+\[
+  -i\,\tilde{\Theta}_1' + \tfrac{ik}{3}\bigl(\tilde{\Theta}_0 - 2\tilde{\Theta}_2\bigr) + \tfrac{ik}{3}\,\tilde{\psi} = -\tau'\bigl(i\,\tilde{\Theta}_1 + \tfrac{1}{3}\tilde{v}_b\bigr)
+\]
+
+Multiplicando por $i$, con $i(-i) = 1$ e $i \cdot i = -1$:
+
+\[
+  \boxed{\tilde{\Theta}_1' - \tfrac{k}{3}\,\tilde{\Theta}_0 + \tfrac{2k}{3}\,\tilde{\Theta}_2 - \tfrac{k}{3}\,\tilde{\psi} = \tau'\bigl(\tilde{\Theta}_1 - \tfrac{i}{3}\,\tilde{v}_b\bigr)} \tag{40}
+\]
+
+Bajo acoplamiento fuerte (paso 28), $\tilde{\Theta} = \tilde{\Theta}_0 + \mu\,\tilde{v}_b + \mathcal{O}(1/\tau')$:
+$\tilde{\Theta}_2$ es de orden $1/\tau'$, y $\tfrac{2k}{3}\,\tilde{\Theta}_2$ pesa $k/|\tau'|$ veces menos que los demás
+términos de (40). Se descarta.
+(Al orden siguiente produce el amortiguamiento por difusión, o Silk damping.)
+
+\paso{31}{Momento de los fotones y velocidad de su fluido}
+
+Densidad de momento: cada fotón lleva $\vec{p} = p\,\hat{p}$.
+
+\[
+  \vec{\pi}_\gamma \equiv \int\frac{d^3p}{(2\pi)^3}\,p\,\hat{p}\,f
+\]
+
+$f^{(0)}$ es isótropa y no contribuye, porque $\displaystyle \int d\Omega\,\hat{p} = 0$. Con (4),
+$f^{(1)} = -p\,\Theta\,\partial f^{(0)}/\partial p$, y con $d^3p = p^2\,dp\,d\Omega$:
+
+\[
+  \vec{\pi}_\gamma = -\int_0^\infty\frac{dp\,p^4}{(2\pi)^3}\,\frac{\partial f^{(0)}}{\partial p}\int d\Omega\,\hat{p}\,\Theta
+\]
+
+Integral radial, por partes. El borde se anula, porque $p^4 f^{(0)} \to 0$
+en $p \to 0$ y en $p \to \infty$:
+
+\[
+  \int_0^\infty dp\,p^4\,\frac{\partial f^{(0)}}{\partial p} = \Bigl[p^4 f^{(0)}\Bigr]_0^\infty - 4\int_0^\infty dp\,p^3 f^{(0)} = -4\int_0^\infty dp\,p^3 f^{(0)}
+\]
+
+La densidad de energía de fondo es
+
+\[
+  \rho_\gamma = \int\frac{d^3p}{(2\pi)^3}\,p\,f^{(0)} = \frac{4\pi}{(2\pi)^3}\int_0^\infty dp\,p^3 f^{(0)}
+\]
+
+de modo que
+
+\[
+  \vec{\pi}_\gamma = \frac{4}{(2\pi)^3}\int_0^\infty dp\,p^3 f^{(0)}\int d\Omega\,\hat{p}\,\Theta = 4\rho_\gamma\int\frac{d\Omega}{4\pi}\,\hat{p}\,\Theta
+\]
+
+En Fourier, con el eje $z$ en $\hat{k}$: $\hat{p} = (\sin\theta\cos\varphi, \sin\theta\sin\varphi, \mu)$,
+y $\tilde{\Theta}$ solo depende de $\mu$.
+La integral en $\varphi$ anula las componentes $x$ e $y$:
+
+\[
+  \int\frac{d\Omega}{4\pi}\,\hat{p}\,\tilde{\Theta} = \hat{k}\,\langle\mu\,\tilde{\Theta}\rangle = -i\,\tilde{\Theta}_1\,\hat{k} \;\Longrightarrow\; \tilde{\vec{\pi}}_\gamma = -4i\,\rho_\gamma\,\tilde{\Theta}_1\,\hat{k}
+\]
+
+Un fluido perfecto con presión $P$ tiene densidad de momento $(\rho + P)\,\vec{v}$. Para
+los fotones $P_\gamma = \rho_\gamma/3$, así que $\tfrac{4}{3}\rho_\gamma\,\tilde{v}_\gamma = -4i\,\rho_\gamma\,\tilde{\Theta}_1$:
+
+\[
+  \boxed{\tilde{v}_\gamma = -3i\,\tilde{\Theta}_1} \tag{41}
+\]
+
+El dipolo es la velocidad del fluido de fotones.
+
+\paso{32}{Momento que ceden los fotones en las colisiones}
+
+Como $df/dt = C[f]$, las colisiones cambian $\vec{\pi}_\gamma$ a razón de
+$\displaystyle \int\frac{d^3p}{(2\pi)^3}\,p\,\hat{p}\,C[f]$. Con (28):
+
+\[
+  \frac{\partial\vec{\pi}_\gamma}{\partial t}\bigg|_{\rm col} = -\int_0^\infty\frac{dp\,p^4}{(2\pi)^3}\,\frac{\partial f^{(0)}}{\partial p}\;n_e\sigma_T\int d\Omega\,\hat{p}\,\bigl[\Theta_0 - \Theta + \hat{p}\cdot\vec{v}_b\bigr]
+\]
+
+La integral radial es la del paso 31:
+
+\[
+  \frac{\partial\vec{\pi}_\gamma}{\partial t}\bigg|_{\rm col} = 4\rho_\gamma\,n_e\sigma_T\int\frac{d\Omega}{4\pi}\,\hat{p}\,\bigl[\Theta_0 - \Theta + \hat{p}\cdot\vec{v}_b\bigr]
+\]
+
+Los tres términos angulares, en Fourier:
+
+\begin{itemize}
+\item $\Theta_0$ no depende de $\hat{p}$: $\displaystyle \int\frac{d\Omega}{4\pi}\,\hat{p}\,\tilde{\Theta}_0 = 0$;
+
+\item por el paso 31: $\displaystyle -\int\frac{d\Omega}{4\pi}\,\hat{p}\,\tilde{\Theta} = i\,\tilde{\Theta}_1\,\hat{k}$;
+
+\item con $\displaystyle \int\frac{d\Omega}{4\pi}\,\hat{p}^i\hat{p}^j = \tfrac{1}{3}\delta^{ij}$ y $\tilde{\vec{v}}_b = \hat{k}\,\tilde{v}_b$: $\displaystyle \int\frac{d\Omega}{4\pi}\,\hat{p}\,(\hat{p}\cdot\tilde{\vec{v}}_b) = \tfrac{1}{3}\tilde{v}_b\,\hat{k}$.
+\end{itemize}
+
+Sumando:
+
+\[
+  \frac{\partial\tilde{\vec{\pi}}_\gamma}{\partial t}\bigg|_{\rm col} = 4\rho_\gamma\,n_e\sigma_T\bigl(i\,\tilde{\Theta}_1 + \tfrac{1}{3}\tilde{v}_b\bigr)\hat{k} = \tfrac{4}{3}\rho_\gamma\,n_e\sigma_T\bigl(\tilde{v}_b + 3i\,\tilde{\Theta}_1\bigr)\hat{k} \tag{42}
+\]
+
+Por (41), el paréntesis es $\tilde{v}_b - \tilde{v}_\gamma$: las colisiones arrastran a los fotones hacia la
+velocidad de los bariones, y dejan de actuar cuando las dos coinciden.
+
+Cada dispersión conserva el momento: lo que ganan los fotones lo pierden los
+electrones. La atracción de Coulomb los mantiene pegados a los protones, así
+que el momento lo recibe todo el fluido bariónico, de densidad $\rho_b$.
+Sin presión (no relativista), su densidad de momento es $\rho_b\,\vec{v}_b$,
+y las colisiones no cambian $\rho_b$:
+
+\[
+  \rho_b\,\frac{\partial \tilde{v}_b}{\partial t}\bigg|_{\rm col} = -\tfrac{4}{3}\rho_\gamma\,n_e\sigma_T\bigl(\tilde{v}_b + 3i\,\tilde{\Theta}_1\bigr) \tag{43}
+\]
+
+\paso{33}{Bariones sin colisiones}
+
+Fluido frío: la dispersión térmica, $\langle v^2\rangle \sim T/m_p \sim 10^{-10}$, es despreciable,
+y todas las partículas de un elemento tienen la misma velocidad.
+Cada una sigue su geodésica. Para una partícula con masa, de energía $E$,
+se toma:
+
+\[
+  \frac{d\vec{p}}{dt} = -\bigl(H + \dot{\phi}\bigr)\,\vec{p} - \frac{E}{a}\,\nabla\psi
+\]
+
+Comprobaciones. Proyectada sobre $\hat{p}$ y con $E = p$, da
+
+\[
+  dp/dt = -p\bigl[H + \dot{\phi} + \tfrac{\hat{p}^i}{a}\,\partial_i\psi\bigr]
+\]
+
+el corchete de (1). Con $\vec{p} = m\vec{v}$ y $E = m$, es $d\vec{v}/dt = -\nabla\psi/a$:
+Newton, con la derivada física $\nabla/a$ y $\psi$ como potencial.
+
+Con $\vec{p} = m\,\vec{v}_b$ y $E \simeq m$, dividiendo por $m$:
+
+\[
+  \frac{d\vec{v}_b}{dt} = -\bigl(H + \dot{\phi}\bigr)\,\vec{v}_b - \frac{1}{a}\,\nabla\psi
+\]
+
+A primer orden: $\dot{\phi}\,\vec{v}_b$ es producto de dos perturbaciones y se descarta, y en
+
+\[
+  \frac{d\vec{v}_b}{dt} = \frac{\partial\vec{v}_b}{\partial t} + \frac{1}{a}\bigl(\vec{v}_b\cdot\nabla\bigr)\vec{v}_b
+\]
+
+el término advectivo también es de segundo orden. Queda
+
+\[
+  \frac{\partial\vec{v}_b}{\partial t} + H\,\vec{v}_b + \frac{1}{a}\,\nabla\psi = 0
+\]
+
+En Fourier, $\nabla\psi \to ik\,\hat{k}\,\tilde{\psi}$ y $\tilde{\vec{v}}_b = \hat{k}\,\tilde{v}_b$:\quad $\displaystyle \frac{\partial \tilde{v}_b}{\partial t} + H\,\tilde{v}_b + \frac{ik}{a}\,\tilde{\psi} = 0$
+
+\paso{34}{Ecuación de Euler de los bariones}
+
+Se suma el término de colisiones, (43) dividido por $\rho_b$:
+
+\[
+  \frac{\partial \tilde{v}_b}{\partial t} + H\,\tilde{v}_b + \frac{ik}{a}\,\tilde{\psi} = -\frac{4\rho_\gamma}{3\rho_b}\,\bar{n}_e\sigma_T\bigl(\tilde{v}_b + 3i\,\tilde{\Theta}_1\bigr)
+\]
+
+Tiempo conforme, como en el paso 7: se multiplica por $a$,
+con $a\,\partial_t = \partial_\eta$, $aH = a'/a$,
+y $-\bar{n}_e\sigma_T\,a = \tau'$ por (30). Se define $R \equiv \dfrac{3\rho_b}{4\rho_\gamma}$, de modo que $\dfrac{4\rho_\gamma}{3\rho_b} = \dfrac{1}{R}$:
+
+\[
+  \boxed{\tilde{v}_b' + \frac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi} = \frac{\tau'}{R}\bigl(\tilde{v}_b + 3i\,\tilde{\Theta}_1\bigr)} \tag{44}
+\]
+
+El mismo intercambio de momento acelera menos a los bariones
+cuanto mayor es $R$.
+
+Evolución de $R$. El número de bariones se conserva: $\rho_b \propto a^{-3}$. Con $p = T y$:
+
+\[
+  \rho_\gamma = \int\frac{d^3p}{(2\pi)^3}\,\frac{p}{e^{p/T} - 1} = T^4\int\frac{d^3y}{(2\pi)^3}\,\frac{y}{e^{y} - 1} \propto T^4 \propto a^{-4} \quad \text{por (7)}
+\]
+
+\[
+  R \propto \frac{a^{-3}}{a^{-4}} = a \;\Longrightarrow\; \boxed{R' = \frac{a'}{a}\,R} \tag{45}
+\]
+
+En la recombinación, $R_* \simeq 0.62$ (Planck 2018, comprobar\_oscilador.py).
+
+\paso{35}{Acoplamiento fuerte}
+
+Se multiplica (44) por $R/\tau'$ y se despeja $\tilde{v}_b$:
+
+\[
+  \frac{R}{\tau'}\bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr] = \tilde{v}_b + 3i\,\tilde{\Theta}_1
+\]
+
+\[
+  \;\Longrightarrow\; \tilde{v}_b = -3i\,\tilde{\Theta}_1 + \frac{R}{\tau'}\bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr] \tag{46}
+\]
+
+Con $|\tau'| \gg k$ y $|\tau'| \gg a'/a$, el corchete es finito y el segundo
+término es de orden $k/|\tau'|$ frente al primero. A orden cero, por (41):
+
+\[
+  \tilde{v}_b = -3i\,\tilde{\Theta}_1 = \tilde{v}_\gamma
+\]
+
+Los bariones se mueven con los fotones. Es lo del paso 28:
+con $\tilde{\Theta} = \tilde{\Theta}_0 + \mu\,\tilde{v}_b$, $\tilde{\Theta}_1 = i\,\langle\mu(\tilde{\Theta}_0 + \mu\,\tilde{v}_b)\rangle = \tfrac{i}{3}\tilde{v}_b$.
+
+El lado derecho de (40) es $\tau'$ por algo pequeño. Con (46) y
+$-\tfrac{i}{3}(-3i) = i^2 = -1$:
+
+\[
+  -\frac{i}{3}\,\tilde{v}_b = -\tilde{\Theta}_1 - \frac{iR}{3\tau'}\bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr]
+\]
+
+\[
+  \;\Longrightarrow\; \tilde{\Theta}_1 - \frac{i}{3}\,\tilde{v}_b = -\frac{iR}{3\tau'}\bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr]
+\]
+
+Al multiplicar por $\tau'$ se cancela: grande por pequeño da algo finito,
+
+\[
+  \tau'\bigl(\tilde{\Theta}_1 - \tfrac{i}{3}\,\tilde{v}_b\bigr) = -\frac{iR}{3}\bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr]
+\]
+
+que es el momento que los bariones le quitan a los fotones.
+
+En el corchete basta $\tilde{v}_b = -3i\,\tilde{\Theta}_1$: la corrección es $\mathcal{O}(1/\tau')$,
+y da un término de orden $k/\tau'$.
+
+\[
+  \bigl[\tilde{v}_b' + \tfrac{a'}{a}\,\tilde{v}_b + ik\,\tilde{\psi}\bigr] = -3i\,\tilde{\Theta}_1' - 3i\,\frac{a'}{a}\,\tilde{\Theta}_1 + ik\,\tilde{\psi}
+\]
+
+Término a término, con $-\tfrac{iR}{3}(-3i) = i^2 R = -R$ y $-\tfrac{iR}{3}(ik) = -i^2\tfrac{kR}{3} = \tfrac{kR}{3}$:
+
+\[
+  \tau'\bigl(\tilde{\Theta}_1 - \tfrac{i}{3}\,\tilde{v}_b\bigr) = -R\,\tilde{\Theta}_1' - R\,\frac{a'}{a}\,\tilde{\Theta}_1 + \frac{k}{3}\,R\,\tilde{\psi}
+\]
+
+\paso{36}{Dipolo del fluido fotón-barión}
+
+Se sustituye en (40) sin $\tilde{\Theta}_2$:
+
+\[
+  \tilde{\Theta}_1' - \frac{k}{3}\,\tilde{\Theta}_0 - \frac{k}{3}\,\tilde{\psi} = -R\,\tilde{\Theta}_1' - R\,\frac{a'}{a}\,\tilde{\Theta}_1 + \frac{k}{3}\,R\,\tilde{\psi}
+\]
+
+Los términos con $\tilde{\Theta}_1$ a la izquierda y el resto a la derecha:
+
+\[
+  (1 + R)\,\tilde{\Theta}_1' + R\,\frac{a'}{a}\,\tilde{\Theta}_1 = \frac{k}{3}\,\tilde{\Theta}_0 + \frac{k}{3}\,(1 + R)\,\tilde{\psi}
+\]
+
+Por (45), $R\,a'/a = R'$, y el lado izquierdo es la derivada de un producto:
+
+\[
+  (1 + R)\,\tilde{\Theta}_1' + R'\,\tilde{\Theta}_1 = \bigl[(1 + R)\,\tilde{\Theta}_1\bigr]'
+\]
+
+\[
+  \boxed{\bigl[(1 + R)\,\tilde{\Theta}_1\bigr]' = \frac{k}{3}\,\tilde{\Theta}_0 + \frac{k}{3}\,(1 + R)\,\tilde{\psi}} \tag{47}
+\]
+
+Lectura: momento total, por (41) y con $\tilde{v}_b = \tilde{v}_\gamma$,
+
+\[
+  \tfrac{4}{3}\rho_\gamma\,\tilde{v}_\gamma + \rho_b\,\tilde{v}_b = \tfrac{4}{3}\rho_\gamma\,(1 + R)\,\tilde{v}_\gamma = -4i\,\rho_\gamma\,(1 + R)\,\tilde{\Theta}_1
+\]
+
+El intercambio por colisiones es interno y se cancela. Queda la fuerza de
+presión, $\tfrac{k}{3}\,\tilde{\Theta}_0$, que solo la ponen los fotones, y la gravedad, $\tfrac{k}{3}(1 + R)\,\tilde{\psi}$, que
+actúa sobre toda la inercia, la de los fotones y la de los bariones.
+
+\paso{37}{El oscilador}
+
+De (39), $\tilde{\Theta}_1 = -\bigl(\tilde{\Theta}_0' + \tilde{\phi}'\bigr)/k$. En (47), con $k$ constante
+y la regla del producto:
+
+\[
+  \bigl[(1 + R)\,\tilde{\Theta}_1\bigr]' = -\frac{1}{k}\Bigl[R'\bigl(\tilde{\Theta}_0' + \tilde{\phi}'\bigr) + (1 + R)\bigl(\tilde{\Theta}_0'' + \tilde{\phi}''\bigr)\Bigr]
+\]
+
+Igualando con el lado derecho de (47) y multiplicando por $-k/(1 + R)$:
+
+\[
+  \tilde{\Theta}_0'' + \tilde{\phi}'' + \frac{R'}{1 + R}\bigl(\tilde{\Theta}_0' + \tilde{\phi}'\bigr) = -\frac{k^2}{3(1 + R)}\,\tilde{\Theta}_0 - \frac{k^2}{3}\,\tilde{\psi}
+\]
+
+Los términos con $\tilde{\Theta}_0$ a la izquierda y los potenciales a la derecha:
+
+\[
+  \boxed{\tilde{\Theta}_0'' + \frac{R'}{1 + R}\,\tilde{\Theta}_0' + k^2 c_s^2\,\tilde{\Theta}_0 = \tilde{F}(k, \eta)} \tag{48}
+\]
+
+\[
+  c_s^2 \equiv \frac{1}{3(1 + R)}, \qquad \tilde{F} \equiv -\frac{k^2}{3}\,\tilde{\psi} - \frac{R'}{1 + R}\,\tilde{\phi}' - \tilde{\phi}'' \tag{49}
+\]
+
+Es un oscilador armónico $x'' + \gamma\,x' + \omega^2 x = F$, con
+
+\begin{itemize}
+\item frecuencia $\omega = k\,c_s$: la presión de los fotones es la fuerza restauradora;
+
+\item amortiguamiento $\gamma = R'/(1 + R) = \tfrac{a'}{a}\,\tfrac{R}{1 + R} \leq \tfrac{a'}{a}$: lento, del ritmo
+    de la expansión;
+
+\item fuerza externa $\tilde{F}$: la gravedad, que mete el fluido en los pozos de potencial.
+\end{itemize}
+
+Cada $k$ es una onda de sonido distinta: el plasma oscila.
+
+\paso{38}{La velocidad del sonido}
+
+Comprobación: $c_s^2 = \delta P/\delta\rho$. Solo los fotones tienen presión: $\delta P = \delta\rho_\gamma/3$.
+
+Perturbación adiabática: $n_b/n_\gamma$ es la misma en todas partes. Con $n_\gamma \propto T^3$,
+$\rho_\gamma \propto T^4$ y $\delta T/T = \Theta_0$:
+
+\[
+  \frac{\delta\rho_b}{\rho_b} = \frac{\delta n_b}{n_b} = \frac{\delta n_\gamma}{n_\gamma} = 3\,\Theta_0 = \frac{3}{4}\,\frac{\delta\rho_\gamma}{\rho_\gamma} \;\Longrightarrow\; \delta\rho_b = \frac{3\rho_b}{4\rho_\gamma}\,\delta\rho_\gamma = R\,\delta\rho_\gamma
+\]
+
+\[
+  \frac{\delta P}{\delta\rho} = \frac{\delta\rho_\gamma/3}{\delta\rho_\gamma + R\,\delta\rho_\gamma} = \frac{1}{3(1 + R)} = c_s^2 \quad \checkmark
+\]
+
+Sin bariones, $c_s = 1/\sqrt{3}$: un fluido de radiación. Los bariones añaden inercia
+sin presión y frenan el sonido: con $R_* = 0.62$, $c_s = 0.45$ en vez de $0.58$.
+
+\paso{39}{Solución con $R$, $\psi$ y $\phi$ constantes}
+
+$R' = 0$ y $\tilde{\phi}' = \tilde{\phi}'' = 0$: (48) queda $\tilde{\Theta}_0'' + k^2 c_s^2\,\tilde{\Theta}_0 = -\tfrac{k^2}{3}\,\tilde{\psi}$.
+
+Como $k^2 c_s^2\,(1 + R) = k^2/3$, el lado derecho es $-k^2 c_s^2\,(1 + R)\,\tilde{\psi}$,
+y pasándolo a la izquierda:
+
+\[
+  \tilde{\Theta}_0'' + k^2 c_s^2\,\bigl[\tilde{\Theta}_0 + (1 + R)\,\tilde{\psi}\bigr] = 0
+\]
+
+Con $R$ y $\tilde{\psi}$ constantes, $\bigl[\tilde{\Theta}_0 + (1 + R)\,\tilde{\psi}\bigr]'' = \tilde{\Theta}_0''$: es un oscilador libre
+para la variable $\tilde{\Theta}_0 + (1 + R)\,\tilde{\psi}$, con solución general
+
+\[
+  \tilde{\Theta}_0 + (1 + R)\,\tilde{\psi} = A\cos(k c_s\eta) + B\sin(k c_s\eta)
+\]
+
+Condiciones iniciales: al principio el modo es mayor que el horizonte, $k\eta \ll 1$,
+$\tilde{\Theta}_1(0) = 0$ y $\tilde{\phi}' = 0$; por (39), $\tilde{\Theta}_0'(0) = 0$.
+Derivando la solución en $\eta = 0$: $B\,k c_s = 0$, así que $B = 0$ y
+$A = \tilde{\Theta}_0(0) + (1 + R)\,\tilde{\psi}$.
+
+Horizonte de sonido, la distancia comóvil que recorre el sonido hasta $\eta$:
+
+\[
+  r_s(\eta) \equiv \int_0^\eta c_s\,d\eta' = c_s\,\eta \quad \text{(aquí)}
+\]
+
+\[
+  \boxed{\tilde{\Theta}_0(k, \eta) + (1 + R)\,\tilde{\psi} = \bigl[\tilde{\Theta}_0(0) + (1 + R)\,\tilde{\psi}\bigr]\cos\bigl(k\,r_s(\eta)\bigr)} \tag{50}
+\]
+
+El punto de equilibrio no es $\tilde{\Theta}_0 = 0$ sino $\tilde{\Theta}_0 = -(1 + R)\,\tilde{\psi}$:
+en un pozo, $\tilde{\psi} < 0$, el fluido oscila alrededor de un estado comprimido,
+y los bariones lo hunden más.
+
+\paso{40}{Con $R$ variable: aproximación WKB}
+
+Sin fuerza: $\tilde{\Theta}_0'' + \gamma\,\tilde{\Theta}_0' + \omega^2\,\tilde{\Theta}_0 = 0$, con $\gamma = R'/(1 + R)$ y $\omega = k c_s$.
+Si $\omega \gg \gamma$ (dentro del horizonte de sonido), se prueba $\tilde{\Theta}_0 = A(\eta)\,e^{iS(\eta)}$
+con $S' = \omega$ y $A$ lenta. Derivando:
+
+\[
+  \tilde{\Theta}_0' = \bigl(A' + i\omega A\bigr)e^{iS}
+\]
+
+\[
+  \tilde{\Theta}_0'' = \bigl(A'' + i\omega' A + i\omega A'\bigr)e^{iS} + i\omega\bigl(A' + i\omega A\bigr)e^{iS}
+\]
+
+\[
+  = \bigl(A'' + 2i\omega A' + i\omega' A - \omega^2 A\bigr)e^{iS}
+\]
+
+Sustituyendo y dividiendo por $e^{iS}$, los $\omega^2 A$ se cancelan:
+
+\[
+  A'' + 2i\omega A' + i\omega' A + \gamma A' + i\gamma\omega A = 0
+\]
+
+Órdenes: $A' \sim \gamma A$ y $\omega' \sim \gamma\omega$. Los términos $2i\omega A'$, $i\omega' A$ e $i\gamma\omega A$ son
+$\mathcal{O}(\gamma\omega A)$; $A''$ y $\gamma A'$ son $\mathcal{O}(\gamma^2 A)$, menores en $\gamma/\omega \ll 1$. Al orden dominante:
+
+\[
+  2i\omega A' + i\omega' A + i\gamma\omega A = 0 \;\Longrightarrow\; \frac{A'}{A} = -\frac{\omega'}{2\omega} - \frac{\gamma}{2}
+\]
+
+Con $\omega = k\,[3(1 + R)]^{-1/2}$, $\omega'/\omega = -\tfrac{1}{2}R'/(1 + R) = -\gamma/2$:
+
+\[
+  \frac{A'}{A} = \frac{\gamma}{4} - \frac{\gamma}{2} = -\frac{1}{4}\,\frac{R'}{1 + R} = -\frac{1}{4}\bigl[\ln(1 + R)\bigr]' \;\Longrightarrow\; A \propto (1 + R)^{-1/4} \tag{51}
+\]
+
+Y la fase es $\displaystyle S = \int\omega\,d\eta = k\,r_s(\eta)$, con $r_s(\eta) = \int_0^\eta c_s(\eta')\,d\eta'$.
+
+Con potenciales lentos, $\tilde{\Theta}_0 = -(1 + R)\,\tilde{\psi}$ es solución particular:
+$k^2 c_s^2 \bigl[-(1 + R)\,\tilde{\psi}\bigr] = -\tfrac{k^2}{3}\,\tilde{\psi} = \tilde{F}$, y sus derivadas son de orden $\gamma^2$.
+Sumando la homogénea:
+
+\[
+  \boxed{\tilde{\Theta}_0 + (1 + R)\,\tilde{\psi} \simeq C\,(1 + R)^{-1/4}\cos\bigl(k\,r_s(\eta)\bigr)} \tag{52}
+\]
+
+que se reduce a (50) cuando $R$ es constante. La envolvente
+se comprobó integrando (48): la desviación es de $2\times 10^{-4}$ con $R$
+creciendo un factor 60.
+
+\paso{41}{Congelación en el desacoplamiento}
+
+Por (38), en recombinación instantánea el monopolo observado
+viene de $[\tilde{\Theta}_0 + \tilde{\psi}](\eta_*)$, y por (37) se proyecta en $\ell$ con $j_\ell[k(\eta_0 - \eta_*)]$:
+
+\[
+  \tilde{\Theta}_\ell(k, \eta_0) \simeq \bigl[\tilde{\Theta}_0 + \tilde{\psi}\bigr](k, \eta_*)\;j_\ell\bigl[k(\eta_0 - \eta_*)\bigr] + \dots
+\]
+
+Restando $R\,\tilde{\psi}$ a los dos lados de (50):
+
+\[
+  \boxed{\bigl[\tilde{\Theta}_0 + \tilde{\psi}\bigr](k, \eta_*) = \bigl[\tilde{\Theta}_0(0) + (1 + R)\,\tilde{\psi}\bigr]\cos\bigl(k\,r_s^*\bigr) - R\,\tilde{\psi}} \tag{53}
+\]
+
+con $r_s^* \equiv r_s(\eta_*)$. En $\eta_*$ se apagan las colisiones, $g \simeq \delta(\eta - \eta_*)$,
+y la oscilación se congela: todos los modos se detienen a la vez, pero cada $k$
+en una fase distinta, $k\,r_s^*$.
+
+\paso{42}{Los picos acústicos}
+
+El espectro de potencias promedia $|\tilde{\Theta}_\ell|^2$ sobre $k$. Por (53),
+$|\tilde{\Theta}_0 + \tilde{\psi}|$ es extremo en
+
+\[
+  k_n\,r_s^* = n\pi \;\Longrightarrow\; k_n = \frac{n\pi}{r_s^*}, \qquad n = 1, 2, 3, \dots
+\]
+
+$n$ impar: el modo se congeló en máxima compresión dentro de los pozos;
+$n$ par: en máxima rarefacción. Las dos dan pico, porque el espectro va
+con el cuadrado.
+
+$j_\ell(x)$ tiene su máximo cerca de $x \simeq \ell$: el modo $k$ aparece sobre todo
+en $\ell \simeq k(\eta_0 - \eta_*)$, y
+
+\[
+  \ell_n \simeq n\,\ell_A, \qquad \ell_A \equiv \frac{\pi\,(\eta_0 - \eta_*)}{r_s^*} \tag{54}
+\]
+
+Cifras con Planck 2018 (comprobar\_oscilador.py):
+$r_s^* = 144.4$\ Mpc, $\eta_0 - \eta_* = 13.89$\ Gpc, $\ell_A = 302$.
+
+Planck mide los picos en $\ell \simeq 220$, $537$ y $811$: separados $317$ y $274$,
+del orden de $\ell_A$. El primero cae por debajo de $\ell_A$, con un desfase
+de alrededor de $0.27\,\ell_A$. Viene del decaimiento de los potenciales al
+entrar el modo en el horizonte y de la proyección con $j_\ell$, y esta
+aproximación no lo recoge. Lo robusto es la separación: $r_s^*$ fija la escala.
+
+Alturas. Se toma la condición inicial adiabática, que sale de las ecuaciones
+de Einstein (no desarrolladas aquí): $\tilde{\Theta}_0(0) = -\tilde{\psi}/2$. Con $\tilde{\psi}$ constante,
+$A = \bigl(\tfrac{1}{2} + R\bigr)\tilde{\psi}$, y (53) da
+
+\[
+  n \text{ par}\ (\cos = 1):\ \bigl(\tfrac{1}{2} + R - R\bigr)\tilde{\psi} = \tfrac{1}{2}\,\tilde{\psi}
+\]
+
+\[
+  n \text{ impar}\ (\cos = -1):\ -\bigl(\tfrac{1}{2} + R\bigr)\tilde{\psi} - R\,\tilde{\psi} = -\bigl(\tfrac{1}{2} + 2R\bigr)\tilde{\psi}
+\]
+
+\[
+  \frac{|\text{impar}|}{|\text{par}|} = \frac{\tfrac{1}{2} + 2R}{\tfrac{1}{2}} = 1 + 4R \tag{55}
+\]
+
+Sin bariones, los picos impares y pares serían iguales. Con $R_* = 0.62$,
+el cociente da $3.5$; el real es otro (amortiguamiento, potenciales, proyección),
+pero la tendencia es la que mide Planck: el segundo pico, más bajo que el
+primero, fija $\Omega_b h^2$.
+
+Doppler: por (46) y (39), con $\tilde{\phi}' = 0$ y (50), $\tilde{v}_b = -3i\,\tilde{\Theta}_1 = \tfrac{3i}{k}\,\tilde{\Theta}_0'$, y
+
+\[
+  \tilde{\Theta}_0' = -A\,k c_s\,\sin\bigl(k\,r_s\bigr) \;\Longrightarrow\; \tilde{v}_b = -3i\,c_s\,A\,\sin\bigl(k\,r_s\bigr)
+\]
+
+Va con seno donde el monopolo va con coseno: desfasado un cuarto
+de periodo, sus máximos caen en los valles del monopolo. Rellena los valles,
+no crea picos.
+
+\paso{43}{Resumen}
+
+\begin{itemize}
+\item Boltzmann (31) y Euler (44), unidas por el intercambio de momento
+    de Thomson;
+
+\item con acoplamiento fuerte, un solo fluido: el oscilador (48), con la presión
+    de los fotones, la inercia de fotones y bariones, y la gravedad como fuerza;
+
+\item en $\eta_*$ cada modo se congela en la fase $k\,r_s^*$, y (37) lo proyecta en $\ell$:
+    picos separados por $\ell_A \simeq 302$, y alternancia de alturas que mide $R$.
+\end{itemize}
+
+Omitido: $\tilde{\Theta}_2$ y la polarización, y todo lo de orden $k/|\tau'|$.
+Cerca de $\eta_*$ el acoplamiento deja de ser fuerte, y ahí nace el
+amortiguamiento por difusión.
+
+\end{desarrollo}
+
+\end{document}
