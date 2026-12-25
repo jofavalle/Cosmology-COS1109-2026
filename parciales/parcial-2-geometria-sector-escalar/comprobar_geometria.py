@@ -157,3 +157,4 @@ comprobar("Schwarzschild debil", all(es_cero(Rij(i, j).subs(vacio).doit()) for i
           "Phi = GM/r, Psi = -GM/r, a = 1: R_ij = 0 fuera de la masa")
 
 print("\nTODO CORRECTO" if not fallos else f"\nFALLAN: {fallos}")
+raise SystemExit(1 if fallos else 0)

@@ -141,3 +141,4 @@ for k, pt in zip((0.001, 0.05, 0.2), M.get_perturbations()['scalar']):
           f" racimos de puntos en eta = {racimos} Mpc)")
 
 print("\nTODO CORRECTO" if not fallos else f"\nFALLAN: {fallos}")
+raise SystemExit(1 if fallos else 0)

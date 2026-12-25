@@ -4,7 +4,7 @@
 Cada control parte de las definiciones del enunciado (el potencial, las ecs. (2) y (3), la
 ecuacion de Klein-Gordon y la de Friedmann) y llega al resultado por un camino distinto del
 del informe: derivando, sustituyendo o desarrollando en serie, nunca copiando la formula
-que se comprueba. Los dos controles negativos meten un error a proposito y tienen que
+que se comprueba. Los tres controles negativos meten un error a proposito y tienen que
 fallar; si pasaran, el control no estaria mirando nada.
 
 Sale con 1 si un control falla o si un control negativo pasa.
